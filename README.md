@@ -7,11 +7,15 @@ Lean 4 companion formalization for:
 > **Sub-Entropic Bounds for Collatz Divergent Orbits and Cycles via
 > Single-Shell Plunge Injections and an Elementary Ballot Closure**
 
+- **Permanent Zenodo Archive (Concept DOI, all versions):** [https://doi.org/10.5281/zenodo.25672761](https://doi.org/10.5281/zenodo.25672761) (`v1.0.0`: [https://doi.org/10.5281/zenodo.25672762](https://doi.org/10.5281/zenodo.25672762))
+- **GitHub Repository:** [https://github.com/GreyStaw/collatz-plunge-ballot](https://github.com/GreyStaw/collatz-plunge-ballot)
+- **Author ORCID:** [https://orcid.org/0009-0000-6689-4332](https://orcid.org/0009-0000-6689-4332)
+
 ## Files
 
 | File | Description |
 | :--- | :--- |
-| `paper2_plunge_ballot.tex` | Standard AMS-LaTeX (`amsart`) manuscript (pure ASCII TeX, 7 sections, Theorems 1.1, 1.3, 1.4, 1.5, 4.1, Corollary 1.2, Tables 1–5, 21 references). |
+| `paper2_plunge_ballot.tex` | Standard AMS-LaTeX (`amsart`) manuscript (pure ASCII TeX, 7 sections, Theorems 1.1, 1.3, 1.4, 1.5, 4.1, Corollary 1.2, Tables 1–5, 22 references). |
 | `paper2_plunge_ballot.pdf` | Compiled PDF (TeX Live 2026 `pdflatex`, 0 errors, 0 undefined references, 0 overfull hboxes). |
 | `verify_paper2_constants.py` | Zero-dependency Python 3.10+ verification script certifying every numerical constant, theorem bound, and Tables 1–4 + exact $\|S_q\|_{\mathrm{rms}}/\sqrt{C}$ in Table 5 using exact `int` and `fractions.Fraction` interval arithmetic (with floating-point DFT diagnostics for $L^1/q$ and $L^\infty/\sqrt{C}$ in Table 5 cross-checked against the exact integer Parseval identity). |
 | `PlungeBijectionCore.lean` | Pure-`Init` Lean `v4.14.0` formalization (zero `Mathlib`, zero `sorry`, strictly `[propext, Quot.sound]`) checking the discrete positive-integer cores for odd $d \ge 1$: Lemma 2.2(i), forward Lemma 2.2(ii) + progression fiber bound, Lemma 2.3(i), Proposition 2.4 for general $T_d$-injective sets (divergent orbits and cycle unions), Theorem 1.4(i)–(ii) (period-$N$ realization/uniqueness & full-orbit coprimality under $D \nmid C(w)$), and Theorem 1.5(iii). |

@@ -44,6 +44,7 @@
 \author{Ruibo Yang}
 \address{Nanchang University, Nanchang 330031, China}
 \email{1781839326@qq.com}
+\urladdr{https://orcid.org/0009-0000-6689-4332}
 \date{\today}
 
 \subjclass[2020]{Primary 11B83; Secondary 11B37, 11J86, 37P99}
@@ -306,7 +307,14 @@ The exponent $\Htwo(\alpha)$ appearing in both Theorems~\ref{thm:divergent} and
 \ref{thm:cycles} is not an artifact of our proof technique. Our third and fourth
 theorems establish two complementary obstructions explaining why lowering the
 power of $\Lambda$ (or $X$) below $\Htwo(\alpha)$ requires genuinely
-non-covariant, non-modular input.
+non-covariant, non-modular input. In particular, the correspondence
+$w \mapsto C(w)/D$ between periodic parity words and rational cycles
+(equivalently, positive-integer cycles of $T_D$) is classical
+(B\"ohm--Sontacchi~\cite{BohmSontacchi1978}, Lagarias~\cite{Lagarias1990});
+Theorem~\ref{thm:sharpness} recasts it as an exact $d$-covariant obstruction
+matching both the exponent $\Htwo(\alpha)$ and the inverse-logarithmic power
+$-3/2$, while further showing that prime-$D$ coprimality does not break this
+barrier.
 
 \begin{theorem}[Covariant sharpness via $3x+D$ and prime-$D$ coprimality]\label{thm:sharpness}
 Let $N > r \ge 1$ with $D := 2^N - 3^r > 0$ and $\Lambda := 2^N/D$.
@@ -1826,6 +1834,13 @@ standard modular Fourier--H\"older methods modulo $D$ or its divisors.
 
 \subsection{Proof of Theorem~\ref{thm:sharpness}: Covariant sharpness via \texorpdfstring{$3x+D$}{3x+D}}
 
+Recall that the correspondence $w\mapsto C(w)/D$ between periodic parity words
+and rational cycles of $T_+$ (equivalently, positive-integer cycles of $T_D$)
+is classical~\cite{BohmSontacchi1978,Lagarias1990}; we include the short
+self-contained verification here to recast it as an exact $d$-covariant
+obstruction matching both the exponent $\Htwo(\alpha)$ and the
+inverse-logarithmic power $-3/2$, together with prime-$D$ coprimality.
+
 Fix $N > r \ge 1$ with $D := 2^N - 3^r > 0$. For any binary word
 $w = (w_0, w_1, \dots, w_{N-1}) \in \Wnr$, let
 $\mathrm{rot}_1(w) := (w_1,\dots,w_{N-1},w_0) \in \Wnr$ denote its one-step
@@ -2065,7 +2080,10 @@ arithmetic (\texttt{verify\_paper2\_constants.py}), and the discrete
 positive-integer cores have been independently verified by the \textsc{Lean~4}
 kernel (\texttt{PlungeBijectionCore.lean}). The author takes full
 responsibility for the mathematical correctness and content of this manuscript.
-% Optional: insert GitHub/Zenodo archive URL below once uploaded.
+The complete reproducibility package (manuscript source, verification script,
+and \textsc{Lean~4} formalization) is permanently archived on Zenodo
+(\url{https://doi.org/10.5281/zenodo.25672761}) and hosted on GitHub
+(\url{https://github.com/GreyStaw/collatz-plunge-ballot}).
 
 % ===========================================================================
 \begin{thebibliography}{99}
@@ -2079,6 +2097,13 @@ J. Supercomput. \textbf{81} (2025), Article~810.
 D.~J.~Bernstein and J.~C.~Lagarias,
 \emph{The $3x+1$ conjugacy map},
 Canad. J. Math. \textbf{48} (1996), no.~6, 1154--1169.
+
+\bibitem{BohmSontacchi1978}
+C.~B\"ohm and G.~Sontacchi,
+\emph{On the existence of cycles of given length in integer sequences like
+$x_{n+1}=x_n/2$ if $x_n$ even, and $x_{n+1}=3x_n+1$ otherwise},
+Atti Accad. Naz. Lincei Rend. Cl. Sci. Fis. Mat. Nat. (8) \textbf{64} (1978),
+no.~3, 260--264.
 
 \bibitem{Brox2000}
 T.~Brox,
