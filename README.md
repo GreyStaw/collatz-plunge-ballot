@@ -1,0 +1,52 @@
+# Reproducibility Package: Sub-Entropic Bounds for Collatz Orbits and Cycles
+
+This folder contains the submission-ready AMS-LaTeX manuscript, compiled PDF,
+standalone zero-dependency Python constant verification script, and pure-`Init`
+Lean 4 companion formalization for:
+
+> **Sub-Entropic Bounds for Collatz Divergent Orbits and Cycles via
+> Single-Shell Plunge Injections and an Elementary Ballot Closure**
+
+## Files
+
+| File | Description |
+| :--- | :--- |
+| `paper2_plunge_ballot.tex` | Standard AMS-LaTeX (`amsart`) manuscript (pure ASCII TeX, 7 sections, Theorems 1.1, 1.3, 1.4, 1.5, 4.1, Corollary 1.2, Tables 1–5, 21 references). |
+| `paper2_plunge_ballot.pdf` | Compiled PDF (TeX Live 2026 `pdflatex`, 0 errors, 0 undefined references, 0 overfull hboxes). |
+| `verify_paper2_constants.py` | Zero-dependency Python 3.10+ verification script certifying every numerical constant, theorem bound, and Tables 1–4 + exact $\|S_q\|_{\mathrm{rms}}/\sqrt{C}$ in Table 5 using exact `int` and `fractions.Fraction` interval arithmetic (with floating-point DFT diagnostics for $L^1/q$ and $L^\infty/\sqrt{C}$ in Table 5 cross-checked against the exact integer Parseval identity). |
+| `PlungeBijectionCore.lean` | Pure-`Init` Lean `v4.14.0` formalization (zero `Mathlib`, zero `sorry`, strictly `[propext, Quot.sound]`) checking the discrete positive-integer cores for odd $d \ge 1$: Lemma 2.2(i), forward Lemma 2.2(ii) + progression fiber bound, Lemma 2.3(i), Proposition 2.4 for general $T_d$-injective sets (divergent orbits and cycle unions), Theorem 1.4(i)–(ii) (period-$N$ realization/uniqueness & full-orbit coprimality under $D \nmid C(w)$), and Theorem 1.5(iii). |
+
+## Reproducing All Numerical Constants and Tables
+
+No third-party Python packages are required (Python 3.10+ standard library only):
+
+```bash
+python verify_paper2_constants.py
+```
+
+Expected runtime: ~1–2 minutes, exiting with status `0` and certifying:
+
+1. **Fundamental constants** ($\alpha = \log_3 2$, $H_2(\alpha)$, $\eta$, $\theta$, $p_L$, $\beta_* = 0.9862$, $\Sigma_{\mathrm{rev}} \le 4.752280$).
+2. **Section 3 ballot constants** (Lemma 3.1 $C_{\mathrm{loc}} = 0.828221$, Lemma 3.2 $C_B^{\mathrm{fwd}} = 3.313138$, $C_B^{\mathrm{rev}} = 3.406394$ with full-grid base maxima $\le 1.37922$ and $\le 1.54348$, Proposition 3.3 $C_{\mathrm{bal}}(316) \le 146.3245$, $C_{\mathrm{bal}}(129) \le 147.3517$) and **Table 1** cross-check against exact integer ballot DP ($L \in [60, 300]$).
+3. **Theorem 4.1 closure** (including explicit verification of `(C1)` $s_{\mathrm{rat}} < 1/4$, `(C2)` carry bound, and 40-subinterval supremum certification).
+4. **Theorem 1.1 & Corollary 1.2** ($C_{\mathrm{H1}} = 523.800516 \le 523.8006$, $C_{\mathrm{occ}} \le 2179.1183$, pure-power $\le 14114.26$, super-$T^{1/H_2}$ growth prefactors $0.000306$ and $0.000017$, universal reciprocal sum $\le 44.097638$, Barina-conditioned $\le 3.956126 < 4$) and **Table 2** ($k = 1 \dots 320$).
+5. **Theorem 1.3** ($C_{\mathrm{tail}} \le 644.1954$, $C_{\mathrm{odd}} \le 308.2746$, $C_{\mathrm{H2}} \le 6677.5203$, pure-power $\le 43250.64$, exact mod-$6$ shell density caps $e_k \le (2A_k+1)/3$ and $e_k^{\mathrm{odd}} \le (A_k+2)/3$ for $1 \le A_k \le 1000$, two-regime density constant $\le 18897.01$ with Regime-B bounds $< 7534$ / $< 7634$, exhaustive Robbins-floor verification on all $>10{,}000$ valid pairs $4 \le N \le 400$) and **Table 3** (representative scale parameters $\Lambda \in [2.5, 10^{3000}]$).
+6. **Theorem 1.4** ($3x + D$ sharpness & prime-$D$ coprimality, zero recurrence violations across all cycles, shells, jumps $s$, and admissible horizons $L_k \in \{1, 2, 3, 4\}$) and **Table 4** (up to $(16, 10, D=6487)$, 497 primitive cycles).
+7. **Theorem 1.5** (mod-$q$ Parseval--Hölder floor & exact CRT decoupling across 3,072 affine pairs and all 630 weight-6 CRT decoupling pairs) and **Table 5** (prime, composite $3367$, and smooth $9823 = 11 \cdot 19 \cdot 47$ divisors).
+
+## Verifying the Lean 4 Companion File
+
+Requires Lean `v4.14.0` (no `lake` dependencies or `Mathlib`):
+
+```bash
+lean PlungeBijectionCore.lean
+```
+
+Expected output: exits with code `0`, printing axioms strictly within `{propext, Quot.sound}` for all 16 flagship theorems (including reverse uniqueness `three_n_plus_D_cycle_unique` and full-orbit `∀ t` prime-$D$ coprimality `three_n_plus_D_cycle_coprime`).
+
+## Rebuilding the PDF
+
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error paper2_plunge_ballot.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper2_plunge_ballot.tex
+```
