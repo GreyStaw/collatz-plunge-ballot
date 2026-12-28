@@ -1,8 +1,8 @@
 # Reproducibility Package: Sub-Entropic Bounds for Collatz Orbits and Cycles
 
 This folder contains the submission-ready AMS-LaTeX manuscript, compiled PDF,
-standalone zero-dependency Python constant verification script, and pure-`Init`
-Lean 4 companion formalization for:
+standalone zero-dependency Python constant verification script, pure-`Init`
+Lean 4 companion core, and full Lean 4 + Mathlib formalization for:
 
 > **Sub-Entropic Bounds for Collatz Divergent Orbits and Cycles via
 > Single-Shell Plunge Injections and an Elementary Ballot Closure**
@@ -13,12 +13,13 @@ Lean 4 companion formalization for:
 
 ## Files
 
-| File | Description |
+| File / Directory | Description |
 | :--- | :--- |
 | `paper2_plunge_ballot.tex` | Standard AMS-LaTeX (`amsart`) manuscript (pure ASCII TeX, 7 sections, Theorems 1.1, 1.3, 1.4, 1.5, 4.1, Corollary 1.2, Tables 1–5, 22 references). |
 | `paper2_plunge_ballot.pdf` | Compiled PDF (TeX Live 2026 `pdflatex`, 0 errors, 0 undefined references, 0 overfull hboxes). |
 | `verify_paper2_constants.py` | Zero-dependency Python 3.10+ verification script certifying every numerical constant, theorem bound, and Tables 1–4 + exact $\|S_q\|_{\mathrm{rms}}/\sqrt{C}$ in Table 5 using exact `int` and `fractions.Fraction` interval arithmetic (with floating-point DFT diagnostics for $L^1/q$ and $L^\infty/\sqrt{C}$ in Table 5 cross-checked against the exact integer Parseval identity). |
 | `PlungeBijectionCore.lean` | Pure-`Init` Lean `v4.14.0` formalization (zero `Mathlib`, zero `sorry`, strictly `[propext, Quot.sound]`) checking the discrete positive-integer cores for odd $d \ge 1$: Lemma 2.2(i), forward Lemma 2.2(ii) + progression fiber bound, Lemma 2.3(i), Proposition 2.4 for general $T_d$-injective sets (divergent orbits and cycle unions), Theorem 1.4(i)–(ii) (period-$N$ realization/uniqueness & full-orbit coprimality under $D \nmid C(w)$), and Theorem 1.5(iii). |
+| `full_formalization/` | Full Lean `v4.14.0` + Mathlib `v4.14.0` formalization of the entire paper (13 Lean files, 15,814 lines; 0 `sorry`, 0 `admit`, 0 `native_decide`, 0 custom axioms), covering every definition, lemma, proposition, theorem, corollary, remark, and explicit theorem constant across Sections 1–7 (with Rhin 1987 and Barina $2^{71}$ parameterized as explicit hypotheses). See [`full_formalization/README.md`](full_formalization/README.md). |
 
 ## Reproducing All Numerical Constants and Tables
 
@@ -38,7 +39,7 @@ Expected runtime: ~1–2 minutes, exiting with status `0` and certifying:
 6. **Theorem 1.4** ($3x + D$ sharpness & prime-$D$ coprimality, zero recurrence violations across all cycles, shells, jumps $s$, and admissible horizons $L_k \in \{1, 2, 3, 4\}$) and **Table 4** (up to $(16, 10, D=6487)$, 497 primitive cycles).
 7. **Theorem 1.5** (mod-$q$ Parseval--Hölder floor & exact CRT decoupling across 3,072 affine pairs and all 630 weight-6 CRT decoupling pairs) and **Table 5** (prime, composite $3367$, and smooth $9823 = 11 \cdot 19 \cdot 47$ divisors).
 
-## Verifying the Lean 4 Companion File
+## Verifying the Pure-`Init` Lean 4 Companion File
 
 Requires Lean `v4.14.0` (no `lake` dependencies or `Mathlib`):
 
@@ -47,6 +48,18 @@ lean PlungeBijectionCore.lean
 ```
 
 Expected output: exits with code `0`, printing axioms strictly within `{propext, Quot.sound}` for all 16 flagship theorems (including reverse uniqueness `three_n_plus_D_cycle_unique` and full-orbit `∀ t` prime-$D$ coprimality `three_n_plus_D_cycle_coprime`).
+
+## Verifying the Full Lean 4 + Mathlib Formalization
+
+The `full_formalization/` directory contains a complete Lean `v4.14.0` + Mathlib `v4.14.0` Lake project formalizing the entire manuscript (Sections 1–7, 13 Lean modules, 15,814 lines, 0 `sorry`, 0 `admit`, 0 `native_decide`, 0 custom axioms):
+
+```bash
+cd full_formalization
+lake exe cache get
+lake build Paper2Formalization
+```
+
+Running `lake env lean -Dpp.unicode.fun=true -DautoImplicit=false Paper2Formalization.lean` prints `#print axioms` for all 41 flagship theorems and checks, confirming strict membership in `{propext, Classical.choice, Quot.sound}` (with `[]` for the pure-`Init` 320-shell witness checks and `[propext, Quot.sound]` for `affine_orbit_exact`).
 
 ## Rebuilding the PDF
 
