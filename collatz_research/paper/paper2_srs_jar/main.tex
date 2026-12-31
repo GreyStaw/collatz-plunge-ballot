@@ -1,0 +1,861 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow,tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do.\do:\do_}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,fit}
+\usepackage[hidelinks,pdfauthor={Ruibo Yang},pdftitle={Pure-Init Lean 4 Certification, 2-Adic and Shadowing Barriers, Boundary-Aware Architectures, and Pre-Registered Evaluation for Collatz String Rewriting}]{hyperref}
+\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
+\emergencystretch=4.5em
+\tolerance=1600
+\let\OldUnderscore\_
+\renewcommand{\_}{\OldUnderscore\allowbreak}
+
+% ============================================================================
+% Configurable Author / Affiliation / Repository Macros
+% ============================================================================
+\newcommand{\PaperAuthor}{Ruibo Yang}
+\newcommand{\PaperAffiliation}{Nanchang University, Nanchang 330031, China}
+\newcommand{\PaperEmail}{\texttt{1781839326@qq.com} $\cdot$ ORCID: \url{https://orcid.org/0009-0000-6689-4332}}
+\newcommand{\PaperRepoURL}{\url{https://github.com/GreyStaw/collatz-plunge-ballot}}
+
+% ============================================================================
+% Notation & Formal Cross-Reference Macros
+% ============================================================================
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\AN}{\mathbb{A}_{\N}}
+\newcommand{\AZ}{\mathbb{A}_{\Z}}
+\newcommand{\Ztwo}{\Z_{(2)}}
+\newcommand{\Zsix}{\Z_{(6)}}
+\newcommand{\lmark}{\triangleleft}
+\newcommand{\rmark}{\triangleright}
+\newcommand{\sym}[1]{\mathtt{#1}}
+\newcommand{\SN}{\mathsf{SN}}
+\newcommand{\RelSN}{\mathsf{RelSN}}
+\newcommand{\RelTopSN}{\mathsf{RelTopSN}}
+\newcommand{\LeftInfSN}{\mathsf{LeftInfSN}}
+\newcommand{\StreamSN}{\mathsf{StreamSN}}
+\newcommand{\VT}{\mathsf{VT}}
+\newcommand{\VTQ}{\mathsf{VT}_{\Q_2}}
+\newcommand{\VTInt}{\mathsf{VT}_{\Z}}
+\newcommand{\DP}{\mathsf{DP}}
+\newcommand{\Val}{\mathrm{Val}}
+\newcommand{\len}{\mathrm{len}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\Tsys}{T}
+\newcommand{\Ssys}{S}
+\newcommand{\Tminus}{T^{-}}
+\newcommand{\FiveN}{F_{5}}
+\newcommand{\TagLean}{\textup{\texttt{[THEOREM/LEAN]}}}
+\newcommand{\TagLit}{\textup{\texttt{[THEOREM/LIT]}}}
+\newcommand{\TagDRAT}{\textup{\texttt{[EXACT UNSAT/DRAT]}}}
+\newcommand{\TagBound}{\textup{\texttt{[COMPUTATIONAL/BOUNDED]}}}
+\newcommand{\leanref}[2]{\allowbreak\textup{\scriptsize[\texttt{#1}:\hspace{0pt plus 1.5pt}\allowbreak\texttt{#2}]}}
+
+% ============================================================================
+% Theorem Environments
+% ============================================================================
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ============================================================================
+% Document Metadata
+% ============================================================================
+\title{\textbf{Pure-\texttt{Init} Lean~4 Certification, 2-Adic and Shadowing Barriers, Boundary-Aware Architectures, and Pre-Registered Evaluation for Collatz String Rewriting}}
+\author{\PaperAuthor \\ \small \PaperAffiliation \\ \small \PaperEmail}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Yolcu, Aaronson, and Heule (\emph{J.\ Automated Reasoning}, 2023) reduced the Collatz conjecture to termination ($\SN(\Tsys)$) of an 11-rule mixed binary--ternary string rewriting system (SRS), certified $34$ restricted subsystems via Isabelle/\textsc{CeTA}, and left $7$ subsystems and $\Tsys$ open.
+We reconstruct and analyze this program in \emph{pure-\texttt{Init} Lean~4} (zero \texttt{Mathlib}, standard axioms $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$), comprising $15$ modules ($43{,}332$~LOC: $33{,}464$~LOC of core meta-theory and certification engine plus $9{,}868$~LOC of exported certificate data; $970$ public and $1{,}986$ total theorems).
+The Collatz conjecture, $\Tsys$, and all $7$ open subsystems remain unproven, and this work does not prove them.
+Complementing independent December~2026 dimension-free real matrix impossibility results by Nashida and Pirinen, we make three main contributions:
+(1)~the first zero-\texttt{Mathlib} pure-\texttt{Init} Lean~4 proof of $\SN(\Tsys) \iff \text{CollatzConjecture}$, paired with non-terminating controls ($3n-1$, $5n+1$) and end-to-end kernel certification of all $34/34$ YAH23-proved subsystems inside Lean~4;
+(2)~machine-checked 2-adic and $\Zsix$ realization equivalences (\texttt{Barrier~2}), left-infinite derivation barriers driven by $-1$ and $1/5$ (\texttt{Barrier~3}), quantitative $\Omega(k^2)$/$\Omega(k)$ weight-growth and $\lmark$-payment lower bounds yielding impossibility theorems for extended arctic, 1D natural, and position-periodic interpretations (\texttt{Barrier~4}), together with soundness and universal ($\forall k \in \N$) escape proofs for three boundary-aware certificate classes (\texttt{B1}--\texttt{B3}); and
+(3)~a git-timestamped pre-registered out-of-sample evaluation on $40$ fresh targets using our certifiable 5-step Lean-exportable portfolio that falsifies our post-hoc $100\%$ spectral heuristic \texttt{H5d} as a $\ge 90\%$ bidirectional separator ($80.0\%$ agreement, $\mathrm{TP}=12$, $\mathrm{FP}=0$, $\mathrm{TN}=20$, $\mathrm{FN}=8$, Fisher $p = 4.510\times 10^{-5}$) while preserving $\mathrm{FP}=0$ one-sided sufficiency (including disclosure of two solver soundness bugs caught and repaired during auditing), accompanied by $494$ conflict-unbounded DRAT \texttt{UNSAT} proofs ($21.49$~MB) and \texttt{psutil}-metered search telemetry (\texttt{Barrier~5}).
+\end{abstract}
+
+\noindent\textbf{Keywords:} Collatz conjecture $\cdot$ String rewriting systems $\cdot$ Termination certification $\cdot$ Lean~4 $\cdot$ Matrix interpretations $\cdot$ 2-adic cycles $\cdot$ DRAT proofs $\cdot$ Pre-registered evaluation
+
+% ============================================================================
+\section{Introduction and Positioning}
+\label{sec:intro}
+% ============================================================================
+
+Automated termination proving for string rewriting systems (SRSs) provides a pointwise, non-probabilistic lens on the Collatz conjecture: if a finite SRS simulates the compressed Collatz map
+\[
+T(n) \;=\; \begin{cases} n/2 & \text{if } n \equiv 0 \pmod{2}, \\ (3n+1)/2 & \text{if } n \equiv 1 \pmod{2}, \end{cases}
+\]
+on canonical representations of positive integers, then strong normalization ($\SN$) directly establishes global convergence without any measure-zero or density gap.
+Zantema~\cite{Zantema2005} introduced a 7-rule unary Collatz SRS $Z$, for which Yolcu, Aaronson, and Heule~\cite{YolcuAaronsonHeule2023} later proved that natural matrix interpretations of arbitrary dimension fail even with dependency pairs, via Berstel--Soittola $\N$-rational periodicity~\cite{Soittola1976,BerstelReutenauer2011}.
+To bypass the unary obstruction, Yolcu, Aaronson, and Heule~\cite{YolcuAaronsonHeule2023} (hereafter \textbf{YAH23}) formulated an 11-rule mixed binary--ternary SRS $\Tsys$ (alongside the odd-accelerated Syracuse system $\Ssys$, Farkas's variant $F$~\cite{Farkas2005}, Zantema's weakened system $W'$, and modular restrictions $\mathrm{CEven}/4,8$ and $\mathrm{TOdd}/4,8$), proved $\SN(\Tsys) \iff \text{CollatzConjecture}$ (YAH23 Theorem~3.17), and certified termination of $34$ restricted targets via SAT-synthesized matrix interpretations verified in Isabelle/\textsc{CeTA}~\cite{ThiemannSternagel2009CeTA}, leaving $7$ modular/deletion targets and $\Tsys$ itself open.
+
+\subsection{Positioning Relative to Recent Literature}
+
+Three developments in rewriting theory and mathematical logic sharpen the scientific framing of any new study on $\Tsys$:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{General arctic complexity (Koprowski \& Waldmann~\cite{KoprowskiWaldmann2008,KoprowskiWaldmann2009})}: Single-step extended arctic matrix interpretations force linear derivational complexity in general. Accordingly, we do not claim the linear complexity bound itself as new; our \texttt{Barrier~1a} and \texttt{Barrier~4a} provide pure-\texttt{Init} Lean~4 formalizations and domain-specific instantiations on $\Tsys$, alternative encodings, labelled complements, and YAH-open subsystems (connecting directly to $\sigma_T(n) \le C(\len_2(n)+2)$ and finite $-1$ approximants).
+  \item \textbf{Dimension-free real matrix barriers and left-boundary mark languages (Nashida~\cite{Nashida2026a,Nashida2026b} and Pirinen~\cite{Pirinen2026a,Pirinen2026b,Pirinen2026c})}: Independent December~2026 preprints established dimension-free barriers for real matrix and rational-series interpretations on $\Tsys$ and $\mathrm{TOdd}/8$ subsystems. Specifically, Nashida~\cite{Nashida2026a,Nashida2026b} proves a dichotomy for generalized Collatz certificates and dimension-free matrix-interpretation barriers together with maximal one-class weakenings of YAH23's modulo-8 conjectures (with a Lean~4 + \texttt{Mathlib} formalization of Theorem~8.2 in \nolinkurl{harappa/collatz-matrix-interpretation-barriers}), while Pirinen~\cite{Pirinen2026a,Pirinen2026b} extends Nashida's value-level exclusions to nonnegative real matrix and signed real rational-series barriers on \texttt{collatz-T} and \nolinkurl{collatz-T-5or7mod8} (using Lean~4 for combinatorial companions), and in a companion work~\cite{Pirinen2026c} proves an unconditional factor-complexity dichotomy for the left-boundary $\{0,1,2\}$-mark language emitted by $\Tsys$ (strictly linear $2k+1$/$k+1$ if all positive orbits reach $1$, versus super-linear $\ge c\,k^{1.2186}$ otherwise).
+  \item \textbf{Automata-theoretic and 2-adic logical obstructions (Dhiman \& Pandey~\cite{DhimanPandey2026})}: In mathematical logic, Dhiman and Pandey proved that the generalized Collatz transition relation is undefinable in base-2 B\"uchi arithmetic via the Cobham--Sem\"enov theorem (building on an earlier 2-adic Presburger obstruction analysis of Collatz cycles). Our \texttt{Barrier~2} and \texttt{Barrier~3} establish a complementary rewriting-theoretic counterpart inside pure-\texttt{Init} Lean~4, tracking how 2-adic periodic orbits ($-1$, $\{-5,-7,-10\}$, $1/5$) lift to exact finite-modulus DAG refutations and left-infinite SRS derivations.
+\end{enumerate}
+
+We do not compete with Nashida~\cite{Nashida2026a,Nashida2026b} or Pirinen~\cite{Pirinen2026a,Pirinen2026b} on unconditional dimension-free real matrix impossibility over full $\Tsys$; rather, we make three main contributions:
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Complete 34/34 Zero-\texttt{Mathlib} Lean~4 Certification Stack}: A self-contained pure-\texttt{Init} Lean~4~\cite{DeMouraUllrich2021Lean4} termination kernel ($15$ modules, $43{,}332$~LOC split into $33{,}464$~LOC of core meta-theory/engine and $9{,}868$~LOC of exported certificate data; $970$ public / $1{,}986$ total theorems; \Cref{tab:modules}) proving $\SN(\Tsys) \iff \text{CollatzConjecture}$, certifying non-terminating controls ($\Tminus$ for $3n-1$ and $\FiveN$ for $5n+1$), and certifying all $34/34$ YAH23-proved targets inside the Lean~4 kernel without external Isabelle/\textsc{CeTA} or Python checker gaps.
+  \item \textbf{2-Adic Realization, Finite-Approximant Shadowing, and Boundary Architectures}: Pure-\texttt{Init} Lean~4 proofs of the 2-adic equivalence $\VTQ(2^a, X) \iff \neg\mathsf{HasCycleAvoid}(2^a, X) \iff \exists\,\mathrm{rank},\,\mathsf{ValidStrictModRank}(2^a, X, \mathrm{rank})$ and the $\Zsix$ modulus-$2^a 3^b$ lifting dichotomy (\texttt{Barrier~2}); negative-integer $3\bmod 4$ forcing and left-infinite derivation barriers (\texttt{LeftInfConfig}, \texttt{Barrier~3}); quantitative finite-approximant shadowing forcing $\Omega(k^2)$/$\Omega(k)$ weight growth, $\ge k$ strict $B$-rule payments, and $2^m$ prefix branching, yielding impossibility theorems for extended arctic, 1D natural, and pure position-periodic interpretations (\texttt{Barrier~4}); and soundness plus universal ($\forall k \in \N$) escape proofs for three boundary-aware certificate classes (\texttt{B1}: \texttt{TwoSidedAutoCert}, \texttt{B2}: \texttt{LexBoundaryCert}/\texttt{LexBoundaryAZCert}, \texttt{B3}: \texttt{BoundaryVectorNatCert}).
+  \item \textbf{Pre-Registered Evaluation, Bug Disclosure, and Exact DRAT Corpus}: A git-timestamped pre-registered out-of-sample evaluation on $40$ fresh mod-$16/32/64$ targets across four spectral regimes using our certifiable 5-step Lean-exportable portfolio that falsifies our post-hoc $100\%$ YAH-40 separator \texttt{H5d} as a $\ge 90\%$ bidirectional criterion ($80.0\%$ agreement, $\mathrm{FN}=8$) while establishing $\mathrm{FP}=0$ one-sided sufficiency ($p = 4.510\times 10^{-5}$), including disclosure of two legacy soundness bugs caught and repaired during auditing; accompanied by $494$ exact conflict-unbounded DRAT \texttt{UNSAT} proofs ($21.49$~MB) and \texttt{psutil}-measured CPU accounting strictly separating exact \texttt{UNSAT} from bounded \texttt{TIMEOUT} (\texttt{Barrier~5}).
+\end{itemize}
+
+\subsection{Result Classification and Verification Discipline}
+
+Every result in this paper carries one of four provenance tags:
+\TagLean{} (machine-checked in pure-\texttt{Init} Lean~4 with zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{Mathlib}, or custom axioms),
+\TagLit{} (proved in cited primary literature),
+\TagDRAT{} (conflict-unbounded SAT refutation with an archived DRAT proof deriving the empty clause \texttt{0}), or
+\TagBound{} (time- or parameter-bounded search, never claimed as an unconditional impossibility).
+We likewise apply a \emph{Triviality Gate} to subsystem discoveries: any pointwise subsystem theorem admitting an elementary ($\le 10$-line) integer proof (such as mod-$3/12$ exit transience, $6 \bmod 8$ avoidance, finite-modulus acyclic condensation, or bounded-step mod-$128$ absorption at $\lambda=1$) is explicitly classified as an \emph{elementary modular mechanism} rather than presented as a non-elementary Collatz advance.
+Throughout, neither the Collatz conjecture, nor $\SN(\Tsys)$, nor any of the $7$ YAH-open subsystems is proved.
+
+\begin{table}[t]
+\centering
+\caption{Pure-\texttt{Init} Lean~\texttt{v4.14.0} SRS module inventory ($15$ modules, verbatim totals from \texttt{repo\_stats.py} and declaration-level Core vs.\ Certificate LOC split from \texttt{srs\_loc\_breakdown.py}). All $15$ modules import only Lean~\texttt{Init} and repository core modules (\texttt{0} forbidden tokens, \texttt{0} \texttt{Mathlib} dependencies).}
+\label{tab:modules}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rlrrrrrrl@{}}
+\toprule
+\# & Module (\texttt{CollatzResearch.*}) & Total LOC & Core LOC & Cert LOC & PubThm & TotThm & PubDef & Primary Role \\
+\midrule
+1 & \texttt{SRSCore} & 1,111 & 1,111 & 0 & 56 & 67 & 22 & $\SN$, $\RelSN$, $\RelTopSN$, $\rev$, DP soundness \\
+2 & \texttt{MatrixInterpretation} & 2,626 & 2,626 & 0 & 10 & 165 & 98 & Natural, arctic ($\AN$), semantic labelling \\
+3 & \texttt{CollatzSRS} & 2,574 & 2,574 & 0 & 44 & 88 & 44 & $\Tsys$, $\SN(\Tsys)\iff\text{Collatz}$, $\Tminus$, $\FiveN$ \\
+4 & \texttt{Stage12Certificates} & 8,186 & 4,088 & 4,098 & 247 & 426 & 371 & 22 YAH certs, alt.\ encodings, \texttt{Barrier~1a/1c} \\
+5 & \texttt{Stage13NewCerts} & 2,915 & 2,915 & 0 & 14 & 151 & 64 & $\AZ$ ($\Z$-arctic), sparse \texttt{BlockTri*}, \texttt{Fin} \\
+6 & \texttt{Stage13Visitation} & 3,894 & 3,894 & 0 & 21 & 70 & 12 & $\VT(X)$ equivalence \& control rejections \\
+7 & \texttt{Stage13HumanProofs} & 1,568 & 1,568 & 0 & 34 & 65 & 13 & Labelled swaps (\texttt{1a}), rationals (\texttt{1c}), SCC rank \\
+8 & \texttt{Stage13Certificates} & 3,189 & 1,199 & 1,990 & 147 & 196 & 194 & \texttt{TOdd8\_no1\_7}, $\Ssys\setminus\{3,8\}$, \texttt{z086}, 9/9 $\VT$ \\
+9 & \texttt{Stage14RationalCycles} & 2,865 & 2,865 & 0 & 65 & 90 & 27 & \texttt{Barrier~2}: $\Q\cap\Ztwo$, $1/5$, $\Zsix$ dichotomy \\
+10 & \texttt{Stage14LeftFiniteness} & 2,126 & 2,126 & 0 & 44 & 109 & 25 & \texttt{LeftInfConfig}, $-1$/$1/5$, $\lmark$ necessity \\
+11 & \texttt{Stage14LadderCerts} & 2,354 & 188 & 2,166 & 60 & 98 & 98 & \texttt{TOdd8\_no1\_5\_7}, 3 elementary $\Ssys$ rungs \\
+12 & \texttt{Stage14Obstructions} & 2,602 & 2,602 & 0 & 53 & 92 & 26 & $T_\Z$ $3\bmod 4$ thm, \texttt{Barrier~2/3} synthesis \\
+13 & \texttt{Stage15BoundaryTheory} & 2,709 & 2,709 & 0 & 41 & 96 & 9 & Shadowing, $\lmark$-payment, $\lambda>1$, \texttt{Barrier~4} \\
+14 & \texttt{Stage15BoundaryCerts} & 2,908 & 2,750 & 158 & 39 & 160 & 50 & \texttt{B1}--\texttt{B3} soundness \& concrete witnesses \\
+15 & \texttt{Stage15YAHClosure} & 1,705 & 249 & 1,456 & 95 & 113 & 132 & Final 8 $\Ssys\setminus\{r\}$ certs (34/34); $\forall k$ escape \\
+\midrule
+-- & \textbf{Total (15 SRS Modules)} & \textbf{43,332} & \textbf{33,464} & \textbf{9,868} & \textbf{970} & \textbf{1,986} & \textbf{1,185} & \textbf{77.2\% core / 22.8\% cert; 0 forbidden} \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\raggedright\scriptsize Split rule (\texttt{srs\_loc\_breakdown.py}): ten modules are $100\%$ hand-written meta-theory/engine ($24{,}990$~LOC); in the five certificate-carrying modules, declarations encoding SAT/SMT-exported matrices, automata, modular rank tables, or automated chain-export glue count as \emph{Cert LOC} ($9{,}868$~LOC, $22.8\%$), while soundness checkers, arithmetic bridges, obstruction proofs, and universal escape proofs count as \emph{Core LOC} ($8{,}474$~LOC, giving $33{,}464$~LOC total core, $77.2\%$).
+\end{table}
+
+% ============================================================================
+\section{Pure-\texttt{Init} SRS Verification Framework and 34/34 Kernel Certification}
+\label{sec:framework}
+% ============================================================================
+
+\subsection{Abstract SRS Termination, Dependency Pairs, and Matrix Soundness}
+
+Let $\Sigma$ be a finite alphabet. A \emph{string rewriting system} (SRS) is a finite list $R$ of rules $\ell \to r$ with $\ell, r \in \Sigma^*$.
+We write $s \to_R t$ (\texttt{Step R s t}) if $s = p \ell q$ and $t = p r q$ for some $\ell \to r \in R$ and $p, q \in \Sigma^*$, and $s \to_{R,\mathrm{top}} t$ (\texttt{TopStep R s t}) if $p = \varepsilon$.
+An SRS $R$ is \emph{strongly normalizing}, written $\SN(R)$, if there is no infinite sequence $(s_i)_{i \ge 0}$ with $s_i \to_R s_{i+1}$ for all $i$.
+Relative termination $\RelSN(R_1, R_2)$ holds if no infinite derivation in $R_1 \cup R_2$ uses $R_1$ infinitely often; top-relative termination $\RelTopSN(R_1, R_2)$ holds if no infinite derivation in $\to_{R_1,\mathrm{top}} \cup \to_{R_2}$ uses $\to_{R_1,\mathrm{top}}$ infinitely often.
+Writing $w^\rev$ for string reversal and $R^\rev = \{\ell^\rev \to r^\rev : \ell \to r \in R\}$, let $\DP(R)$ denote the dependency pair SRS over $\Sigma \uplus \Sigma^\#$ generated by marking leading symbols of left-hand sides and defined suffixes of right-hand sides~\cite{ArtsGiesl2000,HirokawaMiddeldorp2005}.
+
+\begin{theorem}[Rule Removal, Reversal, and DP Soundness \TagLean]
+\label{thm:srs-soundness}
+For any finite SRSs $R_1, R_2, R$ over $\Sigma$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Relative rule removal}: $\RelSN(R_1, R_2) \land \SN(R_2) \implies \SN(R_1 \cup R_2)$ \leanref{SRSCore.lean:370}{relSN\_rule\_removal}.
+  \item \emph{Reversal invariance}: $\SN(R^\rev) \iff \SN(R)$ \leanref{SRSCore.lean:496}{sn\_rev\_iff}.
+  \item \emph{Dependency pair soundness}: $\RelTopSN(\DP(R), R) \implies \SN(R)$ \leanref{SRSCore.lean:954}{dp\_sound}.
+\end{enumerate}
+\end{theorem}
+
+To certify $\RelSN$ and $\RelTopSN$ inside the Lean~4 kernel without external checkers, we formalize affine matrix interpretations over three ordered semirings and finite-state semantic labelling~\cite{HofbauerWaldmann2006,EndrullisWaldmannZantema2008,KoprowskiWaldmann2008,Zantema1995Semantic}:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Natural matrices ($\N^d$)}: Each $\sigma \in \Sigma$ maps $x \in \N^d$ to $[\sigma](x) = M_\sigma x + v_\sigma$ with $M_\sigma \in \N^{d\times d}$, $v_\sigma \in \N^d$. Extended monotonicity requires $(M_\sigma)_{0,0} \ge 1$ for all $\sigma$; rule $\ell \to r$ is weakly oriented if $M_\ell \ge M_r$ and $v_\ell \ge v_r$ entrywise, and strictly oriented if additionally $(v_\ell)_0 > (v_r)_0$.
+  \item \textbf{Arctic matrices ($\AN^d$ and $\AZ^d$)}: Over $\AN = \N \cup \{-\infty\}$ or $\AZ = \Z \cup \{-\infty\}$ with $a \oplus b = \max(a,b)$ and $a \otimes b = a + b$ (where $-\infty$ is absorbing), we write $a \gg b$ iff $a > b$ or $a = b = -\infty$. Extended monotonicity enforces $v_\sigma = (-\infty)^d$ and $(M_\sigma)_{0,0} \ge 0$; weak monotonicity (for $\RelTopSN$) allows finite entries in $v_\sigma$.
+  \item \textbf{Sparse block-triangular matrices (\texttt{BlockTri*})}: Block-sparse representations of dimension $d \ge 8$ over $\N$, $\AN$, and $\AZ$ whose decidable checkers operate directly on sparse entry lists, avoiding $O(d^3)$ dense kernel blow-up.
+  \item \textbf{Semantic labelling}: A finite-state left-to-right automaton $(\mathcal{Q}, \mathrm{act})$ is a valid semantic model for $R$ if $\mathrm{evalState}(\mathrm{act}, \ell, q) = \mathrm{evalState}(\mathrm{act}, r, q)$ for every $\ell \to r \in R$ and $q \in \mathcal{Q}$, lifting $R$ to $\mathrm{labelSRS}(\mathrm{act}, \mathcal{Q}, R)$ over $\Sigma \times \mathcal{Q}$.
+\end{itemize}
+
+\begin{theorem}[Pure-\texttt{Init} Certificate Soundness \TagLean]
+\label{thm:matrix-soundness}
+Each of the following decidable Boolean checkers is sound for $\RelSN$, $\RelTopSN$, or $\SN$ over every finite alphabet $\Sigma$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Natural and arctic ($\AN$) relative/full interpretations \leanref{MatrixInterpretation.lean:701}{natural\_matrix\_rel\_sound}, \leanref{MatrixInterpretation.lean:1601}{arctic\_matrix\_rel\_sound};
+  \item Finite-state semantic labelling \leanref{MatrixInterpretation.lean:2585}{relSN\_of\_semantic\_label} with exhaustive state enumeration \leanref{Stage13NewCerts.lean:800}{finStates\_complete}, \leanref{Stage13NewCerts.lean:812}{allLabSyms\_complete};
+  \item Integer-arctic ($\AZ$) interpretations \leanref{Stage13NewCerts.lean:708}{arctic\_int\_rel\_sound}, \leanref{Stage13NewCerts.lean:773}{arctic\_int\_full\_sound};
+  \item Sparse block-triangular natural, $\AN$, and $\AZ$ checkers \leanref{Stage13NewCerts.lean:2020}{blockTriNat\_sound}, \leanref{Stage13NewCerts.lean:2426}{blockTriArctic\_sound}, \leanref{Stage13NewCerts.lean:2834}{blockTriArcticInt\_sound}.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Mixed Binary--Ternary Systems, Collatz Equivalence, and Controls}
+
+Following YAH23~\cite{YolcuAaronsonHeule2023}, define the 7-symbol alphabet $\Sigma = \{\sym{f}, \sym{t}, \sym{0}, \sym{1}, \sym{2}, \lmark, \rmark\}$, where $\sym{f}, \sym{t}$ denote binary digits $0_2, 1_2$, $\sym{0}, \sym{1}, \sym{2}$ denote ternary digits $0_3, 1_3, 2_3$, and $\lmark, \rmark$ are left and right delimiters.
+The value $\Val(w)$ of $w \in \Sigma^*$ is defined left-to-right from initial accumulator $1$ by $\sym{f}: x \mapsto 2x$, $\sym{t}: x \mapsto 2x+1$, $\sym{d}: x \mapsto 3x+d$ ($d \in \{0,1,2\}$), $\lmark: x \mapsto 1$, and $\rmark: x \mapsto x$.
+A string is \emph{canonical} if it has the form $\lmark b_1 \cdots b_m \rmark$ with $b_i \in \{\sym{f},\sym{t}\}$; every $n \ge 1$ has a unique canonical representation $\mathrm{toCanonical}(n)$ of length $\lfloor \log_2 n \rfloor + 2$ satisfying $\Val(\mathrm{toCanonical}(n)) = n$ (with $\mathrm{toCanonical}(1) = \lmark\rmark$).
+
+\Cref{tab:rules} lists the core rule sets formalized in pure-\texttt{Init} Lean~4: the 11-rule Collatz system $\Tsys = D_T \cup A \cup B$ (with auxiliary core $X = A \cup B$), the odd-accelerated Syracuse system $\Ssys = D_S \cup X$, Zantema's weakened system $W'$, Farkas's 14-rule system $F$, the modulo-4/8 families $\mathrm{CEven}/4,8$ and $\mathrm{TOdd}/4,8$, and the non-terminating control $\Tminus$ ($3n-1$).
+
+\begin{table}[t]
+\centering
+\caption{Mixed binary--ternary Collatz SRS rule families formalized in pure-\texttt{Init} Lean~4 (\texttt{CollatzSRS.lean}, \texttt{Stage13Certificates.lean}). Auxiliary core $X = A \cup B$ preserves $\Val$ on every string.}
+\label{tab:rules}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Group & Size & Rewrite Rules ($\ell \to r$) \\
+\midrule
+$A$ (carry swaps) & 6 & $\sym{f0}\to\sym{0f},\;\; \sym{f1}\to\sym{0t},\;\; \sym{f2}\to\sym{1f},\;\; \sym{t0}\to\sym{1t},\;\; \sym{t1}\to\sym{2f},\;\; \sym{t2}\to\sym{2t}$ \\
+$B$ ($\lmark$-boundary) & 3 & $\lmark\sym{0}\to\lmark\sym{t},\;\; \lmark\sym{1}\to\lmark\sym{ff},\;\; \lmark\sym{2}\to\lmark\sym{ft}$ \\
+$D_T$ ($\Tsys = D_T \cup X$) & 2 & $\sym{f}\rmark\to\rmark,\;\; \sym{t}\rmark\to\sym{2}\rmark$ \\
+$D_S$ ($\Ssys = D_S \cup X$) & 3 & $\sym{ff}\rmark\to\sym{0}\rmark,\;\; \sym{tf}\rmark\to\rmark,\;\; \sym{t}\rmark\to\sym{2}\rmark$ \\
+$D_{W'}$ ($W' = D_{W'}\cup X$) & 1 & $\sym{f}\rmark\to\sym{0}\rmark$ \\
+$D_F$ ($F = D_F \cup X$) & 5 & $\sym{1}\rmark\to\rmark,\;\; \sym{0f}\rmark\to\sym{0}\rmark,\;\; \sym{1f}\rmark\to\sym{1}\rmark,\;\; \sym{1t}\rmark\to\sym{12}\rmark,\;\; \sym{2t}\rmark\to\sym{22}\rmark$ \\
+$D_{\mathrm{TOdd8}}$ ($\mathrm{TOdd}/8$) & 5 & $\sym{f}\rmark\to\rmark,\;\; \sym{fft}\rmark\to\sym{0tf}\rmark,\;\; \sym{ftt}\rmark\to\sym{1ft}\rmark,\;\; \sym{tft}\rmark\to\sym{2ff}\rmark,\;\; \sym{ttt}\rmark\to\sym{2tt}\rmark$ \\
+$D_{\mathrm{CEven8}}$ ($\mathrm{CEven}/8$) & 5 & $\sym{fff}\rmark\to\sym{ff}\rmark,\;\; \sym{ftf}\rmark\to\sym{ft}\rmark,\;\; \sym{tff}\rmark\to\sym{tf}\rmark,\;\; \sym{ttf}\rmark\to\sym{tt}\rmark,\;\; \sym{t}\rmark\to\sym{2f}\rmark$ \\
+$D_{\Tminus}$ ($\Tminus$: $3n-1$) & 2 & $\sym{f}\rmark\to\rmark,\;\; \sym{t}\rmark\to\sym{1}\rmark$ \quad (differs from $\Tsys$ solely in $\sym{t}\rmark\to\sym{1}\rmark$ vs.\ $\sym{2}\rmark$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Collatz Equivalence in Pure-\texttt{Init} Lean~4 \TagLean]
+\label{thm:sn-T-iff-collatz}
+$\SN(\Tsys) \iff \forall n \ge 1,\; \exists k \in \N,\; T^k(n) = 1$ \leanref{CollatzSRS.lean:1637}{sn\_T\_iff\_collatz}.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+($\Rightarrow$) Every $X$-step preserves $\Val$; every $D_T$-step on a canonical string $\lmark b_1\cdots b_m\rmark$ ($m \ge 1$, $\Val = n \ge 2$) maps $\Val(s) = n$ to $\Val(t) = T(n)$, and normalization under $X$ restores canonical form while preserving $\Val$. Thus any $n \ge 1$ whose $T$-orbit avoids $1$ induces an infinite $\Tsys$-derivation from $\mathrm{toCanonical}(n)$ \leanref{CollatzSRS.lean:792}{collatz\_of\_sn\_T}.
+($\Leftarrow$) Conversely, assume the Collatz conjecture. First, deleting $B$ leaves a terminating system $\SN(D_T \cup A)$ certified by a 1D natural matrix interpretation \leanref{CollatzSRS.lean:830}{sn\_T\_minus\_B}. For an arbitrary word $w \in \Sigma^*$, decompose $w$ into segments separated by occurrences of $\lmark$ and $\rmark$. Because rules neither create nor delete $\lmark$ or $\rmark$, rewriting proceeds independently inside each $\lmark\cdots\rmark$ block, while segments lacking $\lmark$ rewrite only under $D_T \cup A$ and terminate by \texttt{sn\_T\_minus\_B}. Inside a $\lmark\cdots\rmark$ block of value $n$, $X$-steps preserve $n$ and terminate, while each $D_T$-step advances $n \mapsto T(n)$ until reaching $\Val = 1$ (normal form $\lmark\rmark$), establishing termination on all of $\Sigma^*$.
+\end{proof}
+
+We also formalize simulation bridges for alternative full-Collatz encodings (\Cref{prop:alt-encodings}) as well as exact non-termination proofs for adversarial controls (\Cref{prop:controls}):
+
+\begin{proposition}[Adversarial Non-Terminating Controls \TagLean]
+\label{prop:controls}
+Both $\Tminus$ ($3n-1$) and the 17-rule binary--quinary SRS $\FiveN$ ($5n+1$) are non-terminating:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item $\lmark\sym{ft}\rmark$ ($\Val=5$, orbit $5\to 7\to 10\to 5$) executes a 7-step cycle in $\Tminus$ \leanref{CollatzSRS.lean:2429}{tminus\_cycle\_5}, proving $\neg\SN(\Tminus)$ \leanref{CollatzSRS.lean:2447}{not\_sn\_TMinus\_SRS}; likewise $\mathrm{toCanonical}(17)$ executes a 45-step cycle \leanref{Stage13Visitation.lean:2990}{tminus\_cycle\_17}.
+  \item $\lmark\sym{tft}\rmark$ ($\Val_5=13$, orbit $13\to 33\to 83\to 208\to 104\to 52\to 26\to 13$) executes a 21-step cycle in $\FiveN$ \leanref{CollatzSRS.lean:2513}{fiveNPlus1\_cycle\_13}, proving $\neg\SN(\FiveN)$ \leanref{CollatzSRS.lean:2559}{not\_sn\_FiveNPlus1\_SRS}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Alternative Full-Collatz Encodings \TagLean]
+\label{prop:alt-encodings}
+$\SN(T_{\mathrm{base6}}) \implies \text{CollatzConjecture}$ \leanref{Stage12Certificates.lean:4840}{collatz\_of\_sn\_T\_base6} and $\SN(T_{\mathrm{odd\_mod16}}) \implies \text{CollatzConjecture}$ \leanref{Stage12Certificates.lean:5421}{collatz\_of\_sn\_T\_odd\_mod16}.
+\end{proposition}
+
+\subsection{Complete 34/34 Lean~4 Kernel Certification of YAH23 Subsystems}
+
+Combining our untrusted Python SAT/SMT search engine (powered by \texttt{CaDiCaL}~\cite{BiereEtAl2024CaDiCaL} and Z3) with pure-\texttt{Init} Lean~4 certificate export, we certified \textbf{all $34/34$ YAH23-proved targets end-to-end inside the Lean~4 kernel} (\Cref{tab:yah34}), eliminating both external Isabelle/\textsc{CeTA} verification and any Python-checker trust gap. Zero certificates were accepted on any non-terminating control system.
+
+\begin{theorem}[Complete 34/34 Lean-Certified YAH23 Subsystems \TagLean]
+\label{thm:yah-certified}
+Every one of the $34$ YAH23-proved subsystems is certified terminating inside pure-\texttt{Init} Lean~4 (with axioms strictly inside $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$):
+\texttt{z086} \leanref{Stage13Certificates.lean:3143}{r3\_bt\_arctic\_z086\_sn},
+$W'$ \leanref{Stage12Certificates.lean:669}{sn\_W'\_certified},
+Farkas's 14-rule system $F$ via a 5D arctic $\RelTopSN$ proof \leanref{Stage12Certificates.lean:766}{sn\_F\_certified},
+all $11/11$ single-rule deletions $\Tsys\setminus\{r\}$ \leanref{Stage12Certificates.lean:880}{sn\_T\_without\_0}--\leanref{Stage12Certificates.lean:2272}{sn\_T\_without\_10},
+all $2/2$ $\mathrm{CEven}/4$ \leanref{Stage12Certificates.lean:2411}{sn\_CEven4\_no0}, $2/2$ $\mathrm{TOdd}/4$, $3/3$ $\mathrm{CEven}/8$, $3/3$ $\mathrm{TOdd}/8$ (\texttt{no3}, \texttt{no1\_5} \leanref{Stage12Certificates.lean:3515}{sn\_TOdd8\_no1\_5}, and \texttt{no1\_7} \leanref{Stage13Certificates.lean:330}{sn\_TOdd8\_no1\_7}),
+and all $10/10$ YAH-proved Syracuse deletions $\Ssys\setminus\{r\}$ ($r\in\{2,\dots,11\}$): $\Ssys\setminus\{3\}$ \leanref{Stage13Certificates.lean:572}{sn\_S\_without\_3}, $\Ssys\setminus\{8\}$ \leanref{Stage13Certificates.lean:817}{sn\_S\_without\_8}, and $\Ssys\setminus\{r\}$ for $r\in\{2,4,5,6,7,9,10,11\}$ \leanref{Stage15YAHClosure.lean:123}{sn\_S\_without\_2}--\leanref{Stage15YAHClosure.lean:1534}{sn\_S\_without\_11}, bundled in \leanref{Stage15YAHClosure.lean:1539}{yah\_all\_10\_S\_without\_sn}.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Complete reproduction and kernel certification matrix for all $34$ YAH23-proved targets and $7$ YAH23-open targets. Total certified inside the pure-\texttt{Init} Lean~4 kernel: \textbf{34/34} (zero external checker gap). All $7/7$ YAH-open targets remain open.}
+\label{tab:yah34}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Target Family & YAH Proved & Lean Kernel Certified & Open & Key Lean Theorems / Proof Method \\
+\midrule
+\texttt{z086} (TPDB) & 1 & 1 & 0 & \texttt{r3\_bt\_arctic\_z086\_sn}, \texttt{r3\_az\_z086\_sn} \\
+$W'$ (\texttt{zantema}) & 1 & 1 & 0 & \texttt{sn\_W'\_certified}, \texttt{w\_convergent\_certified} (2D nat) \\
+$F$ (Farkas) & 1 & 1 & 0 & \texttt{sn\_F\_certified}, \texttt{farkas\_convergent\_certified} (5D arc) \\
+$\Tsys \setminus \{r\}$ & 11 & 11 & 0 & \texttt{sn\_T\_without\_0}..\texttt{sn\_T\_without\_10} \\
+$\mathrm{CEven}/4$, $\mathrm{TOdd}/4$ & 4 & 4 & 0 & \texttt{sn\_CEven4\_no0,2}, \texttt{sn\_TOdd4\_no1,3} \\
+$\mathrm{CEven}/8$ & 3 & 3 & 1 & \texttt{sn\_CEven8\_no2,4,6} (\texttt{no0} open) \\
+$\mathrm{TOdd}/8$ & 3 & 3 & 4 & \texttt{sn\_TOdd8\_no3,1\_5,1\_7} (\texttt{no1,5,7,5\_7} open) \\
+$\Ssys \setminus \{r\}$ & 10 & 10 & 2 & \texttt{sn\_S\_without\_2}..\texttt{sn\_S\_without\_11}, \texttt{yah\_all\_10\_S\_without\_sn} \\
+\midrule
+\textbf{Total YAH23 Benchmark} & \textbf{34} & \textbf{34 / 34} & \textbf{7} & \textbf{100\% Lean kernel certified; 7/7 open remain open} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Beyond YAH23's $34$ targets, we formalized semantic-labelled visitation equivalences and explored relative and modular frontiers, strictly auditing every resulting theorem under the Triviality Gate:
+
+\begin{proposition}[Visitation Equivalence and Elementary Modular Frontiers \TagLean]
+\label{prop:visitation-and-d}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Visitation equivalence}: For any valid semantic model $(\mathrm{act}, \mathcal{Q})$ satisfying step-disjointness, $\SN(R_{\mathrm{lab}}\setminus X)$ holds iff every lifted infinite $R$-derivation fires $X$ infinitely often \leanref{Stage13Visitation.lean:743}{sn\_label\_diff\_iff\_vt}. Specialized to $\Tsys$ modulo $M > 0$, $\SN(\Tsys_{\mathrm{lab}}(M)\setminus X)$ is equivalent to the arithmetic visitation theorem $\VT(X)$: every $n \ge 1$ eventually avoiding the $2M$-periodic residue set $R_X$ reaches $1$ \leanref{Stage13Visitation.lean:2673}{sn\_labelledT\_diff\_iff\_orbit\_vt}, while control analogues $\Tminus_{\mathrm{lab}}\setminus X^-$ and $\FiveN{}_{,\mathrm{lab}}\setminus X_5$ are proved non-terminating whenever $R_X$ avoids all $21$ integers of the $5$-, $17$-, and $13$-cycles \leanref{Stage13Visitation.lean:3484}{not\_sn\_TMinus\_lab\_diff}, \leanref{Stage13Visitation.lean:3885}{not\_sn\_FiveNPlus1\_lab\_diff}.
+  \item \emph{Triviality-Gate classification}: All $9/9$ certified visitation frontiers $M \in \{8,12,16,24,32,36,48,72,96\}$ (achieving minimum transition density $\delta_{\mathrm{res}} = 1/8$ at $M=24$ \leanref{Stage13Certificates.lean:1767}{vt\_M24\_orbit}), all mod-$3/6/9/12$ exit-transience theorems \leanref{Stage12Certificates.lean:3854}{t\_mod3\_exit\_finitely\_often}--\leanref{Stage12Certificates.lean:4175}{t\_mod12\_combined\_exit\_finitely\_often}, the shortcut map $G_{T,\mathrm{sc}3,2}$ \leanref{Stage12Certificates.lean:7295}{g\_T\_sc3\_2\_convergent}, and all $3$ new $\Ssys$ monotonic ladder rungs (\texttt{C6\_L1} \leanref{Stage14LadderCerts.lean:1005}{s14\_C6\_L1\_S\_without\_0\_and\_7m8\_convergent\_certified}, \texttt{C6\_L2} admitting $1/7$ \leanref{Stage14LadderCerts.lean:1483}{s14\_C6\_L2\_S\_without\_0\_and\_15m16\_convergent\_certified}, and \texttt{C7\_L1b} \leanref{Stage14LadderCerts.lean:2328}{s14\_C7\_L1b\_S\_without\_1\_and\_3m8\_15m16\_convergent\_certified}) are classified as \emph{elementary modular mechanisms}: each reduces to $6 \bmod 8$ avoidance \leanref{Stage13HumanProofs.lean:320}{vt\_6mod8\_convergent}, finite-modulus acyclicity, no-$3\bmod 4$ SCC condensation \leanref{Stage13HumanProofs.lean:1376}{vt\_of\_rank\_no\_3mod4\_scc}, or $\le 7$-step mod-$128$ absorption at $\lambda = 1.000$.
+  \item \emph{Perturbed-map boundary}: The generalized map $G_{m4,1,6,1,5}$ is certified terminating \leanref{Stage12Certificates.lean:6858}{sn\_G\_m4\_1\_6\_1\_5} (a non-elementary termination result with unbounded $(5/4)^m$ runs on $4^m-1$), but lies strictly away from $T$ at distance $3/8$ and does not narrow the positive residual set of $T$.
+\end{enumerate}
+\end{proposition}
+
+% ============================================================================
+\section{Structural Impossibility Hierarchy (\texttt{Barrier~1} through \texttt{Barrier~3})}
+\label{sec:nogo7to10}
+% ============================================================================
+
+Every escalation on full $\Tsys$ and the $7$ YAH-open targets stalled under standard matrix, DP, block-triangular, and finite-modulus semantic-labelling portfolios. We organize the underlying mathematical and computational obstructions into a five-layer hierarchy (\texttt{Barrier~1}--\texttt{Barrier~5}, \Cref{fig:hierarchy}).
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=7mm and 8mm,
+  box/.style={rectangle, draw=black!75, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4.5pt, minimum width=3.5cm},
+  lean/.style={box, fill=blue!7},
+  bound/.style={box, fill=orange!10},
+  arch/.style={box, fill=green!9},
+  arr/.style={-{Latex[length=2.2mm]}, semithick}
+]
+  \node[lean] (ng7) {\textbf{Barrier 1} (Arctic \& Symmetry)\\Arctic linear bound ($m^2$ swaps)\\$3n-1$ mod-$2^a 3^b$ symmetry\\$\Z_{(2,3)}$ cycles ($101/47$, $5/7$)};
+  \node[lean, right=of ng7] (ng9) {\textbf{Barrier 2} (2-Adic / $\Zsix$)\\$\VTQ(2^a,X) \iff \neg\mathsf{HasCycleAvoid}$\\$\iff \exists\,\mathsf{ValidStrictModRank}$\\$1/5$ defeats \texttt{DAG}; $\Zsix$ rigidity};
+  \node[lean, right=of ng9] (ng10) {\textbf{Barrier 3} (Left-Infinite)\\$T_\Z$ neg.\ cycles $\implies 3\bmod 4$\\$-1, 1/5 \implies \neg\LeftInfSN$\\Blocks $B$-weak shift-inv.\ mats};
+
+  \node[lean, below=16mm of ng9] (ng11) {\textbf{Barrier 4} (Shadowing \& Boundary Walls)\\\texttt{approxNeg1} ($2^{k+1}-1$): $\Omega(k^2)$/$k$-drop $\lmark$-payment\\Blocks full arctic (\texttt{4a}), 1D nat (\texttt{4b}), pos-periodic (\texttt{4c})};
+  \node[arch, left=of ng11] (b123) {\textbf{Escaping Classes B1--B3}\\\texttt{TwoSidedAuto}, \texttt{LexBoundary},\\\texttt{BoundaryVectorNat}\\Escape \texttt{Barrier~3}; certify $F$, $\Ssys\setminus\{3\}$};
+  \node[bound, right=of ng11] (comp) {\textbf{Barrier 5} (DRAT \& Bounded)\\494 DRAT \texttt{UNSAT} (\texttt{5a})\\B1--B3 deep boxes \texttt{TIMEOUT} (\texttt{5b})\\Pre-reg.\ \texttt{H5d}: 80\% ($\mathrm{FP}=0$)};
+
+  \coordinate (midrow) at ($(ng9.south)!0.58!(ng11.north)$);
+
+  \draw[arr] (ng7) -- (ng9);
+  \draw[arr] (ng9) -- (ng10);
+  \draw[arr] ([xshift=2mm]ng10.south) -- ([xshift=-2mm]ng11.north east);
+  \draw[arr, rounded corners=4pt] ([xshift=2mm]ng10.south west) -- ([xshift=2mm]ng10.south west |- midrow) -- node[above=1pt, pos=0.45, font=\scriptsize]{escaped by} (b123.north |- midrow) -- (b123.north);
+  \draw[arr] (b123) -- (ng11);
+  \draw[arr] (ng11) -- (comp);
+\end{tikzpicture}}
+\caption{Five-layer obstruction hierarchy: Lean-verified structural barriers (\texttt{Barrier~1}--\texttt{4}, blue), certifiable boundary-aware classes escaping \texttt{Barrier~3} (\texttt{B1}--\texttt{B3}, green), and exact-DRAT / bounded computational evidence (\texttt{Barrier~5}, orange).}
+\label{fig:hierarchy}
+\end{figure}
+
+\subsection{\texttt{Barrier~1}: Arctic Linear Ceilings and Control Symmetry}
+
+As established in general by Koprowski and Waldmann~\cite{KoprowskiWaldmann2008,KoprowskiWaldmann2009}, any single-step extended arctic interpretation enforces linear derivational length. We formalize this bound in pure-\texttt{Init} Lean~4 and instantiate it on $\Tsys$, its encodings, and every labelled complement $\Tsys_{\mathrm{lab}}(M)\setminus X$:
+
+\begin{theorem}[Arctic Linear Ceiling (\texttt{Barrier~1a}) \TagLean]
+\label{thm:nogo7a}
+Let $\mathrm{cert}$ be an extended arctic certificate (\texttt{ArcticRuleCert}) of any dimension $d \ge 1$ over $\Sigma$ with maximum finite matrix entry $C_{\max}$.
+If \texttt{checkArcticFull cert syms R = true}, every $R$-derivation from $s$ has length $L \le (C_{\max}+1)\,|s|$ \leanref{Stage12Certificates.lean:7942}{arctic\_full\_linear\_derivational\_bound}.
+In particular, $\sym{f}^m \sym{0}^m$ takes $m^2$ swap steps under $\sym{f0}\to\sym{0f}$, refuting single-step extended arctic proofs on $\Tsys$ and all four alternative encodings.
+\end{theorem}
+
+\begin{corollary}[Stopping Bound and Labelled Swaps (\texttt{Barrier~1a}) \TagLean]
+\label{cor:nogo7a-stopping}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item For $\Tsys$, \texttt{checkArcticFull} would imply a uniform logarithmic worst-case Collatz stopping bound $\forall n \ge 1,\;\exists k \le (C_{\max}+1)(\len_2(n)+2),\; T^k(n)=1$ \leanref{Stage12Certificates.lean:8118}{collatz\_linear\_stopping\_of\_arctic\_full}.
+  \item For every $M > 0$ and every $X \subseteq D_{T,\mathrm{lab}}(M)$, the labelled complement $\Tsys_{\mathrm{lab}}(M)\setminus X$ retains $A_{\mathrm{lab}}(M)$, generating $m^2$-step swap derivations from length-$2m$ strings \leanref{Stage13HumanProofs.lean:1182}{nogo8a\_quad\_deriv\_labelledComplement} and unconditionally refuting \texttt{checkArcticFull} for every $d \ge 1$ \leanref{Stage13HumanProofs.lean:1216}{nogo8a\_no\_arctic\_full\_labelledComplement}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proposition}[Control Symmetry and Rational Lifting (\texttt{Barrier~1c}) \TagLean]
+\label{prop:nogo7c}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item For every $M \ge 1$, the residue automaton $\mathrm{act}_M$ ($\lmark \mapsto 1$, $\rmark \mapsto 0$, $\sym{f}\mapsto 2q$, $\sym{t}\mapsto 2q+1$, $\sym{d}\mapsto 3q+d \bmod M$) is simultaneously a valid semantic model for $\Tsys$ \leanref{Stage12Certificates.lean:3571}{collatzModModel\_sound\_T} and $\Tminus$ \leanref{Stage12Certificates.lean:3588}{collatzModModel\_sound\_TMinus}; mod-3 exit transience transfers identically to $\Tminus$ \leanref{Stage12Certificates.lean:3645}{tminus\_mod3\_strict\_4\_relSN}, intertwined by $T_+^k(-z) + T_-^k(z) \equiv 0 \pmod{M}$ \leanref{SymmetryObstruction.lean:44}{modular\_symmetry\_no\_go}. Hence no certificate invariant under $\sym{t}\rmark\to\sym{2}\rmark$ vs.\ $\sym{t}\rmark\to\sym{1}\rmark$ or local mod-$2^a 3^b$ transition profiles can certify $\SN(\Tsys)$.
+  \item Negative-integer cycles ($-1$, $\{-5,-7,-10\}$) \leanref{Stage13HumanProofs.lean:894}{nogo8b\_int\_cycles} and exact $\Z_{(2,3)}$ rational cycles including $101/47 > 1$ avoiding $\{0,4,5,7\}\bmod 8$ \leanref{Stage13HumanProofs.lean:908}{nogo8b\_rational\_cycles\_exact}, \leanref{Stage13HumanProofs.lean:923}{nogo8b\_101\_47\_avoids\_0\_4\_5\_7\_mod8}, together with $5/23$, $5/7$, $-73/17$ on $3\bmod 4$-containing mod-$16$ SCCs \leanref{Stage13HumanProofs.lean:1528}{nogo8c\_3mod4\_rational\_cycles}, \leanref{Stage13HumanProofs.lean:1544}{nogo8c\_mod16\_avoidance}, lift verbatim modulo $2M$, obstructing congruence-only proofs that ignore positivity and odd-prime integrality.
+\end{enumerate}
+\end{proposition}
+
+\subsection{\texorpdfstring{\texttt{Barrier~2}: 2-Adic / $\Zsix$ Rational Realization Equivalence}{Barrier 2: 2-Adic / Z\_(6) Rational Realization Equivalence}}
+
+We formalize the localized ring $\Q \cap \Ztwo$ directly in pure-\texttt{Init} Lean~4 via \texttt{OddDenRat} (pairs $(p, q) \in \Z \times \N$ with $q \equiv 1 \pmod 2$) and the exact map $T_{\Q_2}(x) = x/2$ if $p$ is even and $(3x+1)/2$ if $p$ is odd.
+For modulus $M \ge 1$, let $G_M$ be the transition digraph on $\{0, \dots, 2M-1\}$ with edges (\texttt{tModSuccs M r}) $r \to \{r/2, r/2 + M\} \bmod 2M$ for even $r$ and $r \to \{(3r+1)/2, (3r+1)/2 + M\} \bmod 2M$ for odd $r$.
+For a predicate $X : \N \to \mathbb{B}$, define:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item $\VTQ(M, X)$: $\forall x \in \Q\cap\Ztwo,\; \exists k \in \N,\; X(T_{\Q_2}^k(x) \bmod 2M) = \mathrm{true}$;
+  \item $\mathsf{HasCycleAvoid}(M, X)$: $G_M$ has a non-empty directed cycle inside $\{r < 2M : X(r)=\mathrm{false}\}$;
+  \item $\mathsf{ValidStrictModRank}(M, X, \mathrm{rank})$: every edge $r \to r'$ in $G_M$ with $X(r)=X(r')=\mathrm{false}$ satisfies $\mathrm{rank}(r') < \mathrm{rank}(r)$;
+  \item \texttt{SemanticModDAGCert M X}: any finite-state transition refinement $(\mathcal{Q}, \mathrm{proj}, \mathrm{succ}, \mathrm{rank})$ simulating all $X$-avoiding edges of $G_M$ with strictly decreasing finite-state rank.
+\end{itemize}
+
+\begin{theorem}[2-Adic Cycle Realization and Exact Equivalence \TagLean]
+\label{thm:nogo9-realization}
+For every $a \in \N$ ($M = 2^a$) and every avoidance predicate $X : \N \to \mathbb{B}$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Every non-empty directed cycle $c = (r_0, \dots, r_{p-1})$ in $G_{2^a}$ is realized by an exact periodic orbit $x_0 \in \Q\cap\Ztwo$ with $T_{\Q_2}^p(x_0) = x_0$ and $T_{\Q_2}^i(x_0) \equiv r_i \pmod{2^{a+1}}$ for all $i < p$ \leanref{Stage14RationalCycles.lean:1573}{rational\_cycle\_realization\_pow2}.
+  \item $\VTQ(2^a, X) \iff \neg\mathsf{HasCycleAvoid}(2^a, X) \iff \exists\,\mathrm{rank},\;\mathsf{ValidStrictModRank}(2^a, X, \mathrm{rank})$ \leanref{Stage14RationalCycles.lean:2007}{vt\_q2\_iff\_no\_cycle\_pow2}, \leanref{Stage14RationalCycles.lean:2076}{vt\_q2\_iff\_validStrictModRank\_pow2}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)~Let $w_i = (r_i \bmod 2) \in \{0,1\}$ for $0 \le i < p$, and set $S = \sum_{i=0}^{p-1} w_i$. Solving the linear cycle equation $(2^p - 3^S)x_0 = \sum_{i=0}^{p-1} w_i\, 3^{S_{>i}}\, 2^i$ gives a unique rational $x_0 \in \Q \cap \Ztwo$ (since $2^p - 3^S$ is odd whenever $S \ge 1$, and $x_0 = 0$ when $S=0$). By induction on $i$, the trajectory identity modulo $2^{a+1}$ forces $T_{\Q_2}^i(x_0) \equiv r_i \pmod{2^{a+1}}$ because the $2$-adic lifting is unique on the $a+1$ low bits of the periodic word $w^\infty$.
+(2)~If $G_{2^a}$ has an $X$-avoiding cycle $c$, its realization $x_0$ from~(1) never hits $X$, refuting $\VTQ(2^a, X)$. Conversely, if $G_{2^a}$ has no $X$-avoiding cycle, the finite subgraph on $\{r < 2^{a+1} : X(r)=\mathrm{false}\}$ is a DAG, hence admits a topological rank function $\mathrm{rank}$ satisfying $\mathsf{ValidStrictModRank}(2^a, X, \mathrm{rank})$; induction on $\mathrm{rank}(x \bmod 2^{a+1})$ yields $\VTQ(2^a, X)$.
+\end{proof}
+
+\begin{corollary}[\texttt{SemanticModDAGCert} Impossibility and $1/5$ Separation \TagLean]
+\label{cor:nogo9-dag}
+Whenever $\mathsf{HasCycleAvoid}(M, X)$ holds, no strict modular rank and no \texttt{SemanticModDAGCert M X} containing any residue on the avoiding cycle can exist \leanref{Stage14RationalCycles.lean:2101}{nogo9\_rank\_dag\_impossibility}, \leanref{Stage14RationalCycles.lean:2155}{nogo9\_no\_strict\_mod\_rank\_pow2}.
+In particular, the positive rational cycle $1/5 \mapsto 4/5 \mapsto 2/5 \mapsto 1/5$ (residues $13 \to 4 \to 10 \to 13 \bmod 16$) refutes $\VTQ$, $\mathsf{ValidStrictModRank}$, and \texttt{SemanticModDAGCert} on both the $M=8$ maximal visitation set $X_{\max}(8)=\{6,12,14,15\}\bmod 16$ (even though $\N^+$-descent via \texttt{checkNo3Mod4Rank} succeeds) \leanref{Stage14RationalCycles.lean:2228}{one\_fifth\_avoids\_stage13\_M8} and YAH-proved $\mathrm{TOdd8\_no1\_7}$ \leanref{Stage14RationalCycles.lean:2256}{one\_fifth\_avoids\_todd8\_no1\_7}.
+\end{corollary}
+
+Refining the modulus by powers of $3$ cannot remove this obstruction:
+
+\begin{theorem}[$\Zsix$ Lifting Dichotomy for $M = 2^a 3^b$ \TagLean]
+\label{thm:nogo9-z6}
+For $M = 2^a 3^b$ ($a, b \ge 1$):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Every directed cycle in $G_M$ containing at least one odd residue still lifts to an exact periodic orbit in $\Zsix = \Q \cap \Z_{(2)} \cap \Z_{(3)}$ \leanref{Stage14RationalCycles.lean:2641}{rational\_cycle\_realization\_pow2\_pow3\_of\_odd\_step};
+  \item Purely even cycles with $r \not\equiv 0 \pmod{3^b}$ (such as $[2,4]\bmod 6$ at $M=3$ and $[8,16]\bmod 24$ at $M=12$) are unrealized in $\Zsix$, yielding a sharp realization dichotomy \leanref{Stage14RationalCycles.lean:2457}{mod3\_rigidity\_counterexample}, \leanref{Stage14RationalCycles.lean:2825}{pow2\_pow3\_cycle\_realization\_dichotomy}.
+\end{enumerate}
+\end{theorem}
+
+\subsection{\texorpdfstring{\texttt{Barrier~3}: Negative-Integer Cycles, Left-Finiteness, and $B$-Weak Matrix Walls}{Barrier 3: Negative-Integer Cycles, Left-Finiteness, and B-Weak Matrix Walls}}
+
+On the negative-integer axis, every negative periodic orbit of $T_\Z$ unconditionally defeats modular no-$3\bmod 4$ condensation:
+
+\begin{theorem}[Negative Cycles Visit $3 \bmod 4$ \TagLean]
+\label{thm:neg-cycle-3mod4}
+Let $x_0 \in \Z$, $x_0 < 0$, satisfy $T_\Z^p(x_0) = x_0$ for $p \ge 1$ with $S$ odd steps. Then:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item $2^p < 3^S$ \leanref{Stage14Obstructions.lean:176}{neg\_cycle\_pow3\_gt\_pow2}, hence $p < 2S$;
+  \item There exists $i < p$ with consecutive odd steps, so $T_\Z^i(x_0) \equiv 3 \pmod{4}$ \leanref{Stage14Obstructions.lean:359}{neg\_cycle\_exists\_three\_mod\_four};
+  \item Consequently, for every even $M > 0$ and every predicate $X$ avoided by the cycle modulo $2M$, \texttt{checkNo3Mod4Rank M X rank = false} for every rank function \leanref{Stage14Obstructions.lean:559}{no\_checkNo3Mod4Rank\_of\_neg\_cycle}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By the integer trajectory identity $2^p T_\Z^p(x_0) = 3^S x_0 + C_p(x_0)$ with $C_p(x_0) \ge 0$, periodicity gives $(2^p - 3^S)x_0 = C_p(x_0) \ge 0$. Since $x_0 < 0$ and $2^p \ne 3^S$ for $p \ge 1$, we must have $2^p < 3^S$. Because $3^S < 4^S = 2^{2S}$, it follows that $p < 2S$. By the cyclic pigeonhole principle on $\{0, \dots, p-1\}$, two cyclic neighbors $i$ and $(i+1)\bmod p$ must both be odd steps, which forces $T_\Z^i(x_0) \equiv 3 \pmod{4}$. Since every $T_\Z$-step projects into $G_M$, this cycle forms a nontrivial SCC containing a $3 \bmod 4$ node, refuting \texttt{checkNo3Mod4Rank}.
+\end{proof}
+
+To capture the role of the left delimiter $\lmark$ (``$n$ is finite on the left''), we formalize \texttt{LeftInfConfig}: configurations $(f, w)$ consisting of an infinite leftward stream $f : \N \to \Sigma$ and a finite right suffix $w \in \Sigma^*$ terminating at $\rmark$, with no $\lmark$ symbol.
+Let $\LeftInfSN(R)$ assert termination on all \texttt{LeftInfConfig} states.
+Call a natural matrix certificate $\mathrm{cert}$ \emph{$B$-weak and shift-invariant on block $u \in \Sigma^+$} (\texttt{BWeakShiftInvariantCert} \leanref{Stage14LeftFiniteness.lean:1974}{BWeakShiftInvariantCert}) if it certifies $\RelSN(R_1, R_2)$ with $B \cap R_1 = \emptyset$ and satisfies $(M_u \le I \land v_u = 0) \lor (M_\lmark M_u \le M_\lmark \land M_\lmark v_u = 0)$ (i.e., either $[u] \le [\varepsilon]$ or $[\lmark u] \le [\lmark]$).
+
+\begin{theorem}[Left-Infinite Derivations and $B$-Weak Matrix Walls \TagLean]
+\label{thm:nogo10-leftinf}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Both $-1 = (\sym{t})^\infty \rmark$ and $1/5 = (\sym{fftt})^\infty \sym{ft}\rmark$ generate infinite $\rmark$-productive derivations without $\lmark$ in $\Tsys \setminus B$ \leanref{Stage14LeftFiniteness.lean:764}{negOne\_leftInf\_T}, with $-1$ active in $\mathrm{TOdd8\_no1}\setminus B$ \leanref{Stage14LeftFiniteness.lean:805}{negOne\_leftInf\_TOdd8\_no1} and $1/5$ active in $\mathrm{TOdd8\_no1\_7}\setminus B$ \leanref{Stage14LeftFiniteness.lean:1163}{oneFifth\_leftInf\_TOdd8\_no1\_7} (contrasting non-vacuity of $A$, which admits no infinitely-many-$D_T$ left-infinite derivation \leanref{Stage14LeftFiniteness.lean:1191}{not\_leftInfInfinitelyManyDT\_A\_rules}).
+  \item Any SRS $R$ whose $R \setminus B$ admits such a periodic left-infinite derivation from block $u \ne \varepsilon$ satisfies $\neg\LeftInfSN(R)$ \leanref{Stage14LeftFiniteness.lean:2019}{lmark\_necessity\_of\_left\_inf} and admits \textbf{no} $B$-weak shift-invariant \texttt{NatRuleCert} of any dimension $d \ge 1$ orienting $D_T(R\setminus B)$ strictly \leanref{Stage14LeftFiniteness.lean:2039}{lmark\_necessity\_of\_left\_inf\_matrix}.
+  \item In particular, no $B$-weak shift-invariant \texttt{NatRuleCert} certifies $\Tsys$ \leanref{Stage14LeftFiniteness.lean:2070}{no\_shift\_invariant\_nat\_cert\_T}, $\mathrm{TOdd8\_no1}$ \leanref{Stage14LeftFiniteness.lean:2077}{no\_shift\_invariant\_nat\_cert\_TOdd8\_no1}, or $\mathrm{TOdd8\_no1\_7}$ \leanref{Stage14LeftFiniteness.lean:2084}{no\_shift\_invariant\_nat\_cert\_TOdd8\_no1\_7}, and no 1D additive $B$-weak \texttt{NatRuleCert} strictly orients $\sym{tft}\rmark \to \sym{2ff}\rmark$ in $\mathrm{TOdd8\_no1\_7}$ \leanref{Stage14LeftFiniteness.lean:2094}{no\_additive\_1d\_bweak\_cert\_TOdd8\_no1\_7}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of (2)]
+Let $C = \varphi(\lmark w_0)$ be the initial head rank of the suffix $w_0$ of the periodic left-infinite configuration $u^\infty w_0$.
+Because every rewrite step in $R \setminus B$ inspects only a bounded suffix to the left of $\rmark$, finite-prefix simulation extracts $N \in \N$ such that the finite string $\lmark u^N w_0$ executes at least $C + 1$ strict $D_T$-steps in $R \setminus B$ before any rewrite reaches $\lmark$.
+Since $\mathrm{cert}$ orients $R_1$ strictly and $R_2$ weakly, the strict-step count is bounded above by $\varphi(\lmark u^N w_0)$.
+However, shift-invariance on block $u$ implies $\varphi(\lmark u^N w_0) \le \varphi(\lmark w_0) = C$ uniformly in $N$, yielding $C + 1 \le C$, a contradiction.
+\end{proof}
+
+Extending this mechanism to two's-complement prefix lifting ($\lmark \sym{ttt}\rmark \to^+ \lmark \sym{fttt}\rmark$) and arbitrary negative-integer cycles unifies \texttt{Barrier~2} and \texttt{Barrier~3}:
+
+\begin{theorem}[Unified Odd-Prime Integrality and Negative-Cycle Synthesis \TagLean]
+\label{thm:nogo10-unified}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item For every $d \ge 1$, no \texttt{NatRuleCert} \leanref{Stage14Obstructions.lean:1916}{no\_shift\_inv\_nat\_cert\_of\_neg1} or \texttt{ArcticRuleCert} \leanref{Stage14Obstructions.lean:1943}{no\_shift\_inv\_arctic\_cert\_of\_neg1} satisfying $[\lmark\sym{f}] \ge [\lmark]$ can certify $\RelSN(R_1, R_2)$ whenever $R_1 \cup R_2$ executes $\lmark\sym{ttt}\rmark \to^+ \lmark\sym{fttt}\rmark$ with at least one $R_1$-step (covering $\Tsys$, $\mathrm{TOdd8\_no1,5}$, $\Ssys\setminus\{0,1\}$, and $\mathrm{CEven8\_no0}$), and an analogous two's-complement refutation holds for every negative $T_\Z$-cycle \leanref{Stage14Obstructions.lean:2213}{no\_shift\_inv\_nat\_cert\_of\_neg\_cycle}.
+  \item No 1D $B$-weak \texttt{NatRuleCert} strictly orients $\sym{t}\rmark\to\sym{2}\rmark$ or $\sym{ttt}\rmark\to\sym{2tt}\rmark$ \leanref{Stage14Obstructions.lean:2005}{no\_1d\_b\_weak\_nat\_cert\_of\_neg1}.
+  \item Both $-1$ and $\{-5,-7,-10\}$ lift to non-terminating periodic streams ($\neg\StreamSN$) on labelled complements $\Tsys_{\mathrm{lab}}(M)\setminus X$ \leanref{Stage14Obstructions.lean:1032}{not\_sn\_labelledT\_stream\_of\_neg1}, \leanref{Stage14Obstructions.lean:1304}{not\_sn\_labelledT\_stream\_of\_neg5}; together with \Cref{thm:nogo9-realization,cor:nogo9-dag,thm:neg-cycle-3mod4}, all modular, stream, and $B$-weak shift-invariant obstructions synthesize in \leanref{Stage14Obstructions.lean:2387}{nogo9\_of\_neg\_cycle}, \leanref{Stage14Obstructions.lean:2447}{nogo9\_o1\_3\_integrality\_separation}, \leanref{Stage14Obstructions.lean:2498}{nogo10\_open\_targets\_synthesis}, and \leanref{Stage14Obstructions.lean:2573}{o1\_3\_o2\_2\_unified\_obstruction\_theorem}.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Empirical Forced-Weak Ablation \TagBound.}
+To corroborate \texttt{Barrier~3} empirically, we inspected our certified proofs of $\mathrm{TOdd8\_no1\_7}$, $\Ssys\setminus\{3\}$, and $\Ssys\setminus\{8\}$ and ran a controlled forced-weak ablation across $36$ matrix and block-triangular configurations per target ($216$ tasks, $403$ calls, $14{,}393.966$~s \texttt{psutil} CPU, $0$ errors; archived in the artifact ablation dataset).
+All $3/3$ certified proofs orient $B$-rules strictly ($8$ strict $B$-peels across $7$ steps in $\mathrm{TOdd8\_no1\_7}$; $3$ each in $\Ssys\setminus\{3,8\}$). Under \texttt{rel\_no\_b} ($B$ forced weak), $0/108$ tasks achieved a full non-$B$ peel; under \texttt{dp\_weak\_lmark} ($B$-DP pairs forced weak), $52/108$ configurations peeled all non-$B$ pairs while leaving all $8$ $B_\lmark$ DP pairs strictly unpeeled ($0$ leaks).
+
+% ============================================================================
+\section{Finite-Approximant Shadowing, \texttt{Barrier~4}, and Certifiable Boundary Architectures (\texttt{B1}--\texttt{B3})}
+\label{sec:boundary}
+% ============================================================================
+
+\texttt{Barrier~3} establishes that any sound certificate for $\Tsys$ or the $7$ YAH-open targets must break shift-invariance and engage the left delimiter $\lmark$ (equivalently, strictly orient or transcend $B$-rules).
+Complementary to Pirinen's language-theoretic factor-complexity dichotomy for left-boundary $\{0,1,2\}$-marks emitted by $\Tsys$~\cite{Pirinen2026c}, our focus here is on termination-certificate payment lower bounds on genuine finite inputs and certifiable boundary extensions.
+To quantify how a boundary-aware certificate must behave on finite inputs, and to determine why restricted boundary extensions still fail, we develop a pure-\texttt{Init} finite-approximant shadowing theory (\texttt{Stage15BoundaryTheory.lean}) and formalize three orthogonal certifiable boundary-aware architectures escaping \texttt{Barrier~3} (\texttt{Stage15BoundaryCerts.lean}, \texttt{Stage15YAHClosure.lean}).
+
+\subsection{Finite Approximants and Shadowing Lemmas}
+
+Left-infinite 2-adic and rational periodic orbits project into canonical finite strings over $\Sigma$ via parameterized prefix approximants:
+\begin{align*}
+  \mathrm{approxNeg1}(k) &\;\coloneqq\; \lmark\,\sym{t}^k\,\rmark, & \Val(\mathrm{approxNeg1}(k)) &= 2^{k+1} - 1, \\
+  \mathrm{approxNegCycle}(x_0, K, L) &\;\coloneqq\; \lmark\,\sym{t}^K\,\mathrm{bits}_L(2^L - |x_0|)\,\rmark, & \Val &= 2^{K+1+L} + x_0, \\
+  \mathrm{approxOneFifth}(K) &\;\coloneqq\; \lmark\,(\sym{fftt})^K\,\sym{ft}\,\rmark, & 5\cdot\Val &= 3\cdot 2^{4K+3} + 1,
+\end{align*}
+where $x_0 < 0$ with $|x_0| < 2^L$ covers the negative cycles $-5$, $-7$, and $-10$ at $L=4$ \leanref{Stage15BoundaryTheory.lean:90}{val\_approxNeg1}, \leanref{Stage15BoundaryTheory.lean:96}{canonical\_val\_approxNegCycle}, \leanref{Stage15BoundaryTheory.lean:190}{val\_approxOneFifth}.
+
+\begin{lemma}[Arithmetic and SRS Finite-Approximant Shadowing \TagLean]
+\label{lem:shadowing}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Arithmetic shadowing of $-1$}: For all $k, m \in \N$ with $m \le k+1$,
+  \[
+    T^m(2^{k+1} - 1) \;=\; 2^{k+1-m}\cdot 3^m - 1
+  \]
+  \leanref{Stage15BoundaryTheory.lean:200}{neg1\_arithmetic\_shadowing}. Hence the orbit remains odd for $0 \le m \le k$ and flips to even $3^{k+1}-1$ only at step $k+1$ when the carry wave reaches $\lmark$.
+  \item \emph{Exact SRS shadowing in $\Tsys \setminus B$}: From $\mathrm{approxNeg1}(k)$, $\Tsys \setminus B$ executes $k$ $D_T$-steps and $k(k-1)/2$ $A$-steps (exactly $k(k+1)/2$ total steps with zero $B$-steps), reaching $\lmark\,\sym{2}^k\,\rmark$, which is a normal form of $\Tsys \setminus B$ \leanref{Stage15BoundaryTheory.lean:415}{neg1\_srs\_shadowing\_T\_noB}, \leanref{Stage15BoundaryTheory.lean:480}{neg1\_srs\_exact\_steps\_T\_noB}.
+  \item \emph{Guarded shadowing in $\mathrm{TOdd8\_no1}\setminus B$}: For all $k \ge 3$, $\mathrm{approxNeg1}(k)$ executes $k-2$ $D_T$-steps and $(k-2)(k-1)/2$ total steps inside $\mathrm{TOdd8\_no1}\setminus B$ to $\lmark\,\sym{2}^{k-2}\sym{tt}\rmark$ \leanref{Stage15BoundaryTheory.lean:636}{neg1\_srs\_shadowing\_TOdd8\_no1}.
+  \item \emph{General negative-cycle shadowing}: For any negative $T_\Z$-cycle $x_0 < 0$ of period $p \ge 1$ with $|x_0| < 2^L$ and any $m \le K+1$, $T^m(2^{K+1+L}+x_0) \equiv T_\Z^{m \bmod p}(x_0) \pmod{2^L}$ with identical parity schedule for $K+1$ steps \leanref{Stage15BoundaryTheory.lean:775}{negCycle\_shadowing}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof sketch of (2)]
+By induction on $j \in \{0, \dots, k\}$, starting from $\lmark\,\sym{t}^{k-j}\sym{2}^j\,\rmark$, pushing the rightmost $\sym{t}$ across $\sym{2}^j$ via $j$ applications of $\sym{t2}\to\sym{2t}$ yields $\lmark\,\sym{t}^{k-j-1}\sym{2}^j\sym{t}\,\rmark$, and a single $D_T$-step $\sym{t}\rmark\to\sym{2}\rmark$ then produces $\lmark\,\sym{t}^{k-j-1}\sym{2}^{j+1}\,\rmark$ in $j+1$ steps. Summing $\sum_{j=0}^{k-1}(j+1) = k(k+1)/2$ gives exact step count $k(k+1)/2$ with $k$ $D_T$-steps and zero $B$-steps, terminating at $\lmark\,\sym{2}^k\,\rmark$ where only $\lmark\sym{2}\to\lmark\sym{ft} \in B$ applies.
+\end{proof}
+
+\subsection{Mandatory Growth, \texorpdfstring{$\lmark$-Payment, and $\lambda > 1$}{Left-Marker Payment, and lambda > 1} Branching}
+
+\Cref{lem:shadowing} imposes quantitative structural constraints on \emph{every} sound weight function $W : \Sigma^* \to \N$ and every relative or finite-state certificate:
+
+\begin{theorem}[Weight Growth, $\lmark$-Payment, and $\lambda > 1$ Branching \TagLean]
+\label{thm:growth-payment}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Quadratic and linear weight lower bounds}: Any $W : \Sigma^*\to\N$ strictly decreasing on $\Tsys$ satisfies $k(k+1)/2 \le W(\mathrm{approxNeg1}(k))$ for all $k$ \leanref{Stage15BoundaryTheory.lean:848}{weight\_growth\_quadratic\_of\_strict\_T}; any $W$ strict on $D_T$ and weak on $A$ satisfies $k \le W(\mathrm{approxNeg1}(k))$ \leanref{Stage15BoundaryTheory.lean:862}{weight\_growth\_linear\_of\_rel\_DT}; any \texttt{NatRuleCert} certifying $\RelSN(D_T, A)$ grows at least linearly in $k$ on $\mathrm{approxNeg1}(k)$ and violates \texttt{ShiftInvariantBlock cert [.t]} \leanref{Stage15BoundaryTheory.lean:882}{nat\_cert\_growth\_necessary\_of\_neg1}.
+  \item \emph{Mandatory $\lmark$-payment in $\RelSN(B, D_T \cup A)$}: Every ternary digit $\sym{0},\sym{1},\sym{2}$ is preserved in count by $A$ and decremented by $1$ by each $B$-step. Because $\lmark\,\sym{2}^k\,\rmark$ ($\Val = 2\cdot 3^k - 1$) normalizes under $X = A \cup B$ to binary using at least $k$ strict $B$-steps, any $W$ orienting $\RelSN(B, D_T \cup A)$ must satisfy $k \le W(\lmark\,\sym{2}^k\,\rmark) \le W(\mathrm{approxNeg1}(k))$ for all $k$ \leanref{Stage15BoundaryTheory.lean:1214}{lmark\_payment\_lower\_bound\_of\_approx}, \leanref{Stage15BoundaryTheory.lean:1243}{b\_rule\_payment\_required\_in\_rel\_B}.
+  \item \emph{$\lambda > 1$ prefix branching}: Whenever a residue sector admits two distinct equal-length closed walks $w_0 \ne w_1$ of length $L$ at $u_0$, it generates $2^m$ distinct valid walks of length $mL+1$ (growth rate $\lambda \ge 2^{1/L} > 1$) \leanref{Stage15BoundaryTheory.lean:1547}{sector\_lambda\_branching\_count}, forcing state collisions in every finite automaton of size $k < 2^m$ \leanref{Stage15BoundaryTheory.lean:1609}{sector\_lambda\_branching\_requirement}. Notably, $\SN(\mathrm{TOdd8\_no3})$ still holds despite $\lambda \approx 1.618 > 1$ because $-1$ is isolated from the branching component; hence $\lambda > 1$ becomes fatal only when coupled with non-isolated left-infinite boundary shadows.
+\end{enumerate}
+\end{theorem}
+
+\subsection{\texorpdfstring{\texttt{Barrier~4} \TagLean{}: Boundary-Restricted Impossibility}{Barrier 4 [THEOREM/LEAN]: Boundary-Restricted Impossibility}}
+
+Applying \Cref{lem:shadowing,thm:growth-payment} yields three unconditional Lean impossibility theorems ruling out natural boundary extensions, strictly separated from bounded solver timeouts (\texttt{Barrier~5b}):
+
+\begin{theorem}[Boundary-Restricted Impossibility: \texttt{Barrier~4a--c} \TagLean]
+\label{thm:nogo11abc}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textup{\textbf{(\texttt{Barrier~4a}: Arbitrary-$d$ extended arctic with any $\lmark$ vector)}} For every dimension $d \ge 1$ and every \texttt{ArcticRuleCert}, \texttt{checkArcticFull} returns \texttt{false} on $\Tsys$, $\mathrm{TOdd8\_no1}$, $\Ssys\setminus\{0\}$, and $\mathrm{CEven8\_no0}$ \leanref{Stage15BoundaryTheory.lean:1857}{nogo11a\_no\_arctic\_full}.
+  \item \textup{\textbf{(\texttt{Barrier~4b}: 1D extended \texttt{NatRuleCert} with any $\lmark$ weight)}} For every 1-dimensional extended \texttt{NatRuleCert} ($a_\sigma \ge 1$, even when $B$ is strictly oriented), at least one of $\{\sym{t}\rmark\to\sym{2}\rmark\}$ or $\{\lmark\sym{2}\to\lmark\sym{ft}\}$ fails strict orientation \leanref{Stage15BoundaryTheory.lean:1903}{nogo11b\_no\_1d\_nat\_strict\_T\_rules}; hence \texttt{checkNatFull} returns \texttt{false} on $\Tsys$ and $\Ssys\setminus\{0\}$ \leanref{Stage15BoundaryTheory.lean:1953}{nogo11b\_no\_1d\_nat\_full\_T}.
+  \item \textup{\textbf{(\texttt{Barrier~4c}: Pure position-periodic interpretations)}} Let $\mathrm{posPeriodicAct}(p) : (\sigma, q) \mapsto (q+1)\bmod p$ be the pure cyclic $(\mathrm{pos}\bmod p)$ automaton without a $\lmark$-anchored non-periodic reset. For $p \ge 2$, $\mathrm{posPeriodicAct}(p)$ fails \texttt{checkSemanticModel} on every SRS containing $\sym{f}\rmark\to\rmark$ \leanref{Stage15BoundaryTheory.lean:1979}{posPeriodicAct\_not\_semanticModel}. Moreover, for all $p \ge 1$, no $B$-weak \texttt{NatRuleCert} over $\Sigma \times \mathrm{Fin}\,p$ shift-invariant on the LCM superblock $u^{\mathrm{lcm}(p,|u|)}$ ($u=\sym{t}$ for $-1$; $u=\sym{fftt}$ for $1/5$) certifies $\Tsys$, $\mathrm{TOdd8\_no1}$, or $\mathrm{TOdd8\_no1\_7}$ \leanref{Stage15BoundaryTheory.lean:2436}{nogo11c\_pos\_periodic\_of\_leftInf}, \leanref{Stage15BoundaryTheory.lean:2640}{nogo11c\_no\_position\_periodic\_b\_weak}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)~By \Cref{thm:nogo7a}, \texttt{checkArcticFull} bounds derivation length from $\mathrm{approxNeg1}(k)$ (length $k+2$) by $C(k+2)$, contradicting the $\Omega(k^2)$ derivations of \Cref{lem:shadowing} ($k(k+1)/2$ on $\Tsys$ and $\Ssys\setminus\{0\}$, $(k-2)(k-1)/2$ on $\mathrm{TOdd8\_no1}$ and $\mathrm{CEven8\_no0}$).
+(2)~Write $[\sigma](x) = a_\sigma x + b_\sigma$ with $a_\sigma \ge 1$, $b_\sigma \in \N$. Strict orientation of $\sym{t}\rmark \to \sym{2}\rmark$ gives $a_\sym{2} a_\rmark \le a_\sym{t} a_\rmark$ (hence $a_\sym{2} \le a_\sym{t}$) and $a_\sym{2} b_\rmark + b_\sym{2} < a_\sym{t} b_\rmark + b_\sym{t}$. Strict orientation of $\lmark\sym{2}\to\lmark\sym{ft}$ gives $a_\lmark a_\sym{f} a_\sym{t} \le a_\lmark a_\sym{2}$ (hence $a_\sym{f} a_\sym{t} \le a_\sym{2}$) and $a_\lmark(a_\sym{f} b_\sym{t} + b_\sym{f}) + b_\lmark < a_\lmark b_\sym{2} + b_\lmark$. From $a_\sym{f} \ge 1$ and $a_\sym{f} a_\sym{t} \le a_\sym{2} \le a_\sym{t}$ we obtain $a_\sym{2} = a_\sym{t}$. Substituting into the two bias inequalities yields $b_\sym{2} < b_\sym{t}$ and $a_\sym{f} b_\sym{t} + b_\sym{f} < b_\sym{2}$, hence $b_\sym{t} \le a_\sym{f} b_\sym{t} + b_\sym{f} < b_\sym{2} < b_\sym{t}$, a contradiction.
+(3)~For $p \ge 2$, $\mathrm{evalState}(\sym{f}\rmark, 0) = 2 \bmod p \ne 1 = \mathrm{evalState}(\rmark, 0)$. For all $p \ge 1$, repeating $u$ by $L = \mathrm{lcm}(p, |u|)$ preserves phase mod $p$, so shift-invariance on $u^L$ bounds the rank of $\lmark (u^L)^N w_0$ by a constant while finite-prefix simulation of $-1$ or $1/5$ yields arbitrarily many strict steps, refuting $\RelSN$.
+\end{proof}
+
+\subsection{Three Certifiable Boundary-Aware Architectures (\texttt{B1}--\texttt{B3})}
+
+Guided directly by \Cref{thm:growth-payment,thm:nogo11abc}, we formalize three orthogonal non-shift-invariant certificate classes that strictly break \texttt{Barrier~3} on both $-1$ and $1/5$, and prove both their soundness and universal ($\forall k \in \N$) escape properties in pure-\texttt{Init} Lean~4.
+
+\begin{definition}[Class \texttt{B1}: Two-Sided Context Automaton Certificate]
+A \texttt{TwoSidedAutoCert} $(\mathrm{act}_L, q_{L,0}, \mathrm{act}_R, q_{R,0}, \mathcal{M})$ equips $\Sigma$ with a left-reading DFA $(\mathrm{Fin}\,k_L, \mathrm{act}_L)$ (allowing transient $\lmark$-reset) and a right-reading DFA $(\mathrm{Fin}\,k_R, \mathrm{act}_R)$, labelling every position of $w = p \sigma q$ by $(\sigma, \mathrm{eval}_L(p, q_{L,0}), \mathrm{eval}_R(q, q_{R,0})) \in \Sigma \times \mathrm{Fin}\,k_L \times \mathrm{Fin}\,k_R$, paired with a matrix certificate $\mathcal{M}$ ($\N$, $\AZ$, \texttt{BlockTriNat}, or \texttt{BlockTriAZ}) over the two-sided labelled SRS $\mathrm{labelSRS}_2(R)$. Validity requires two-sided homomorphism invariance on every rule $\ell \to r \in R$: $\mathrm{eval}_L(\ell, q_L) = \mathrm{eval}_L(r, q_L)$ and $\mathrm{eval}_R(\ell, q_R) = \mathrm{eval}_R(r, q_R)$.
+\end{definition}
+
+\begin{theorem}[Soundness and Universal \texttt{Barrier~3} Escape of Class \texttt{B1} \TagLean]
+\label{thm:b1-sound}
+If \texttt{checkTwoSidedModel} holds for $R_1 \cup R_2$, then $\RelSN(\mathrm{labelSRS}_2(R_1), \mathrm{labelSRS}_2(R_2))$ implies $\RelSN(R_1, R_2)$ \leanref{Stage15BoundaryCerts.lean:1526}{twoSided\_relSN\_sound}; analogous soundness holds for $\RelTopSN$ \leanref{Stage15BoundaryCerts.lean:1559}{twoSided\_relTopSN\_sound} and full $\SN$ over $\N$, $\AZ$, \texttt{BlockTriNat}, and \texttt{BlockTriAZ} \leanref{Stage15BoundaryCerts.lean:1590}{twoSided\_sn\_sound}, \leanref{Stage15BoundaryCerts.lean:1674}{twoSided\_nat\_sn\_sound}.
+Moreover, concrete witness \texttt{b1WitnessT0} ($k_L=3$ with unreachable-except-via-$\lmark$ transient state $q_L=1$, $k_R=2$) certifies $\SN(X)$ and $\SN(F)$ \leanref{Stage15BoundaryCerts.lean:2714}{b1WitnessT0\_sn\_F}, strictly orients $B$, violates \texttt{ShiftInvariantBlock} on both $\sym{t}$ ($-1$) and $\sym{fftt}$ ($1/5$), and satisfies $\mathrm{eval}(\mathrm{approxNeg1}(k)) \ge k$ for \emph{all} $k \in \N$ \leanref{Stage15YAHClosure.lean:1650}{b1WitnessT0\_approxNeg1\_lower\_all}, \leanref{Stage15YAHClosure.lean:1677}{b1WitnessT0\_escapes\_nogo10\_all} (upgrading the finite base witness \leanref{Stage15BoundaryCerts.lean:2722}{b1WitnessT0\_escapes\_nogo10}).
+\end{theorem}
+
+\begin{definition}[Class \texttt{B2}: Simultaneous 2-Tier Lexicographic Boundary Certificate]
+A \texttt{LexBoundaryCert} (resp.\ \texttt{LexBoundaryAZCert}) pairs two extended monotone interpretations $(\mathrm{cert}_1, \mathrm{cert}_2)$ over $\N$ (resp.\ $\AZ$) with a partition $R_1 = R_{1,\mathrm{t1}} \uplus R_{1,\mathrm{t2}}$ such that:
+(i)~$R_{1,\mathrm{t1}}$ (e.g.\ $\lmark$-boundary rules $B$) decreases strictly under $\mathrm{cert}_1$ with \textbf{$\mathrm{cert}_2$ completely unconstrained};
+(ii)~$R_{1,\mathrm{t2}}$ decreases weakly under $\mathrm{cert}_1$ and strictly under $\mathrm{cert}_2$; and
+(iii)~$R_2$ decreases either strictly under $\mathrm{cert}_1$, or weakly under both $\mathrm{cert}_1$ and $\mathrm{cert}_2$.
+\end{definition}
+
+\begin{theorem}[Soundness and \texttt{Barrier~3} Escape of Class \texttt{B2} \TagLean]
+\label{thm:b2-sound}
+\texttt{checkLexBoundaryRel} and \texttt{checkLexBoundaryAZRel} are sound for $\RelSN(R_{1,\mathrm{t1}} \cup R_{1,\mathrm{t2}}, R_2)$ and full $\SN$ \leanref{Stage15BoundaryCerts.lean:1812}{lexBoundary\_relSN\_sound}, \leanref{Stage15BoundaryCerts.lean:1899}{lexBoundary\_sn\_sound}, \leanref{Stage15BoundaryCerts.lean:1940}{lexBoundaryAZ\_relSN\_sound}, \leanref{Stage15BoundaryCerts.lean:2029}{lexBoundaryAZ\_sn\_sound}.
+Concrete witnesses certify $\SN(F)$ (via $\N\times\N$) and $\SN(\Ssys\setminus\{3\})$ (via $\AZ\times\AZ$ \leanref{Stage15BoundaryCerts.lean:2835}{b2AZWitness\_sn\_S\_without\_3}) while $\mathrm{cert}_2$ \emph{strictly increases} on every rule of $B$ and $\mathrm{cert}_1$ strictly drops on Tier-1 $B$-rules, escaping \texttt{Barrier~3} \leanref{Stage15BoundaryCerts.lean:2781}{b2Witness\_escapes\_nogo10}, \leanref{Stage15BoundaryCerts.lean:2830}{b2AZWitness\_escapes\_nogo10}.
+\end{theorem}
+
+\begin{proof}[Proof of Soundness]
+Along any infinite derivation $(f_i)$ in $(R_{1,\mathrm{t1}}\cup R_{1,\mathrm{t2}})\cup R_2$, the primary rank $\varphi_1(f_i) \in \N$ is non-increasing at every step. By well-foundedness of $\N$, there exists $k_0$ beyond which $\varphi_1$ never strictly drops, so no rule in $R_{1,\mathrm{t1}}$ (nor any $\varphi_1$-strict rule of $R_2$) fires for $i \ge k_0$. On the suffix $(f_{k_0+j})_{j\ge 0}$, every remaining step is non-increasing in $\varphi_2$ and every $R_{1,\mathrm{t2}}$-step strictly decreases $\varphi_2$, contradicting infinitely many $(R_{1,\mathrm{t1}}\cup R_{1,\mathrm{t2}})$-steps.
+\end{proof}
+
+\begin{definition}[Class \texttt{B3}: Left-Boundary Covector + Right-Seed Interpretation]
+A \texttt{BoundaryVectorNatCert} $(d, u_\lmark, c_\lmark, x_\rmark, \mathrm{interp})$ defines a scalar potential on left-delimited strings $\lmark w$ ($w \in (\Sigma\setminus\{\lmark\})^*$, invariant class \texttt{SingleLeftDelim .lmark}) by
+\[
+  \Phi(\lmark w) \;\coloneqq\; u_\lmark^\top\, [w](x_\rmark) + c_\lmark \;\in\; \N,
+\]
+requiring $(u_\lmark)_0 \ge 1$ and $(M_\sigma)_{0,0} \ge 1$ for $\sigma \ne \lmark$, standard natural matrix inequalities on interior ($\lmark$-free) rules, and \emph{covector-only dominance}
+\[
+  u_\lmark^\top M_{\mathrm{post}} \le u_\lmark^\top M_{\mathrm{pre}}, \qquad u_\lmark^\top v_{\mathrm{post}} < u_\lmark^\top v_{\mathrm{pre}} \quad (\text{or } \le \text{ for weak})
+\]
+on $\lmark$-anchored rules $\lmark\,\mathrm{pre} \to \lmark\,\mathrm{post}$, \textbf{without} requiring full matrix dominance $M_{\lmark\,\mathrm{post}} \le M_{\lmark\,\mathrm{pre}}$ or $u_\lmark^\top M_\sigma \ge u_\lmark^\top$.
+\end{definition}
+
+\begin{theorem}[Soundness and Universal \texttt{Barrier~3} Escape of Class \texttt{B3} \TagLean]
+\label{thm:b3-sound}
+\texttt{checkBoundaryVecRel} is sound for relative termination on \texttt{SingleLeftDelim .lmark} \leanref{Stage15BoundaryCerts.lean:2520}{boundaryVec\_relSN\_singleLeftDelim\_sound}, lifts to \texttt{TerminatesOn} \leanref{Stage15BoundaryCerts.lean:2578}{boundaryVec\_terminatesOn\_sound}, and via delimiter block-splitting implies full $\SN$ on $\Sigma^*$ whenever $R_2$ terminates \leanref{Stage15BoundaryCerts.lean:2601}{boundaryVec\_sn\_sound}.
+Concrete 2D witness \texttt{b3Witness\_cert} ($u_\lmark = (1, 2)^\top$) certifies $\SN(X)$ and $\SN(F)$ \leanref{Stage15BoundaryCerts.lean:2904}{b3Witness\_sn\_F}, fails standard matrix dominance on \emph{every} rule of $B$ while passing covector dominance, and satisfies exact linear growth $\Phi(\mathrm{approxNeg1}(k)) = k$ for \emph{all} $k \in \N$ \leanref{Stage15YAHClosure.lean:1562}{b3Witness\_approxNeg1\_eq}, \leanref{Stage15YAHClosure.lean:1570}{b3Witness\_approxNeg1\_lower\_all}, \leanref{Stage15YAHClosure.lean:1577}{b3Witness\_escapes\_nogo10\_all} (upgrading \leanref{Stage15BoundaryCerts.lean:2886}{b3Witness\_escapes\_nogo10}).
+\end{theorem}
+
+\Cref{tab:barriers} consolidates the complete five-layer barrier taxonomy (\texttt{Barrier~1} through \texttt{Barrier~5}).
+
+\begin{table}[t]
+\centering
+\caption{Consolidated five-layer barrier taxonomy (\texttt{Barrier~1}--\texttt{5}), strictly separating Lean-proved theorems, cited literature theorems, exact DRAT refutations, and bounded solver searches.}
+\label{tab:barriers}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+Barrier & Provenance & Scope and Primary Anchor \\
+\midrule
+\texttt{1a} & \TagLean & Single-step extended arctic ($\AN$) on $\Tsys$, 4 encodings, and $\Tsys_{\mathrm{lab}}(M)\setminus X$ for all $M>0$: $L \le C|s|$, $\sigma_T(n) \le C(\len_2 n+2)$, $m^2$ swaps (\texttt{Stage12Certificates.lean:7942, 8118}; \texttt{Stage13HumanProofs.lean:1182, 1216}; general theory~\cite{KoprowskiWaldmann2008,KoprowskiWaldmann2009}). \\
+\texttt{1b} & \TagLit & Arbitrary-$d$ $\N$-matrix / $\DP(Z)+\N$-matrix impossibility on unary $Z$ via $\N$-rational periodicity (YAH23~\cite{YolcuAaronsonHeule2023} Thms.~3.8, 3.10;~\cite{Soittola1976,BerstelReutenauer2011}). \\
+\texttt{1c} & \TagLean & Control symmetry ($\Tminus$, $\FiveN$), mod-$2^a 3^b$ profiles, and congruence-only lifting of $\Z$ and $\Z_{(2,3)}$ rational cycles $101/47>1$, $5/23$, $5/7$, $-73/17$ (\texttt{CollatzSRS.lean:2447, 2559}; \texttt{Stage12Certificates.lean:3571--3645}; \texttt{Stage13HumanProofs.lean:894--923, 1528--1544}). \\
+\texttt{2} & \TagLean & 2-adic / $\Zsix$ realization: $\VTQ(2^a, X) \iff \neg\mathsf{HasCycleAvoid} \iff \exists\,\mathsf{ValidStrictModRank}$; $1/5$ refutes \texttt{SemanticModDAGCert}; $\Zsix$ $2^a 3^b$ dichotomy (\texttt{Stage14RationalCycles.lean:1573--2825}). \\
+\texttt{3} & \TagLean & Negative $T_\Z$ cycles $\implies 3\bmod 4$; $-1, 1/5$ defeat $\LeftInfSN$, $\StreamSN$, and arbitrary-$d$ $B$-weak shift-invariant $\N$/$\AN$ certs (\texttt{Stage14LeftFiniteness.lean}, \texttt{Stage14Obstructions.lean}). \\
+\texttt{4a} & \TagLean & Arbitrary-$d$ extended arctic with any $\lmark$ vector on $\Tsys$, $\mathrm{TOdd8\_no1}$, $\Ssys\setminus\{0\}$, $\mathrm{CEven8\_no0}$ (\texttt{Stage15BoundaryTheory.lean:1857}). \\
+\texttt{4b} & \TagLean & 1D extended \texttt{NatRuleCert} with any $\lmark$ weight (even $B$ strict) on $\Tsys$, $\Ssys\setminus\{0\}$ (\texttt{Stage15BoundaryTheory.lean:1903, 1953}). \\
+\texttt{4c} & \TagLean & Pure $(\mathrm{pos}\bmod p)$ automata ($p\ge 2$ fails model check; all $p\ge 1$ fail $B$-weak shift-invariance on $-1, 1/5$; \texttt{Stage15BoundaryTheory.lean:1979, 2640}). \\
+\texttt{5a} & \TagDRAT & Bounded $(d,b)$ boxes on $\Tsys$ ($d\le 3$), $\Tsys_{\mathrm{dp}}$ ($d\le 2$), mod-$2$--$6$ ($d=1$), 4 encodings, $7$ YAH-open, $\VT(X)$ incl.\ \texttt{BlockTriNat} $d=8$, controls: $494/494$ DRAT \texttt{UNSAT} proofs ($21.49$~MB). \\
+\texttt{5b} & \TagBound & Bounded $(d,b)$ deep boxes of \texttt{B1}--\texttt{B3} on $6$ hard targets ($13$ slots, $46{,}719.8$~s CPU: $4$ \texttt{UNSAT}, $15$ \texttt{TIMEOUT}, $0$ \texttt{SAT}; strictly applies only to searched boxes). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Pre-Registered Out-of-Sample Evaluation of \texttt{H5d}}
+\label{sec:prereg}
+% ============================================================================
+
+\subsection{Post-Hoc Origin on YAH-40 and Pre-Registration Protocol}
+
+Across $74$ existing targets ($41$ YAH, $21$ $\VT(X)$, $12$ auxiliary; $1{,}143$ exact \texttt{fractions.Fraction} periodic orbits; archived in our obstruction-spectra dataset), simple spectral heuristics failed to separate the $40$ Collatz-family YAH targets (excluding non-Collatz \texttt{z086}): \texttt{H1} (unproved $\iff$ negative-integer cycle) scored $40.0\%$ ($7/24/9/0$), \texttt{H2} (period $\le 1$) scored $30.0\%$, \texttt{H3a}/\texttt{H3b} (positive rational cycles) scored $65.0\%$/$70.0\%$, \texttt{H4} (expansion $>1$) scored $40.0\%$, \texttt{H5a}/\texttt{H5b} scored $55.0\%$/$77.5\%$, and \texttt{H5c} scored $97.5\%$ (single false positive \texttt{farkas\_F}).
+Fitting a post-hoc rule \texttt{H5d} (predicting \emph{Unproved} iff the target admits an SRS-realizable negative-integer cycle intersecting a nontrivial SCC $C$ of its residue transition graph $G_R$ with Perron--Frobenius growth rate $\lambda(C) > 1$) achieved $100.0\%$ ($7/0/33/0$) on YAH-40.
+
+Because post-hoc separation on $40$ targets risks overfitting, we locked \texttt{H5d} in a \textbf{git-timestamped pre-registration protocol} (commit \nolinkurl{796361050c2088cf3ec965575f83fe5b2786ca83} at \texttt{2026-12-07T06:26:03Z}, strictly preceding all solving timestamps $\min(\texttt{start\_ts}) = \texttt{2026-12-07T13:35:18Z}$):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{40 Fresh Four-Regime Targets}: $14$ $\mathrm{TOdd}$, $14$ $\mathrm{CEven}$, and $12$ $\Ssys$ modular restrictions at moduli $M \in \{16, 32, 64\}$ ($12/14/14$ targets respectively), zero overlap with YAH-40 and all $43$ monotonic ladder rungs, zero low-complexity slices ($\len(\ell) \le 7$, no $\lmark$ in $D_T$/$D_S$), exact simulation verified on $n \le 500$ ($0$ mismatches), spanning all four spectral regimes: Regime~1 ($8$ targets: $\lambda \le 1$, no cycles), Regime~2 ($12$ targets: $\lambda > 1$, positive rationals only, $\texttt{neg\_int} = \emptyset$), Regime~3 ($8$ targets: isolated \texttt{neg\_int}, $4$ with $\lambda \le 1$ and $4$ with $\lambda > 1$ disconnected), and Regime~4 ($12$ targets: $\texttt{H5d} = \mathrm{True}$, non-isolated \texttt{neg\_int} inside a $\lambda > 1$ SCC).
+  \item \textbf{Evaluated Solver Scope (Certifiable 5-Step Portfolio) and Decision Rule}: This evaluation tests our \emph{certifiable 5-step Lean-exportable portfolio} rather than all possible termination tools. Every target received an identical $B_{\mathrm{cpu}} = 120.0$~s \texttt{psutil} process-tree CPU budget ($1$ worker/target, $8$ concurrent targets $\le 14$ physical cores) executing a fixed sequence: (1)~\texttt{marktop\_arctic\_rel\_b(3,4)} ($10$~s), (2)~\texttt{dp+top+weak arctic} $(2,4),(3,4)$ ($20$~s), (3)~direct/reversed \texttt{arctic(3,4)} and \texttt{natural(3,3)} ($40$~s), (4)~mod-$8$ semantic \texttt{arctic(3,3,rev)} ($20$~s), and (5)~\texttt{block\_tri\_arctic\_int\_rel(8,3)} (remaining budget, $\ge 30$~s). Only full chained termination verified by the independent checker counted as \texttt{Proved}; any timeout is labelled strictly as \textbf{\texttt{Unproved (120s)}} and never equated with mathematical openness. Survival as a bidirectional separator required $\mathrm{FP} = 0$, overall agreement $\ge 90\%$, and two-sided Fisher's exact $p < 0.001$.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Pre-registered out-of-sample confusion matrix and per-regime breakdown for \texttt{H5d} on $40$ fresh mod-$16/32/64$ targets ($120.0$~s CPU/target using our certifiable 5-step portfolio). \textbf{Note}: \texttt{Unproved (120s)} denotes portfolio timeout within the $120.0$~s budget, not mathematical openness.}
+\label{tab:h5d-confusion}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{\qquad}lcccc@{}}
+\toprule
+\multicolumn{4}{c}{(a) $2\times 2$ Confusion Matrix} & \multicolumn{5}{c}{(b) Per-Regime Breakdown} \\
+\cmidrule(r){1-4} \cmidrule(l){5-9}
+ & Unproved (120s) & Proved & Tot & Regime (\texttt{H5d} Pred.) & $N$ & Proved & \texttt{any\_sat} & Agree \\
+\midrule
+Pred.\ Unproved & $\mathrm{TP}=12$ & $\mathrm{FP}=0$ & $12$ & R1: $\lambda\le 1$, no cycles (Prov) & 8 & 8 & 8 & 100.0\% \\
+Pred.\ Proved & $\mathrm{FN}=8$ & $\mathrm{TN}=20$ & $28$ & R2: \texttt{pos\_rat}, $\lambda>1$ (Prov) & 12 & 8 & 12 & 66.7\% \\
+\cmidrule(r){1-4}
+Total & $20$ & $20$ & $40$ & R3: iso.\ \texttt{neg\_int} (Prov) & 8 & 4 & 8 & 50.0\% \\
+\multicolumn{4}{@{}l}{\scriptsize Acc $= 80.0\% < 90\%$, Sens $= 60.0\%$, Spec $= 100.0\%$} & R4: non-iso.\ \texttt{neg\_int}, $\lambda>1$ (Unpr) & 12 & 0 & 12 & 100.0\% \\
+\cmidrule(l){5-9}
+\multicolumn{4}{@{}l}{\scriptsize $\mathrm{MCC} = 0.6547$, Fisher $p = 4.510\times 10^{-5}$} & \textbf{Total} & \textbf{40} & \textbf{20} & \textbf{40} & \textbf{80.0\%} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{All $8$ out-of-sample false-negative (\texttt{FN}) targets where \texttt{H5d} predicted \texttt{Proved} yet our sound $120.0$~s CPU portfolio timed out.}
+\label{tab:h5d-fn}
+\footnotesize
+\begin{tabular}{@{}lcllrr@{}}
+\toprule
+Target ID & Regime & Family / Mod & \texttt{neg\_int} & \texttt{pos\_rat} ($P\le 20$) & $\lambda$ \\
+\midrule
+\texttt{R1\_14\_CEven32\_posrat\_11ev} & R2 & $\mathrm{CEven}$ / 32 & $\emptyset$ & 2,168 & 1.6180 \\
+\texttt{R1\_15\_CEven32\_posrat\_12ev} & R2 & $\mathrm{CEven}$ / 32 & $\emptyset$ & 4,018 & 1.6736 \\
+\texttt{R1\_16\_CEven64\_no\_18\_50\_62\_etc} & R2 & $\mathrm{CEven}$ / 64 & $\emptyset$ & 23,022 & 1.8393 \\
+\texttt{R1\_20\_S64\_posrat\_14odd} & R2 & $\Ssys$ / 64 & $\emptyset$ & 1 ($5/101$) & 1.4656 \\
+\texttt{R1\_23\_TOdd64\_allow\_5\_17\_49\_51\_63} & R3 & $\mathrm{TOdd}$ / 64 & $-1$ (iso) & 7 & 1.1510 \\
+\texttt{R1\_25\_CEven32\_iso\_neg1\_lam1} & R3 & $\mathrm{CEven}$ / 32 & $-1$ (iso) & 1 ($4/5$) & 1.0000 \\
+\texttt{R1\_26\_CEven64\_iso\_neg1\_no14\_46\_54} & R3 & $\mathrm{CEven}$ / 64 & $-1$ (iso) & 17,504 & 1.8124 \\
+\texttt{R1\_27\_S16\_allow\_9\_11} & R3 & $\Ssys$ / 16 & $-7, -5$ (iso) & 0 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Internal Soundness Audit, Bug Repair, and Out-of-Sample Verdict}
+
+An initial pre-repair execution (\texttt{06:28:40Z}--\texttt{06:34:05Z}, $967$ calls, apparent $\mathrm{TP}=4, \mathrm{FP}=8, \mathrm{TN}=23, \mathrm{FN}=5$) was invalidated when an internal soundness audit uncovered two legacy bugs across our verifier and portfolio orchestration code:
+(i)~\texttt{rev=True} was erroneously permitted inside $\RelTopSN$ peeling (\texttt{continue\_dp\_peel}/\texttt{prove\_relative}), and
+(ii)~mixed reversal flags were applied across $\RelSN$ decomposition in step~5 (\texttt{step5\_block\_tri\_arctic\_int\_rel}).
+After repairing all affected modules (verified by $4/4$ targeted regression tests in \texttt{TestRepairRegressions}), we cleanly re-ran the sound portfolio under the same frozen pre-registration commit \texttt{79636105} ($1{,}393$ calls: $735$ \texttt{SAT}, $429$ \texttt{UNSAT}, $229$ \texttt{TIMEOUT}, $0$ \texttt{ERROR}; $3{,}320.311$~s \texttt{psutil} CPU, $515.749$~s wall, $8$ workers, $\max 53.118$~s, median $0.258$~s).
+
+\paragraph{Out-of-Sample Verdict.}
+As shown in \Cref{tab:h5d-confusion,tab:h5d-fn}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{\texttt{H5d} is falsified as a $\ge 90\%$ bidirectional separator}: overall agreement dropped from $100.0\%$ post-hoc to $80.0\%$ out-of-sample ($\mathrm{FN}=8$). Both Regime~2 ($4/12$ \texttt{FN}, high-$\lambda$ positive-rational $\mathrm{CEven}$/$\Ssys$ targets with $\texttt{neg\_int}=\emptyset$) and Regime~3 ($4/8$ \texttt{FN}, notably two $\lambda=1.0$ targets \texttt{R1\_25} and \texttt{R1\_27} carrying isolated $-1$ or $\{-7,-5\}$ cycles) timed out under the $120.0$~s sound portfolio.
+  \item \textbf{Partial \texttt{SAT} cannot proxy for $\SN$}: $40/40$ targets achieved at least one partial \texttt{SAT} peel (\texttt{any\_sat}), while only $20/40$ achieved full chained \texttt{Proved}.
+  \item \textbf{One-sided sufficiency ($\mathrm{FP}=0$) survives}: Every apparent \texttt{FP} from the pre-repair run vanished after the soundness repair, leaving $0/12$ Regime~4 targets proved ($\mathrm{Specificity}=100.0\%$, $\mathrm{MCC}=0.6547$, Fisher $p = 4.510\times 10^{-5}$). Thus $\texttt{H5d}=\mathrm{True}$ remains a statistically strong one-sided sufficient predictor of failure for our certifiable $120$~s matrix/DP/block-triangular portfolio, though not a necessary one.
+\end{enumerate}
+
+\paragraph{Scope and Cross-Prover Future Work.}
+Because external automated termination provers (\textsc{Matchbox}~\cite{Waldmann2004Matchbox}, \textsc{AProVE}~\cite{GieslEtAl2017AProVE}, and \textsc{TTT2}~\cite{KorpSternagelZanklMiddeldorp2009}) were not installed in our local execution environment, the $40$-target evaluation measures exclusively our certifiable 5-step Lean-exportable portfolio. Benchmarking those external provers on the exact same $40$ pre-registered targets (especially the $8$ \texttt{FN} targets in \Cref{tab:h5d-fn} and the $12$ Regime~4 targets) is an important direction for future work.
+
+% ============================================================================
+\section{Exact DRAT \texttt{UNSAT} Corpus and Search Accounting (\texttt{Barrier~5})}
+\label{sec:drat-compute}
+% ============================================================================
+
+\subsection{494 Exact Conflict-Unbounded DRAT \texttt{UNSAT} Proofs (\texttt{Barrier~5a})}
+
+Every budget-limited solver failure in our repository is logged strictly as \texttt{TIMEOUT} and never relabelled \texttt{UNSAT}.
+By contrast, for bounded $(d, b)$ matrix/DP/block-triangular parameter boxes where complete refutation is feasible, we executed conflict-unbounded \texttt{CaDiCaL} (\texttt{Cadical195}, \texttt{timeout=None}, \texttt{with\_proof=True})~\cite{BiereEtAl2024CaDiCaL} and archived \textbf{$494$ independent DRAT proof files} totalling \textbf{$21{,}489{,}302$ bytes ($21.49$~MB)}, each verified to derive the empty clause \texttt{0} in standard DRAT format compatible with \texttt{DRAT-trim}~\cite{WetzlerHeuleHunt2014DRAT} (\Cref{tab:drat}).
+
+\begin{table}[t]
+\centering
+\caption{Summary of all $494$ exact conflict-unbounded DRAT \texttt{UNSAT} proofs archived in \texttt{lab/srs/proofs/} (\texttt{Barrier~5a} \TagDRAT). All $494/494$ files derive the empty clause \texttt{0}.}
+\label{tab:drat}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Corpus Slice & Target Scope & Proofs & Solve (s) & DRAT Bytes & Key Refuted Boxes \\
+\midrule
+Core $\Tsys$ & $\Tsys$, $\Tsys_{\mathrm{dp}}$, $\Tsys\bmod 2$--$6$, 4 enc., ctrl & 148 & 5.979 & 12,972,992 & $\Tsys$ ($d\le 3$), $\Tsys_{\mathrm{dp}}$ ($d\le 2$), mod-$2,3,4,6$ ($d=1$) \\
+YAH-Open & 7 YAH-open targets & 196 & \multirow{3}{*}{24.374} & 2,495,016 & Direct, reversed, DP ($d\le 2, 3$) \\
+Visitation & $\VT(X)$ full \& peeled cores & 78 & & 4,395,945 & Incl.\ sparse \texttt{BlockTriNat} ($d=8, b=1$) on $\VT_{M8}$ \\
+Controls & Adversarial controls & 72 & & 1,625,349 & $\Tminus$, $\FiveN$, $3n+5$ and labelled variants \\
+\midrule
+\textbf{Combined} & \textbf{All exact \texttt{UNSAT} boxes} & \textbf{494} & \textbf{30.353} & \textbf{21,489,302} & \textbf{494/494 empty clause \texttt{0} verified} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Resource Accounting and Deep Boundary-Aware Campaign (\texttt{Barrier~5b})}
+
+To prevent conflating summed concurrent short calls (worker-seconds) with genuine single-instance solve depth, we strictly separate true UTC wall span (\texttt{wall\_sec}), measured \texttt{psutil} OS process-tree CPU time (\texttt{cpu\_sec}), worker count (capped at $\le 14$ physical cores in all metered campaigns), and single-call maximum wall duration (\Cref{tab:compute}).
+In particular, our broad visitation sweep's $56{,}571.3$~worker-s is explicitly documented as a \emph{shallow broad search} (peak concurrency $\sim 47$, $\max = 101.706$~s, $0$ calls $>300$~s, \texttt{cpu\_sec} unmeasured), whereas the deep ladder campaign ($29{,}028.922$~s CPU, $10 \ge 1{,}800$~s, $2 \ge 7{,}200$~s) and the deep \texttt{B1}--\texttt{B3} campaign ($46{,}719.795$~s CPU, $13 \ge 1{,}800$~s, $4 \ge 7{,}200$~s) executed dedicated 1-core-per-instance deep runs.
+
+\begin{table}[t]
+\centering
+\caption{Resource accounting across all experimental campaigns (separating true wall span, \texttt{psutil} CPU time, worker-seconds, concurrency, and single-call depth).}
+\label{tab:compute}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Campaign & Calls & Verdicts (\texttt{S/U/TO/E}) & Workers & Wall (s) & CPU (s) & Max Wall (s) & $\ge 1800$/$\ge 7200$s \\
+\midrule
+Initial YAH reproduction & 5,488 & 625 / 4,502 / 361 / 0 & -- & 366.7 & -- & -- & 0 / 0 \\
+Broad visitation sweep & 11,091 & 6,846 / 2,908 / 1,337 / 0 & $\le 47^*$ & 5,171.0 & unmeas. & 101.7 & 0 / 0 \\
+Monotonic ladder sweep & 3,463 & 1,527 / 1,634 / 302 / 0 & 10 & 1,312.8 & 10,210.4 & 42.5 & 0 / 0 \\
+Deep ladder campaign & 68 & 55 / 4 / 9 / 0 & 8 & 7,289.3 & 29,028.9 & 7,288.9 & 10 / 2 \\
+Forced-weak ablation & 403 & 239 / 124 / 40 / 0 & 4 & 3,767.4 & 14,394.0 & 304.8 & 0 / 0 \\
+Pre-reg.\ \texttt{H5d} eval.\ (sound) & 1,393 & 735 / 429 / 229 / 0 & 8 & 515.7 & 3,320.3 & 53.1 & 0 / 0 \\
+Deep \texttt{B1}--\texttt{B3} campaign & 19 & 0 / 4 / 15 / 0 & $\le 10$ & 10,816.0 & 46,719.8 & 7,800.7 & 13 / 4 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\raggedright\scriptsize $^*$The broad visitation sweep (archived concurrent broad-search logs) totalled $58{,}274.370$~worker-s across $11{,}091$ concurrent short calls ($56{,}571.326$~worker-s in the primary sweep alone, peak concurrency ${\sim}47$, $\max=101.706$~s) prior to the $\le 14$-core cap; all subsequent campaigns strictly enforced $\text{workers} \le 10 \le 14$ with \texttt{psutil} process-tree CPU metering.
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Complete $13$-slot deep campaign testing boundary-aware classes \texttt{B1}--\texttt{B3} ($19$ calls, $0$ \texttt{SAT}, $4$ \texttt{UNSAT}, $15$ \texttt{TIMEOUT}, $0$ \texttt{ERROR}, $46{,}719.795$~s \texttt{psutil} CPU, $\texttt{proved\_targets} = \emptyset$).}
+\label{tab:r4-slots}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Slot & Target ($\lambda_{\mathrm{exact}}$) & Class & Deep Configuration (Solver) & Status & Main CPU (s) \\
+\midrule
+\texttt{R4\_2H\_01} & \texttt{C6\_L3} ($1.9276^\dagger$) & \texttt{B3} & \texttt{B3\_vec(d=4,b=4,r2)} (Z3) & \texttt{TIMEOUT} & 7,688.8 \\
+\texttt{R4\_30M\_01} & \texttt{C6\_L3} ($1.9276^\dagger$) & \texttt{B1} & \texttt{B1\_alg(mL=10,kR=2,d=4,b=4)} (CaDiCaL) & \texttt{TIMEOUT} & 1,814.3 \\
+\texttt{R4\_30M\_02} & \texttt{C6\_L3} ($1.9276^\dagger$) & \texttt{B2} & \texttt{AZ} \texttt{UNSAT} (5.3s) $\to$ \texttt{Nat(4x4,5x4)} & \texttt{TIMEOUT} & 1,805.1 \\
+\texttt{R4\_30M\_03} & \texttt{C6\_L3b} ($1.9659$) & \texttt{B1} & \texttt{B1\_alg(mL=10,kR=2,d=4,b=4)} (CaDiCaL) & \texttt{TIMEOUT} & 1,816.5 \\
+\texttt{R4\_30M\_04} & \texttt{C6\_L3b} ($1.9659$) & \texttt{B3} & \texttt{B3\_vec(d=4,b=4,r2)} (Z3) & \texttt{TIMEOUT} & 1,966.2 \\
+\texttt{R4\_30M\_05} & \texttt{C6\_L4} ($\Ssys\setminus\{0\}$, $2.0$) & \texttt{B2} & \texttt{AZ} \texttt{UNSAT} (28.5s) $\to$ \texttt{Nat(4x4,5x4)} & \texttt{TIMEOUT} & 1,804.3 \\
+\texttt{R4\_30M\_06} & \texttt{C6\_L4} ($\Ssys\setminus\{0\}$, $2.0$) & \texttt{B3} & \texttt{B3\_vec(d=4,b=4,r2)} (Z3) & \texttt{TIMEOUT} & 1,966.3 \\
+\texttt{R4\_2H\_02} & \texttt{TOdd8\_no1} ($1.7549$) & \texttt{B1} & \texttt{B1\_alg(mL=16,kR=2,d=4,b=4)} (CaDiCaL) & \texttt{TIMEOUT} & 7,222.1 \\
+\texttt{R4\_30M\_07} & \texttt{TOdd8\_no1} ($1.7549$) & \texttt{B3} & \texttt{B3\_vec(d=4,b=4,r2)} (Z3) & \texttt{TIMEOUT} & 1,970.4 \\
+\texttt{R4\_30M\_08} & \texttt{TOdd8\_no5} ($1.6180$) & \texttt{B1} & \texttt{B1\_alg(mL=16,kR=2,d=4,b=4)} (CaDiCaL) & \texttt{TIMEOUT} & 1,811.7 \\
+\texttt{R4\_30M\_09} & \texttt{TOdd8\_no5} ($1.6180$) & \texttt{B2} & \texttt{AZ} \texttt{UNSAT} (10.1s) $\to$ \texttt{Nat(4x4,5x4)} & \texttt{TIMEOUT} & 1,807.7 \\
+\texttt{R4\_2H\_03} & $\Tsys$ (\texttt{T\_rules}, $2.0$) & \texttt{B2} & \texttt{AZ} \texttt{UNSAT} (4.2s) $\to$ \texttt{Nat(4x4,5x4)} & \texttt{TIMEOUT} & 7,203.5 \\
+\texttt{R4\_2H\_04} & $\Tsys$ (\texttt{T\_rules}, $2.0$) & \texttt{B3} & \texttt{B3\_vec(d=4,b=4,r2)} (Z3) & \texttt{TIMEOUT} & 7,690.9 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\raggedright\scriptsize $^\dagger$On \texttt{C6\_L3\_S\_without\_0\_and\_31m32}, the exact 4-carry mod-32 $\Ssys$ Tarjan SCC spectral radius (\texttt{s15\_r4\_results.json}) is $\lambda_{\mathrm{exact}} = 1.9276$; the 2-carry \texttt{ladders.py} diagnostic gave $1.0241$. Both strictly identify the cliff $\lambda(\texttt{C6\_L2}) = 1.000 < \lambda(\texttt{C6\_L3})$. The $13$ primary deep calls sum to $46{,}567.8$~s CPU; adding the $4$ rapid \texttt{AZ} \texttt{UNSAT} calls ($48.1$~s) and $2$ \texttt{B1} warm-up calls ($104.0$~s) accounts for all $19$ calls ($46{,}719.8$~s total \texttt{psutil} CPU, up to $0.1$~s rounding).
+\end{table}
+
+As detailed in \Cref{tab:r4-slots}, even across $13$ continuous deep slots of our three escaping boundary-aware classes (\texttt{B1}--\texttt{B3}), all four \texttt{B2\_lex(arctic\_int)} configurations returned quick \texttt{UNSAT} ($4.2$--$28.5$~s), while all $15$ \texttt{B1}, \texttt{B2\_lex(natural)}, and \texttt{B3} probes returned \texttt{TIMEOUT} (up to $7{,}690.937$~s CPU / $7{,}800.720$~s wall), yielding $\texttt{proved\_targets} = \emptyset$ (\texttt{Barrier~5b} \TagBound).
+Similarly, on the monotonic $\Ssys$ ladder, the single-residue cliff from \texttt{C6\_L2} ($\lambda=1.000$, proved in $1.364$~s despite admitting $1/7$) to \texttt{C6\_L3} ($\lambda_{\mathrm{exact}}=1.9276$, allowing $15\bmod 32$ and admitting $\{11/5, 1/7, 1/175\}$) remained unclosed across both the deep ladder campaign and the deep \texttt{B1}--\texttt{B3} campaign.
+
+% ============================================================================
+\section{Related Work and Formal Reopen Criteria}
+\label{sec:related}
+% ============================================================================
+
+\subsection{Cross-Disciplinary Related Work}
+
+Our study sits at the intersection of automated rewriting termination, interactive proof certification, and arithmetic Collatz barriers (\Cref{tab:related}).
+
+\paragraph{Collatz String Rewriting and 2026 Matrix-Barrier Literature.}
+Zantema~\cite{Zantema2005} initiated Collatz string rewriting via the unary system $Z$, and Yolcu, Aaronson, and Heule~\cite{YolcuAaronsonHeule2023} introduced the mixed binary--ternary system $\Tsys$ and certified $34$ restricted targets in Isabelle/\textsc{CeTA}.
+In December~2026, two distinct lines proved dimension-free real matrix barriers: Nashida~\cite{Nashida2026a,Nashida2026b} established a certificate dichotomy for generalized Collatz maps and dimension-free matrix-interpretation barriers on $\Tsys$ alongside maximal one-class weakenings of YAH23's modulo-8 conjectures (formalizing Theorem~8.2 in Lean~4 + \texttt{Mathlib}), while Pirinen~\cite{Pirinen2026a,Pirinen2026b} extended Nashida's binary value-level exclusions to nonnegative real matrix and signed real rational-series barriers on \texttt{collatz-T} and \texttt{collatz-T-5or7mod8} (using Lean~4 for combinatorial companions), and further analyzed the left-boundary $\{0,1,2\}$-mark language of $\Tsys$ via an unconditional factor-complexity dichotomy~\cite{Pirinen2026c}.
+Our work complements both cleanly rather than competing on unconditional real matrix impossibility: we provide zero-\texttt{Mathlib} pure-\texttt{Init} kernel certification of $\SN(\Tsys)\iff\text{Collatz}$ and all $34/34$ YAH23 subsystems, formalize 2-adic/$\Zsix$ realization equivalences (\texttt{Barrier~2}) and left-infinite derivation barriers (\texttt{Barrier~3}), prove quantitative finite-approximant shadowing and boundary barriers (\texttt{Barrier~4}) alongside three certifiable \texttt{Barrier~3}-escaping architectures (\texttt{B1}--\texttt{B3}), and contribute a git-timestamped pre-registered out-of-sample evaluation with $494$ exact DRAT \texttt{UNSAT} proofs (\texttt{Barrier~5}).
+
+\paragraph{General Termination Theory, Provers, and Certifiers.}
+Matrix interpretations over $\N^d$ were introduced by Hofbauer and Waldmann~\cite{HofbauerWaldmann2006} and systematized by Endrullis, Waldmann, and Zantema~\cite{EndrullisWaldmannZantema2008}; arctic ($\AN$/$\AZ$) interpretations and their linear derivational bounds are due to Koprowski and Waldmann~\cite{KoprowskiWaldmann2008,KoprowskiWaldmann2009}; dependency pairs and their automation originate with Arts and Giesl~\cite{ArtsGiesl2000} and Hirokawa and Middeldorp~\cite{HirokawaMiddeldorp2005}; semantic labelling is due to Zantema~\cite{Zantema1995Semantic}; and match-bounds / right-hand-side boundary methods were developed by Geser, Hofbauer, and Waldmann~\cite{GeserHofbauerWaldmann2004} and implemented in \textsc{Matchbox}~\cite{Waldmann2004Matchbox}.
+Leading automated provers include \textsc{AProVE}~\cite{GieslEtAl2017AProVE} and \textsc{TTT2}~\cite{KorpSternagelZanklMiddeldorp2009}.
+For machine-checked certification, \textsc{IsaFoR}/\textsc{CeTA}~\cite{ThiemannSternagel2009CeTA} (Isabelle/HOL, used by YAH23) and \textsc{CoLoR}~\cite{BlanquiKoprowski2011CoLoR} (Coq) provide general termination libraries, while in Lean~4~\cite{DeMouraUllrich2021Lean4} Ramos et al.~\cite{RamosEtAl2025Metatheory} developed the axiom-free \emph{Metatheory} library for confluence and strong normalization of lambda calculi and abstract rewriting systems. Our 15-module framework complements these by delivering a zero-\texttt{Mathlib}, pure-\texttt{Init} Lean~4 certifier integrating $\N$/$\AN$/$\AZ$/\texttt{BlockTri*}/two-sided/lexicographic/covector matrix interpretations directly with Collatz arithmetic bridges.
+
+\paragraph{Automata-Theoretic Undefinability and SAT Proof Checking.}
+Dhiman and Pandey~\cite{DhimanPandey2026} proved unconditionally that the generalized Collatz transition relation is undefinable in base-2 B\"uchi arithmetic via the Cobham--Sem\"enov theorem (following an earlier 2-adic Presburger analysis of Collatz cycles). Our \texttt{Barrier~2} and \texttt{Barrier~3} establish a rewriting-theoretic mirror of these 2-adic and finite-automaton limitations: the periodic 2-adic orbits ($-1$, $\{-5,-7,-10\}$, $1/5$) force $\VTQ$/\texttt{SemanticModDAGCert} refutations and left-infinite derivations lacking $\lmark$. On the SAT side, our $494$ refutation proofs follow the standard DRAT proof-logging paradigm~\cite{WetzlerHeuleHunt2014DRAT} emitted by \texttt{CaDiCaL}~\cite{BiereEtAl2024CaDiCaL}.
+
+\begin{table}[t]
+\centering
+\caption{Cross-disciplinary comparison of automated Collatz SRS, termination certification, and logical/2-adic barrier studies.}
+\label{tab:related}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Work & Formal Stack & Primary Focus / Barrier Mechanism & Key Contrast with This Paper \\
+\midrule
+Zantema~\cite{Zantema2005} & Automated SRS & Unary Collatz SRS $Z$ & Mixed binary--ternary $\Tsys$, pure-\texttt{Init} Lean~4 \\
+YAH23~\cite{YolcuAaronsonHeule2023} & Isabelle/\textsc{CeTA} & Mixed-base $\Tsys$, 34 proved / 7 open, unary $\N$-rat.\ barrier & Pure-\texttt{Init} Lean~4 (34/34 kernel); \texttt{Barriers~1--5}; \texttt{B1}--\texttt{B3}; pre-reg.\ \texttt{H5d}; 494 DRAT \\
+Nashida~\cite{Nashida2026a,Nashida2026b} & Lean~4 + Mathlib & Dim-free real matrix barriers on $\Tsys$; max mod-8 weakenings & Zero-\texttt{Mathlib} 34/34; 2-adic \texttt{Barriers~2--3}; \texttt{B1}--\texttt{B3}; pre-reg.\ eval. \\
+Pirinen~\cite{Pirinen2026a,Pirinen2026b,Pirinen2026c} & Analytic + Lean~4 & Nonneg.\ real matrix, signed rational-series barriers \& left-boundary mark complexity dichotomy & Termination-certificate shadowing (\texttt{Barrier~4}); certifiable \texttt{B1}--\texttt{B3}; 494 DRAT; compute ledger \\
+Dhiman--Pandey~\cite{DhimanPandey2026} & Mathematical logic & B\"uchi-arithmetic undefinability \& 2-adic obstructions & Rewriting-theoretic counterpart (\texttt{Barriers~2--3}, \texttt{LeftInfConfig}) in Lean~4 \\
+KW~\cite{KoprowskiWaldmann2008,KoprowskiWaldmann2009}, EWZ~\cite{EndrullisWaldmannZantema2008} & Theory / \textsc{Matchbox} & General $\N$-matrix and arctic ($\AN$/$\AZ$) linear complexity & Pure-\texttt{Init} instantiation on $\Tsys$/$\Tsys_{\mathrm{lab}}$ + $\lmark$-boundary classes \texttt{B1}--\texttt{B3} \\
+\textsc{CeTA}~\cite{ThiemannSternagel2009CeTA}, \textsc{CoLoR}~\cite{BlanquiKoprowski2011CoLoR} & Isabelle, Coq & General external termination proof certifiers & Standalone zero-\texttt{Mathlib} Lean~4 stack + end-to-end Collatz bridges \\
+Ramos et al.~\cite{RamosEtAl2025Metatheory} & Pure Lean~4 & \emph{Metatheory}: ARS confluence \& $\lambda$-calculus SN & Specialized matrix/boundary SRS termination + Collatz barrier library \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Formal Closure of Bounded Search and Three Reopen Criteria}
+
+Because our deep campaign over all three \texttt{Barrier~3}-escaping boundary architectures (\texttt{B1}--\texttt{B3}) produced zero non-elementary termination theorems across $46{,}719.795$~s of measured CPU time, we formally close bounded SRS matrix and local boundary search on $\Tsys$ and the $7$ YAH-open targets.
+Combining \texttt{Barrier~1} through \texttt{Barrier~5} yields \textbf{three simultaneous mathematical requirements} that any future reopening of the SRS Collatz program must satisfy:
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{Global Odd-Prime Integrality Separation (\texttt{Barrier~2})}: The termination architecture must exclude $\Q \cap \Ztwo^\times$ periodic orbits (such as $1/5$ and $101/47 > 1$) globally, rather than through finite-modulus $\bmod\,2^a 3^b$ transition graphs or finite-state DAG refinements, which lift identically into $\Zsix$ (\Cref{thm:nogo9-realization,thm:nogo9-z6}).
+  \item \textbf{Global Negative-Integer / $3n-1$ Separation (\texttt{Barrier~3})}: It must exclude $\Tminus$ ($3n-1$), $\FiveN$ ($5n+1$), and every negative-integer $T_\Z$-cycle ($-1$, $\{-5,-7,-10\}$), breaking shift-invariance and transcending $B$-weak matrix interpretations (\Cref{thm:neg-cycle-3mod4,thm:nogo10-leftinf,thm:nogo10-unified}).
+  \item \textbf{Archimedean $\lmark$-to-$\rmark$ Finiteness Payment Across $\lambda > 1$ Sectors (\texttt{Barrier~4})}: It must transmit the finite binary bit-length $k = L_2(n)$ anchored at $\lmark$ across arbitrary $k$ interior symbols to $\rmark$ (paying $\Omega(k)$ relative $B$-rule drops or $\Omega(k^2)$ strict $\Tsys$-drops; \Cref{thm:growth-payment}) uniformly across exponentially branching $\lambda > 1$ sectors without collapsing to fixed $(d,b)$ matrix boxes (\texttt{Barrier~5b}), arbitrary-$d$ extended arctic rankings (\texttt{Barrier~4a}), 1D natural weights (\texttt{Barrier~4b}), or pure $(\mathrm{pos}\bmod p)$ periodicity (\texttt{Barrier~4c}).
+\end{enumerate}
+
+\paragraph{Use of Automated and AI-Assisted Tools.}
+Large language model tools assisted with Lean~4 proof scripting, solver-harness refactoring, and manuscript copy-editing.
+All formal statements, proofs, and experimental logs were reviewed by the author and independently verified inside the Lean~4 kernel and against the archived JSON/DRAT artifacts via \texttt{verify\_paper2\_srs.py}; the author takes full responsibility for all claims and results.
+
+\paragraph{Artifact Availability.}
+All $15$ pure-\texttt{Init} Lean~4 modules, Python search/export/verification scripts (including \texttt{srs\_loc\_breakdown.py} and \texttt{verify\_paper2\_srs.py}), exact archived JSON datasets (\texttt{track\_c\_results.json}, \texttt{s14\_obstruction\_spectra.json}, \texttt{s14\_track\_d\_results.json}, \texttt{s15\_r1\_results.json}, \texttt{s15\_r4\_results.json}), the pre-registration protocol (\texttt{43P\_PREREGISTRATION.md}), and all $494$ DRAT \texttt{UNSAT} proofs are archived with step-by-step verification commands at \PaperRepoURL{} (see companion files \texttt{THEOREM\_MAP.md}, \texttt{ARTIFACT\_README.md}, and \texttt{REFEREE\_SELF\_AUDIT.md}).
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

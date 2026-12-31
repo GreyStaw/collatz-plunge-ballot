@@ -67,3 +67,26 @@ Running `lake env lean -Dpp.unicode.fun=true -DautoImplicit=false Paper2Formaliz
 pdflatex -interaction=nonstopmode -halt-on-error paper2_plunge_ballot.tex
 pdflatex -interaction=nonstopmode -halt-on-error paper2_plunge_ballot.tex
 ```
+
+
+---
+
+## Companion Pure-`Init` Lean 4 Manuscripts & Reproducibility Package (`collatz_research/`)
+
+The [`collatz_research/`](collatz_research/) directory archives the complete zero-`Mathlib` pure-`Init` Lean `v4.14.0` library (`119` modules, `223,248` Lean LOC, `0` `sorry`, `0` custom axioms, `0` `native_decide`, independently verified via from-scratch C++ kernel replay), all `494` exact conflict-unbounded DRAT `UNSAT` proofs, and two companion manuscripts by **Ruibo Yang** (Nanchang University; ORCID: [0009-0000-6689-4332](https://orcid.org/0009-0000-6689-4332)):
+
+1. **Half II — Metric Balls, Full Critical Entropy, and Obstruction Hierarchy** ([`collatz_research/paper/paper1_half2_arxiv/main.pdf`](collatz_research/paper/paper1_half2_arxiv/main.pdf) | [LaTeX](collatz_research/paper/paper1_half2_arxiv/main.tex)):
+   > *Beyond Christoffel High Cycles: Metric Balls, the Complexity–Deficit Full-Critical-Entropy Limit, Bilinear Counting Density, and an Obstruction Hierarchy for Collatz Cycles*
+   - Verify all `194` `\leanref` anchors, BibTeX, and constants:
+     ```bash
+     python collatz_research/paper/paper1_half2_arxiv/verify_paper.py
+     ```
+
+2. **Collatz String Rewriting — Pure-`Init` Lean 4 Certification (34/34 YAH23), 2-Adic Barriers, and Pre-Registered Evaluation** ([`collatz_research/paper/paper2_srs_jar/main.pdf`](collatz_research/paper/paper2_srs_jar/main.pdf) | [LaTeX](collatz_research/paper/paper2_srs_jar/main.tex)):
+   > *Pure-Init Lean 4 Certification, 2-Adic and Shadowing Barriers, Boundary-Aware Architectures, and Pre-Registered Evaluation for Collatz String Rewriting*
+   - Verify all `141` `\leanref` anchors, JSON logs, `494` DRAT proofs, and LOC split:
+     ```bash
+     python collatz_research/paper/paper2_srs_jar/verify_paper2_srs.py
+     ```
+
+See [`collatz_research/REPRODUCE.md`](collatz_research/REPRODUCE.md) for full Lean build and zero-trust kernel replay instructions.

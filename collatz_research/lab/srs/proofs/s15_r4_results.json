@@ -1,0 +1,1235 @@
+{
+  "schema": "s15_r4_campaign_v1",
+  "summary": {
+    "mode": "full",
+    "start_ts": "2026-12-07T11:10:06Z",
+    "end_ts": "2026-12-07T14:10:22Z",
+    "wall_sec": 10816.0,
+    "cpu_sec": 46719.795,
+    "row_cpu_sec": 46719.795,
+    "worker_seconds": 47423.897,
+    "workers": 10,
+    "total_slots": 13,
+    "completed_slots": 13,
+    "total_calls": 19,
+    "max_time_sec": 7800.72,
+    "median_time_sec": 1838.345,
+    "max_single_cpu_sec": 7690.937,
+    "count_ge_1800s_cpu": 13,
+    "count_ge_7200s_cpu": 4,
+    "proved_targets": [],
+    "status_counts": {
+      "SAT": 0,
+      "UNSAT": 4,
+      "TIMEOUT": 15,
+      "ERROR": 0
+    }
+  },
+  "runlog_rows": 19,
+  "targets": [
+    {
+      "target_id": "C6_L3_S_without_0_and_31m32",
+      "priority": 1,
+      "family": "S_sys",
+      "modulus": 32,
+      "dt_rules": [
+        "tf> -> >",
+        "ft> -> 1f>",
+        "ftt> -> 1ft>",
+        "fttt> -> 1ftt>"
+      ],
+      "forbidden_mod64": [
+        1,
+        9,
+        17,
+        25,
+        31,
+        33,
+        41,
+        49,
+        57,
+        63
+      ],
+      "notes": "Priority 1 (C6 Cliff): lambda=1.0241, neg_int=[], pos=['11/5', '1/7', '1/175']"
+    },
+    {
+      "target_id": "C6_L3b_S_without_0_and_63m64",
+      "priority": 2,
+      "family": "S_sys",
+      "modulus": 64,
+      "dt_rules": [
+        "ft> -> 1f>",
+        "ftt> -> 1ft>",
+        "fttt> -> 1ftt>",
+        "ftttt> -> 1fttt>",
+        "tf> -> >"
+      ],
+      "forbidden_mod64": [
+        1,
+        9,
+        17,
+        25,
+        33,
+        41,
+        49,
+        57,
+        63
+      ],
+      "notes": "Mod-64 rung between C6_L3 and C6_L4: allows 31 mod 64, forbids 1m8 U {63}m64"
+    },
+    {
+      "target_id": "C6_L4_S_without_0",
+      "priority": 2,
+      "family": "S_sys",
+      "modulus": 32,
+      "dt_rules": [
+        "tf> -> >",
+        "t> -> 2>"
+      ],
+      "forbidden_mod64": [
+        1,
+        9,
+        17,
+        25,
+        33,
+        41,
+        49,
+        57
+      ],
+      "notes": "Priority 2: YAH open S_without_0 (lambda=2.0, neg_int=[-1])"
+    },
+    {
+      "target_id": "C1_L4_TOdd8_no1",
+      "priority": 3,
+      "family": "TOdd",
+      "modulus": 32,
+      "dt_rules": [
+        "f> -> >",
+        "ftt> -> 1ft>",
+        "tft> -> 2ff>",
+        "ttt> -> 2tt>"
+      ],
+      "forbidden_mod64": [
+        1,
+        9,
+        17,
+        25,
+        33,
+        41,
+        49,
+        57
+      ],
+      "notes": "Priority 3: YAH open TOdd8_no1 (neg_int=[-1] only, lambda=1.755)"
+    },
+    {
+      "target_id": "C3_L4_TOdd8_no5",
+      "priority": 3,
+      "family": "TOdd",
+      "modulus": 32,
+      "dt_rules": [
+        "f> -> >",
+        "fft> -> 0tf>",
+        "ftt> -> 1ft>",
+        "ttt> -> 2tt>"
+      ],
+      "forbidden_mod64": [
+        5,
+        13,
+        21,
+        29,
+        37,
+        45,
+        53,
+        61
+      ],
+      "notes": "Priority 3: YAH open TOdd8_no5 (neg_int=[-10, -1], lambda=1.618)"
+    },
+    {
+      "target_id": "T_rules",
+      "priority": 4,
+      "family": "TOdd",
+      "modulus": 2,
+      "dt_rules": [
+        "f> -> >",
+        "t> -> 2>"
+      ],
+      "forbidden_mod64": [],
+      "notes": "Priority 4: full 11-rule Collatz T_rules"
+    }
+  ],
+  "simulation_reports": [
+    {
+      "target_id": "C6_L3_S_without_0_and_31m32",
+      "ok": true,
+      "tested": 500,
+      "halted_at_goal": 22,
+      "halted_at_forbidden": 478,
+      "max_steps_seen": 78,
+      "errors": []
+    },
+    {
+      "target_id": "C6_L3b_S_without_0_and_63m64",
+      "ok": true,
+      "tested": 500,
+      "halted_at_goal": 22,
+      "halted_at_forbidden": 478,
+      "max_steps_seen": 78,
+      "errors": []
+    },
+    {
+      "target_id": "C6_L4_S_without_0",
+      "ok": true,
+      "tested": 500,
+      "halted_at_goal": 29,
+      "halted_at_forbidden": 471,
+      "max_steps_seen": 105,
+      "errors": []
+    },
+    {
+      "target_id": "C1_L4_TOdd8_no1",
+      "ok": true,
+      "tested": 500,
+      "halted_at_goal": 24,
+      "halted_at_forbidden": 476,
+      "max_steps_seen": 95,
+      "errors": []
+    },
+    {
+      "target_id": "C3_L4_TOdd8_no5",
+      "ok": true,
+      "tested": 500,
+      "halted_at_goal": 9,
+      "halted_at_forbidden": 491,
+      "max_steps_seen": 149,
+      "errors": []
+    },
+    {
+      "target_id": "T_rules",
+      "ok": true,
+      "tested": 500,
+      "halted_at_goal": 500,
+      "halted_at_forbidden": 0,
+      "max_steps_seen": 503,
+      "errors": []
+    }
+  ],
+  "spectra": [
+    {
+      "target_id": "C6_L3_S_without_0_and_31m32",
+      "priority": 1,
+      "family": "S_sys",
+      "modulus": 32,
+      "neg_int_cycles": [],
+      "pos_rat_count_bounded": 4,
+      "pos_rat_sample": [
+        {
+          "x0": "11/5",
+          "q": 5,
+          "period": 4
+        },
+        {
+          "x0": "1/7",
+          "q": 7,
+          "period": 3
+        },
+        {
+          "x0": "1/175",
+          "q": 175,
+          "period": 6
+        },
+        {
+          "x0": "131/269",
+          "q": 269,
+          "period": 7
+        }
+      ],
+      "lambda_exact": 1.9276,
+      "has_lambda_gt1": true
+    },
+    {
+      "target_id": "C6_L3b_S_without_0_and_63m64",
+      "priority": 2,
+      "family": "S_sys",
+      "modulus": 64,
+      "neg_int_cycles": [],
+      "pos_rat_count_bounded": 5,
+      "pos_rat_sample": [
+        {
+          "x0": "11/5",
+          "q": 5,
+          "period": 4
+        },
+        {
+          "x0": "1/7",
+          "q": 7,
+          "period": 3
+        },
+        {
+          "x0": "1/175",
+          "q": 175,
+          "period": 6
+        },
+        {
+          "x0": "131/269",
+          "q": 269,
+          "period": 7
+        },
+        {
+          "x0": "83/269",
+          "q": 269,
+          "period": 7
+        }
+      ],
+      "lambda_exact": 1.9659,
+      "has_lambda_gt1": true
+    },
+    {
+      "target_id": "C6_L4_S_without_0",
+      "priority": 2,
+      "family": "S_sys",
+      "modulus": 32,
+      "neg_int_cycles": [
+        -1
+      ],
+      "pos_rat_count_bounded": 6,
+      "pos_rat_sample": [
+        {
+          "x0": "11/5",
+          "q": 5,
+          "period": 4
+        },
+        {
+          "x0": "1/7",
+          "q": 7,
+          "period": 3
+        },
+        {
+          "x0": "1/175",
+          "q": 175,
+          "period": 6
+        },
+        {
+          "x0": "131/269",
+          "q": 269,
+          "period": 7
+        },
+        {
+          "x0": "51/269",
+          "q": 269,
+          "period": 7
+        }
+      ],
+      "lambda_exact": 2.0,
+      "has_lambda_gt1": true
+    },
+    {
+      "target_id": "C1_L4_TOdd8_no1",
+      "priority": 3,
+      "family": "TOdd",
+      "modulus": 32,
+      "neg_int_cycles": [
+        -1
+      ],
+      "pos_rat_count_bounded": 24,
+      "pos_rat_sample": [
+        {
+          "x0": "1/5",
+          "q": 5,
+          "period": 3
+        },
+        {
+          "x0": "19/5",
+          "q": 5,
+          "period": 5
+        },
+        {
+          "x0": "5/7",
+          "q": 7,
+          "period": 4
+        },
+        {
+          "x0": "1/11",
+          "q": 11,
+          "period": 6
+        },
+        {
+          "x0": "1/13",
+          "q": 13,
+          "period": 4
+        }
+      ],
+      "lambda_exact": 1.7549,
+      "has_lambda_gt1": true
+    },
+    {
+      "target_id": "C3_L4_TOdd8_no5",
+      "priority": 3,
+      "family": "TOdd",
+      "modulus": 32,
+      "neg_int_cycles": [
+        -1,
+        -5
+      ],
+      "pos_rat_count_bounded": 4,
+      "pos_rat_sample": [
+        {
+          "x0": "23/5",
+          "q": 5,
+          "period": 5
+        },
+        {
+          "x0": "283/13",
+          "q": 13,
+          "period": 8
+        },
+        {
+          "x0": "319/13",
+          "q": 13,
+          "period": 8
+        },
+        {
+          "x0": "101/47",
+          "q": 47,
+          "period": 7
+        }
+      ],
+      "lambda_exact": 1.618,
+      "has_lambda_gt1": true
+    },
+    {
+      "target_id": "T_rules",
+      "priority": 4,
+      "family": "TOdd",
+      "modulus": 2,
+      "neg_int_cycles": [
+        -1,
+        -5,
+        -17
+      ],
+      "pos_rat_count_bounded": 54,
+      "pos_rat_sample": [
+        {
+          "x0": "1/5",
+          "q": 5,
+          "period": 3
+        },
+        {
+          "x0": "19/5",
+          "q": 5,
+          "period": 5
+        },
+        {
+          "x0": "23/5",
+          "q": 5,
+          "period": 5
+        },
+        {
+          "x0": "5/7",
+          "q": 7,
+          "period": 4
+        },
+        {
+          "x0": "1/11",
+          "q": 11,
+          "period": 6
+        }
+      ],
+      "lambda_exact": 2.0,
+      "has_lambda_gt1": true
+    }
+  ],
+  "slots": [
+    {
+      "slot_id": "R4_2H_01",
+      "target_id": "C6_L3_S_without_0_and_31m32",
+      "cert_class": "B3",
+      "tier": "2H",
+      "min_cpu_sec": 7200.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 7688.797,
+      "max_single_wall_sec": 7800.72,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "61fbe1e0fb",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C6_L3_S_without_0_and_31m32:R4_2H_01_e0",
+          "method": "B3_vec(d=4,b=4,r2=True)",
+          "d": 4,
+          "b": 4,
+          "solver": "z3",
+          "time_sec": 7800.72,
+          "status": "TIMEOUT",
+          "notes": "z3 unknown",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T13:20:06Z",
+          "cpu_sec": 7688.797,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_2H_02",
+      "target_id": "C1_L4_TOdd8_no1",
+      "cert_class": "B1",
+      "tier": "2H",
+      "min_cpu_sec": 7200.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 7222.062,
+      "max_single_wall_sec": 7327.615,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "16da173f14",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C1_L4_TOdd8_no1:R4_2H_02_e0",
+          "method": "B1_alg(mL=12,kR=2,arctic)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 49.603,
+          "status": "TIMEOUT",
+          "notes": "matrix cert did not lift across all (qL, qR) states",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:10:55Z",
+          "cpu_sec": 49.391,
+          "workers": 10
+        },
+        {
+          "run_id": "39bbf38f3b",
+          "timestamp": "2026-12-07T11:10:56Z",
+          "system": "C1_L4_TOdd8_no1:R4_2H_02_e1",
+          "method": "B1_alg(mL=16,kR=2,arctic+relB+trL)",
+          "d": 4,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 7327.615,
+          "status": "TIMEOUT",
+          "notes": "cadical195 timeout",
+          "start_ts": "2026-12-07T11:10:56Z",
+          "end_ts": "2026-12-07T13:13:03Z",
+          "cpu_sec": 7222.062,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_2H_03",
+      "target_id": "T_rules",
+      "cert_class": "B2",
+      "tier": "2H",
+      "min_cpu_sec": 7200.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 7203.484,
+      "max_single_wall_sec": 7307.311,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "25d6a45248",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "T_rules:R4_2H_03_e0",
+          "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 4.189,
+          "status": "UNSAT",
+          "notes": "",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:10:10Z",
+          "cpu_sec": 4.219,
+          "workers": 10
+        },
+        {
+          "run_id": "c25689be54",
+          "timestamp": "2026-12-07T11:10:10Z",
+          "system": "T_rules:R4_2H_03_e1",
+          "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 7307.311,
+          "status": "TIMEOUT",
+          "notes": "cadical195 timeout",
+          "start_ts": "2026-12-07T11:10:10Z",
+          "end_ts": "2026-12-07T13:11:57Z",
+          "cpu_sec": 7203.484,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_2H_04",
+      "target_id": "T_rules",
+      "cert_class": "B3",
+      "tier": "2H",
+      "min_cpu_sec": 7200.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 7690.937,
+      "max_single_wall_sec": 7800.416,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "62c81305ae",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "T_rules:R4_2H_04_e0",
+          "method": "B3_vec(d=4,b=4,r2=True)",
+          "d": 4,
+          "b": 4,
+          "solver": "z3",
+          "time_sec": 7800.416,
+          "status": "TIMEOUT",
+          "notes": "z3 unknown",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T13:20:06Z",
+          "cpu_sec": 7690.937,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_01",
+      "target_id": "C6_L3_S_without_0_and_31m32",
+      "cert_class": "B1",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1814.312,
+      "max_single_wall_sec": 1844.991,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "92080d671d",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C6_L3_S_without_0_and_31m32:R4_30M_01_e0",
+          "method": "B1_alg(mL=10,kR=2,arctic+relB)",
+          "d": 4,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 1844.991,
+          "status": "TIMEOUT",
+          "notes": "cadical195 timeout",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:40:51Z",
+          "cpu_sec": 1814.312,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_02",
+      "target_id": "C6_L3_S_without_0_and_31m32",
+      "cert_class": "B2",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1805.125,
+      "max_single_wall_sec": 1834.096,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "c1929d56e1",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C6_L3_S_without_0_and_31m32:R4_30M_02_e0",
+          "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical153",
+          "time_sec": 5.336,
+          "status": "UNSAT",
+          "notes": "",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:10:11Z",
+          "cpu_sec": 5.312,
+          "workers": 10
+        },
+        {
+          "run_id": "3dac11417b",
+          "timestamp": "2026-12-07T11:10:11Z",
+          "system": "C6_L3_S_without_0_and_31m32:R4_30M_02_e1",
+          "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 1834.096,
+          "status": "TIMEOUT",
+          "notes": "cadical195 timeout",
+          "start_ts": "2026-12-07T11:10:11Z",
+          "end_ts": "2026-12-07T11:40:45Z",
+          "cpu_sec": 1805.125,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_03",
+      "target_id": "C6_L3b_S_without_0_and_63m64",
+      "cert_class": "B1",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1816.5,
+      "max_single_wall_sec": 1845.384,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "2e06954f2a",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C6_L3b_S_without_0_and_63m64:R4_30M_03_e0",
+          "method": "B1_alg(mL=10,kR=2,arctic+relB)",
+          "d": 4,
+          "b": 4,
+          "solver": "cadical153",
+          "time_sec": 1845.384,
+          "status": "TIMEOUT",
+          "notes": "cadical153 timeout",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:40:51Z",
+          "cpu_sec": 1816.5,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_04",
+      "target_id": "C6_L3b_S_without_0_and_63m64",
+      "cert_class": "B3",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1966.172,
+      "max_single_wall_sec": 2000.725,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "8e479e1afb",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C6_L3b_S_without_0_and_63m64:R4_30M_04_e0",
+          "method": "B3_vec(d=4,b=4,r2=True)",
+          "d": 4,
+          "b": 4,
+          "solver": "z3",
+          "time_sec": 2000.725,
+          "status": "TIMEOUT",
+          "notes": "z3 unknown",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:43:26Z",
+          "cpu_sec": 1966.172,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_05",
+      "target_id": "C6_L4_S_without_0",
+      "cert_class": "B2",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1804.25,
+      "max_single_wall_sec": 1834.952,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "e16d6679d4",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C6_L4_S_without_0:R4_30M_05_e0",
+          "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "maplechrono",
+          "time_sec": 28.825,
+          "status": "UNSAT",
+          "notes": "",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:10:34Z",
+          "cpu_sec": 28.453,
+          "workers": 10
+        },
+        {
+          "run_id": "685c25c5ee",
+          "timestamp": "2026-12-07T11:10:35Z",
+          "system": "C6_L4_S_without_0:R4_30M_05_e1",
+          "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 1834.952,
+          "status": "TIMEOUT",
+          "notes": "cadical195 timeout",
+          "start_ts": "2026-12-07T11:10:35Z",
+          "end_ts": "2026-12-07T11:41:10Z",
+          "cpu_sec": 1804.25,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_06",
+      "target_id": "C6_L4_S_without_0",
+      "cert_class": "B3",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1966.328,
+      "max_single_wall_sec": 2000.497,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "c34251aa26",
+          "timestamp": "2026-12-07T11:10:06Z",
+          "system": "C6_L4_S_without_0:R4_30M_06_e0",
+          "method": "B3_vec(d=4,b=4,r2=True)",
+          "d": 4,
+          "b": 4,
+          "solver": "z3",
+          "time_sec": 2000.497,
+          "status": "TIMEOUT",
+          "notes": "z3 unknown",
+          "start_ts": "2026-12-07T11:10:06Z",
+          "end_ts": "2026-12-07T11:43:26Z",
+          "cpu_sec": 1966.328,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_07",
+      "target_id": "C1_L4_TOdd8_no1",
+      "cert_class": "B3",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1970.375,
+      "max_single_wall_sec": 2000.779,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "f7c7231387",
+          "timestamp": "2026-12-07T11:40:45Z",
+          "system": "C1_L4_TOdd8_no1:R4_30M_07_e0",
+          "method": "B3_vec(d=4,b=4,r2=True)",
+          "d": 4,
+          "b": 4,
+          "solver": "z3",
+          "time_sec": 2000.779,
+          "status": "TIMEOUT",
+          "notes": "z3 unknown",
+          "start_ts": "2026-12-07T11:40:45Z",
+          "end_ts": "2026-12-07T12:14:06Z",
+          "cpu_sec": 1970.375,
+          "workers": 10
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_08",
+      "target_id": "C3_L4_TOdd8_no5",
+      "cert_class": "B1",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1811.656,
+      "max_single_wall_sec": 1838.345,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "3212a3f031",
+          "timestamp": "2026-12-07T13:38:47Z",
+          "system": "C3_L4_TOdd8_no5:R4_30M_08_e0",
+          "method": "B1_alg(mL=12,kR=2,arctic)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 54.89,
+          "status": "TIMEOUT",
+          "notes": "matrix cert did not lift across all (qL, qR) states",
+          "start_ts": "2026-12-07T13:38:47Z",
+          "end_ts": "2026-12-07T13:39:42Z",
+          "cpu_sec": 54.609,
+          "workers": 1
+        },
+        {
+          "run_id": "73cd65aa4f",
+          "timestamp": "2026-12-07T13:39:44Z",
+          "system": "C3_L4_TOdd8_no5:R4_30M_08_e1",
+          "method": "B1_alg(mL=16,kR=2,arctic+relB+trL)",
+          "d": 4,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 1838.345,
+          "status": "TIMEOUT",
+          "notes": "cadical195 timeout",
+          "start_ts": "2026-12-07T13:39:44Z",
+          "end_ts": "2026-12-07T14:10:22Z",
+          "cpu_sec": 1811.656,
+          "workers": 1
+        }
+      ]
+    },
+    {
+      "slot_id": "R4_30M_09",
+      "target_id": "C3_L4_TOdd8_no5",
+      "cert_class": "B2",
+      "tier": "30M",
+      "min_cpu_sec": 1800.0,
+      "proved": false,
+      "met_quota": true,
+      "max_single_cpu_sec": 1807.688,
+      "max_single_wall_sec": 1834.978,
+      "exported_lean_paths": [],
+      "records": [
+        {
+          "run_id": "a5fff81c52",
+          "timestamp": "2026-12-07T11:40:52Z",
+          "system": "C3_L4_TOdd8_no5:R4_30M_09_e0",
+          "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "mergesat3",
+          "time_sec": 10.245,
+          "status": "UNSAT",
+          "notes": "",
+          "start_ts": "2026-12-07T11:40:52Z",
+          "end_ts": "2026-12-07T11:41:02Z",
+          "cpu_sec": 10.125,
+          "workers": 10
+        },
+        {
+          "run_id": "026903d145",
+          "timestamp": "2026-12-07T11:41:02Z",
+          "system": "C3_L4_TOdd8_no5:R4_30M_09_e1",
+          "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+          "d": 5,
+          "b": 4,
+          "solver": "cadical195",
+          "time_sec": 1834.978,
+          "status": "TIMEOUT",
+          "notes": "cadical195 timeout",
+          "start_ts": "2026-12-07T11:41:02Z",
+          "end_ts": "2026-12-07T12:11:37Z",
+          "cpu_sec": 1807.688,
+          "workers": 10
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "run_id": "16da173f14",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C1_L4_TOdd8_no1:R4_2H_02_e0",
+      "method": "B1_alg(mL=12,kR=2,arctic)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 49.603,
+      "status": "TIMEOUT",
+      "notes": "matrix cert did not lift across all (qL, qR) states",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:10:55Z",
+      "cpu_sec": 49.391,
+      "workers": 10
+    },
+    {
+      "run_id": "61fbe1e0fb",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C6_L3_S_without_0_and_31m32:R4_2H_01_e0",
+      "method": "B3_vec(d=4,b=4,r2=True)",
+      "d": 4,
+      "b": 4,
+      "solver": "z3",
+      "time_sec": 7800.72,
+      "status": "TIMEOUT",
+      "notes": "z3 unknown",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T13:20:06Z",
+      "cpu_sec": 7688.797,
+      "workers": 10
+    },
+    {
+      "run_id": "92080d671d",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C6_L3_S_without_0_and_31m32:R4_30M_01_e0",
+      "method": "B1_alg(mL=10,kR=2,arctic+relB)",
+      "d": 4,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 1844.991,
+      "status": "TIMEOUT",
+      "notes": "cadical195 timeout",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:40:51Z",
+      "cpu_sec": 1814.312,
+      "workers": 10
+    },
+    {
+      "run_id": "c1929d56e1",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C6_L3_S_without_0_and_31m32:R4_30M_02_e0",
+      "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical153",
+      "time_sec": 5.336,
+      "status": "UNSAT",
+      "notes": "",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:10:11Z",
+      "cpu_sec": 5.312,
+      "workers": 10
+    },
+    {
+      "run_id": "2e06954f2a",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C6_L3b_S_without_0_and_63m64:R4_30M_03_e0",
+      "method": "B1_alg(mL=10,kR=2,arctic+relB)",
+      "d": 4,
+      "b": 4,
+      "solver": "cadical153",
+      "time_sec": 1845.384,
+      "status": "TIMEOUT",
+      "notes": "cadical153 timeout",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:40:51Z",
+      "cpu_sec": 1816.5,
+      "workers": 10
+    },
+    {
+      "run_id": "8e479e1afb",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C6_L3b_S_without_0_and_63m64:R4_30M_04_e0",
+      "method": "B3_vec(d=4,b=4,r2=True)",
+      "d": 4,
+      "b": 4,
+      "solver": "z3",
+      "time_sec": 2000.725,
+      "status": "TIMEOUT",
+      "notes": "z3 unknown",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:43:26Z",
+      "cpu_sec": 1966.172,
+      "workers": 10
+    },
+    {
+      "run_id": "e16d6679d4",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C6_L4_S_without_0:R4_30M_05_e0",
+      "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "maplechrono",
+      "time_sec": 28.825,
+      "status": "UNSAT",
+      "notes": "",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:10:34Z",
+      "cpu_sec": 28.453,
+      "workers": 10
+    },
+    {
+      "run_id": "c34251aa26",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "C6_L4_S_without_0:R4_30M_06_e0",
+      "method": "B3_vec(d=4,b=4,r2=True)",
+      "d": 4,
+      "b": 4,
+      "solver": "z3",
+      "time_sec": 2000.497,
+      "status": "TIMEOUT",
+      "notes": "z3 unknown",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:43:26Z",
+      "cpu_sec": 1966.328,
+      "workers": 10
+    },
+    {
+      "run_id": "25d6a45248",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "T_rules:R4_2H_03_e0",
+      "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 4.189,
+      "status": "UNSAT",
+      "notes": "",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T11:10:10Z",
+      "cpu_sec": 4.219,
+      "workers": 10
+    },
+    {
+      "run_id": "62c81305ae",
+      "timestamp": "2026-12-07T11:10:06Z",
+      "system": "T_rules:R4_2H_04_e0",
+      "method": "B3_vec(d=4,b=4,r2=True)",
+      "d": 4,
+      "b": 4,
+      "solver": "z3",
+      "time_sec": 7800.416,
+      "status": "TIMEOUT",
+      "notes": "z3 unknown",
+      "start_ts": "2026-12-07T11:10:06Z",
+      "end_ts": "2026-12-07T13:20:06Z",
+      "cpu_sec": 7690.937,
+      "workers": 10
+    },
+    {
+      "run_id": "c25689be54",
+      "timestamp": "2026-12-07T11:10:10Z",
+      "system": "T_rules:R4_2H_03_e1",
+      "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 7307.311,
+      "status": "TIMEOUT",
+      "notes": "cadical195 timeout",
+      "start_ts": "2026-12-07T11:10:10Z",
+      "end_ts": "2026-12-07T13:11:57Z",
+      "cpu_sec": 7203.484,
+      "workers": 10
+    },
+    {
+      "run_id": "3dac11417b",
+      "timestamp": "2026-12-07T11:10:11Z",
+      "system": "C6_L3_S_without_0_and_31m32:R4_30M_02_e1",
+      "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 1834.096,
+      "status": "TIMEOUT",
+      "notes": "cadical195 timeout",
+      "start_ts": "2026-12-07T11:10:11Z",
+      "end_ts": "2026-12-07T11:40:45Z",
+      "cpu_sec": 1805.125,
+      "workers": 10
+    },
+    {
+      "run_id": "685c25c5ee",
+      "timestamp": "2026-12-07T11:10:35Z",
+      "system": "C6_L4_S_without_0:R4_30M_05_e1",
+      "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 1834.952,
+      "status": "TIMEOUT",
+      "notes": "cadical195 timeout",
+      "start_ts": "2026-12-07T11:10:35Z",
+      "end_ts": "2026-12-07T11:41:10Z",
+      "cpu_sec": 1804.25,
+      "workers": 10
+    },
+    {
+      "run_id": "39bbf38f3b",
+      "timestamp": "2026-12-07T11:10:56Z",
+      "system": "C1_L4_TOdd8_no1:R4_2H_02_e1",
+      "method": "B1_alg(mL=16,kR=2,arctic+relB+trL)",
+      "d": 4,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 7327.615,
+      "status": "TIMEOUT",
+      "notes": "cadical195 timeout",
+      "start_ts": "2026-12-07T11:10:56Z",
+      "end_ts": "2026-12-07T13:13:03Z",
+      "cpu_sec": 7222.062,
+      "workers": 10
+    },
+    {
+      "run_id": "f7c7231387",
+      "timestamp": "2026-12-07T11:40:45Z",
+      "system": "C1_L4_TOdd8_no1:R4_30M_07_e0",
+      "method": "B3_vec(d=4,b=4,r2=True)",
+      "d": 4,
+      "b": 4,
+      "solver": "z3",
+      "time_sec": 2000.779,
+      "status": "TIMEOUT",
+      "notes": "z3 unknown",
+      "start_ts": "2026-12-07T11:40:45Z",
+      "end_ts": "2026-12-07T12:14:06Z",
+      "cpu_sec": 1970.375,
+      "workers": 10
+    },
+    {
+      "run_id": "a5fff81c52",
+      "timestamp": "2026-12-07T11:40:52Z",
+      "system": "C3_L4_TOdd8_no5:R4_30M_09_e0",
+      "method": "B2_lex(arctic_int,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "mergesat3",
+      "time_sec": 10.245,
+      "status": "UNSAT",
+      "notes": "",
+      "start_ts": "2026-12-07T11:40:52Z",
+      "end_ts": "2026-12-07T11:41:02Z",
+      "cpu_sec": 10.125,
+      "workers": 10
+    },
+    {
+      "run_id": "026903d145",
+      "timestamp": "2026-12-07T11:41:02Z",
+      "system": "C3_L4_TOdd8_no5:R4_30M_09_e1",
+      "method": "B2_lex(natural,d1=4x4,d2=5x4+auto)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 1834.978,
+      "status": "TIMEOUT",
+      "notes": "cadical195 timeout",
+      "start_ts": "2026-12-07T11:41:02Z",
+      "end_ts": "2026-12-07T12:11:37Z",
+      "cpu_sec": 1807.688,
+      "workers": 10
+    },
+    {
+      "run_id": "3212a3f031",
+      "timestamp": "2026-12-07T13:38:47Z",
+      "system": "C3_L4_TOdd8_no5:R4_30M_08_e0",
+      "method": "B1_alg(mL=12,kR=2,arctic)",
+      "d": 5,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 54.89,
+      "status": "TIMEOUT",
+      "notes": "matrix cert did not lift across all (qL, qR) states",
+      "start_ts": "2026-12-07T13:38:47Z",
+      "end_ts": "2026-12-07T13:39:42Z",
+      "cpu_sec": 54.609,
+      "workers": 1
+    },
+    {
+      "run_id": "73cd65aa4f",
+      "timestamp": "2026-12-07T13:39:44Z",
+      "system": "C3_L4_TOdd8_no5:R4_30M_08_e1",
+      "method": "B1_alg(mL=16,kR=2,arctic+relB+trL)",
+      "d": 4,
+      "b": 4,
+      "solver": "cadical195",
+      "time_sec": 1838.345,
+      "status": "TIMEOUT",
+      "notes": "cadical195 timeout",
+      "start_ts": "2026-12-07T13:39:44Z",
+      "end_ts": "2026-12-07T14:10:22Z",
+      "cpu_sec": 1811.656,
+      "workers": 1
+    }
+  ]
+}

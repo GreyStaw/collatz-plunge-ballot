@@ -1,0 +1,15 @@
+name = "CollatzResearch"
+version = "0.1.0"
+defaultTargets = ["CollatzResearch"]
+
+[[lean_lib]]
+name = "CollatzResearch"
+
+[[lean_lib]]
+name = "Benchmarks"
+
+# 当需要 ℤ₂ / 实分析 / 复分析时，可取消下方注释引入 Mathlib：
+# [[require]]
+# name = "mathlib"
+# scope = "leanprover-community"
+# rev = "v4.14.0"
