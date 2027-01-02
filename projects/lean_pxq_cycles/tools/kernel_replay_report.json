@@ -1,0 +1,712 @@
+{
+  "schema_version": 2,
+  "generated_utc": "2027-01-01T14:24:25Z",
+  "lean_toolchain": "leanprover/lean4:v4.14.0",
+  "strict_verbatim": true,
+  "static_scan": {
+    "total_files": 9,
+    "total_loc": 17520,
+    "forbidden_hits": 0,
+    "forbidden_patterns": [
+      "sorry",
+      "admit",
+      "axiom",
+      "native_decide",
+      "decide_kernel",
+      "unsafe",
+      "partial",
+      "opaque",
+      "implemented_by",
+      "extern"
+    ],
+    "files": [
+      {
+        "path": "PxqCycles/Core.lean",
+        "loc": 1328
+      },
+      {
+        "path": "PxqCycles/FullEntropyAndCeiling.lean",
+        "loc": 4532
+      },
+      {
+        "path": "PxqCycles/GeneralizedCDEAndS4.lean",
+        "loc": 2976
+      },
+      {
+        "path": "PxqCycles/KnownCyclesCalibration.lean",
+        "loc": 646
+      },
+      {
+        "path": "PxqCycles/MainResults.lean",
+        "loc": 438
+      },
+      {
+        "path": "PxqCycles/MetricBallsAndSharpness.lean",
+        "loc": 3570
+      },
+      {
+        "path": "PxqCycles/QuadraticReciprocityMorphic.lean",
+        "loc": 3000
+      },
+      {
+        "path": "PxqCycles/SubexpDowngradeAndSteinerG1.lean",
+        "loc": 1022
+      },
+      {
+        "path": "PxqCycles.lean",
+        "loc": 8
+      }
+    ]
+  },
+  "import": {
+    "modules": 230,
+    "import_ms": 442
+  },
+  "modules": [
+    {
+      "index": 221,
+      "name": "PxqCycles.Core",
+      "path": "PxqCycles/Core.lean",
+      "loc": 1328,
+      "total_consts": 342,
+      "safe_replayed": 220,
+      "unsafe_partial_skipped": 122,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true,
+      "replay_ms": 2648
+    },
+    {
+      "index": 222,
+      "name": "PxqCycles.QuadraticReciprocityMorphic",
+      "path": "PxqCycles/QuadraticReciprocityMorphic.lean",
+      "loc": 3000,
+      "total_consts": 258,
+      "safe_replayed": 177,
+      "unsafe_partial_skipped": 81,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true,
+      "replay_ms": 22050
+    },
+    {
+      "index": 223,
+      "name": "PxqCycles.GeneralizedCDEAndS4",
+      "path": "PxqCycles/GeneralizedCDEAndS4.lean",
+      "loc": 2976,
+      "total_consts": 331,
+      "safe_replayed": 225,
+      "unsafe_partial_skipped": 106,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false,
+      "replay_ms": 13387
+    },
+    {
+      "index": 224,
+      "name": "PxqCycles.MetricBallsAndSharpness",
+      "path": "PxqCycles/MetricBallsAndSharpness.lean",
+      "loc": 3570,
+      "total_consts": 242,
+      "safe_replayed": 169,
+      "unsafe_partial_skipped": 73,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false,
+      "replay_ms": 27135
+    },
+    {
+      "index": 225,
+      "name": "PxqCycles.KnownCyclesCalibration",
+      "path": "PxqCycles/KnownCyclesCalibration.lean",
+      "loc": 646,
+      "total_consts": 166,
+      "safe_replayed": 45,
+      "unsafe_partial_skipped": 121,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false,
+      "replay_ms": 4683
+    },
+    {
+      "index": 226,
+      "name": "PxqCycles.SubexpDowngradeAndSteinerG1",
+      "path": "PxqCycles/SubexpDowngradeAndSteinerG1.lean",
+      "loc": 1022,
+      "total_consts": 53,
+      "safe_replayed": 51,
+      "unsafe_partial_skipped": 2,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false,
+      "replay_ms": 4059
+    },
+    {
+      "index": 227,
+      "name": "PxqCycles.FullEntropyAndCeiling",
+      "path": "PxqCycles/FullEntropyAndCeiling.lean",
+      "loc": 4532,
+      "total_consts": 329,
+      "safe_replayed": 227,
+      "unsafe_partial_skipped": 102,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false,
+      "replay_ms": 32664
+    },
+    {
+      "index": 228,
+      "name": "PxqCycles.MainResults",
+      "path": "PxqCycles/MainResults.lean",
+      "loc": 438,
+      "total_consts": 45,
+      "safe_replayed": 45,
+      "unsafe_partial_skipped": 0,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false,
+      "replay_ms": 28
+    },
+    {
+      "index": 229,
+      "name": "PxqCycles",
+      "path": "PxqCycles.lean",
+      "loc": 8,
+      "total_consts": 0,
+      "safe_replayed": 0,
+      "unsafe_partial_skipped": 0,
+      "axioms": 0,
+      "opaques": 0,
+      "used_axioms": [],
+      "constructive_only": true,
+      "replay_ms": 0
+    }
+  ],
+  "headlines": [
+    {
+      "name": "PxqCycles.main_exclusion_7x1_mersenne_smooth",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_morphic_3xd_no_cycle_of_a2_plus_2b2",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_familyCSharpGen_irrationality_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_exclusion_5x1_family_beta",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_lemma_C_deficit_bound_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_G1_asymmetric_master_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_T5_subexp_nonprimitive_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_cycle_5x1_rot_diff_character_suite",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_exclusion_3xd_law3a_plus2sq",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_familyCSharpGen_card_lower_bound",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_G1_asymmetric_negative_control_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_T6_nonprimitive_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_exclusion_3xd_law3b_plus2sq",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_theorem_T6_subexp_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_S4_quadratic_deficit",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_T5_nonprimitive_hsub_witness",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_obstruction3_generalized_cde_sharpness_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_T5_nonprimitive_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_exclusion_5x1_law5_sub10sq",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_cde_cube_root_ceiling_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_CDE_param_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_T5_subexp_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_T6_subexp_nonprimitive_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_T5_irrationality_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_familyCSharpGen_subexp_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_christoffel_no_cycle_b_mod4_eq1",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_cycle_3xd_rot_diff_prime_5_7_mod8",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_exclusion_3xd_smooth_family",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_theorem_T6_irrationality_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_cycle_b_mod4_eq1_rot_diff_prime_3_mod4",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_theorem_T6_subexp_nonprimitive_witness_2_5",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_christoffel_only_trivial_7x1",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_known_cycles_calibration_suite",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_exclusion_3xd_law2_sub2sq",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_morphic_5x1_no_cycle_of_sq_add_sq",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_familyCSharpGen_two_sided_ceiling_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_theorem_familyA_subexp_breakdown_ab",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_theorem_T6_nonprimitive_hsub_witness",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_lemma_C_minimal_violations_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    },
+    {
+      "name": "PxqCycles.main_exclusion_5x1_family_alpha",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_exclusion_7x1_family_110k",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_exclusion_5x1_law4_sub5sq",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_exclusion_5x1_law2_sub2sq",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_theorem_T5_subexp_nonprimitive_witness_2_5",
+      "type_match": true,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": true
+    },
+    {
+      "name": "PxqCycles.main_two_ball_incomparability_ab",
+      "type_match": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "constructive_only": false
+    }
+  ],
+  "qr_law_coverage": {
+    "PxqCycles.prime_dvd_prim_sq_add_sq_mod4": {
+      "count": 3,
+      "used_by": [
+        "PxqCycles.main_exclusion_5x1_family_alpha",
+        "PxqCycles.main_exclusion_5x1_family_beta",
+        "PxqCycles.main_morphic_5x1_no_cycle_of_sq_add_sq"
+      ]
+    },
+    "PxqCycles.prime_dvd_prim_a2_sub_2b2_mod8": {
+      "count": 2,
+      "used_by": [
+        "PxqCycles.main_exclusion_3xd_law2_sub2sq",
+        "PxqCycles.main_exclusion_5x1_law2_sub2sq"
+      ]
+    },
+    "PxqCycles.prime_dvd_prim_a2_plus_2b2_mod8": {
+      "count": 3,
+      "used_by": [
+        "PxqCycles.main_exclusion_3xd_law3a_plus2sq",
+        "PxqCycles.main_exclusion_3xd_law3b_plus2sq",
+        "PxqCycles.main_morphic_3xd_no_cycle_of_a2_plus_2b2"
+      ]
+    },
+    "PxqCycles.prime_dvd_prim_a2_sub_5b2_mod5": {
+      "count": 1,
+      "used_by": [
+        "PxqCycles.main_exclusion_5x1_law4_sub5sq"
+      ]
+    },
+    "PxqCycles.prime_dvd_prim_a2_sub_10b2_mod40": {
+      "count": 1,
+      "used_by": [
+        "PxqCycles.main_exclusion_5x1_law5_sub10sq"
+      ]
+    }
+  },
+  "skipped_taxonomy": {
+    "cstage2": 340,
+    "cstage1": 190,
+    "spec": 42,
+    "unsafe_rec": 35,
+    "other": 0
+  },
+  "summary": {
+    "total_modules": 230,
+    "project_modules": 9,
+    "replayed_total_safe": 21051,
+    "project_total_consts": 1766,
+    "project_safe_replayed": 1159,
+    "project_unsafe_partial_skipped": 607,
+    "project_axioms": 0,
+    "project_opaques": 0,
+    "main_headlines_verified": 45,
+    "replay_ms": 160180,
+    "strict_verbatim": true,
+    "constructive_headlines": 23,
+    "standard_headlines": 22,
+    "project_replay_ms": 106654
+  }
+}

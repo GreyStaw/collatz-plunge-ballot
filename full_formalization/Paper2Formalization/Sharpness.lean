@@ -992,6 +992,130 @@ theorem theorem_1_4_prime_coprime (N r : ℕ) (hr : 1 ≤ r) (hN : r < N)
   rw [hgcd_eq]
   exact hcop_nat
 
+/-- Proposition 1.3(ii) exact counting bridge: when `D = 2^N - 3^r` is prime,
+scaling `T_+`-cycles by `D` embeds them into the `T_D`-cycles, so `K(N, r) ≤ K_D(N, r)`
+and the number of `D`-coprime primitive `(N, r)`-cycles of `T_D` equals `K_D(N, r) - K(N, r)`. -/
+theorem theorem_1_4_prime_coprime_count (N r : ℕ) (hr : 1 ≤ r) (hN : r < N)
+    (hD : (3 : ℤ) ^ r < (2 : ℤ) ^ N)
+    (hD_prime : Nat.Prime (2 ^ N - 3 ^ r)) :
+    let D : ℤ := (2 : ℤ) ^ N - (3 : ℤ) ^ r
+    K_collatz N r ≤ K_d D N r ∧
+    Set.ncard {Γ : Finset ℤ | PrimitiveCycle D N r Γ ∧ ∀ x ∈ Γ, Int.gcd x D = 1} =
+      K_d D N r - K_collatz N r := by
+  intro D
+  have hN1 : 1 ≤ N := by omega
+  have hD_pos : 0 < D := sub_pos.mpr hD
+  have hD_odd : D % 2 = 1 := by
+    have h2N : (2 : ℤ) ∣ (2 : ℤ) ^ N := dvd_pow_self 2 (by omega)
+    have h3odd : (3 : ℤ) ^ r % 2 = 1 := three_pow_mod_two r
+    rcases h2N with ⟨m, hm⟩
+    dsimp only [D]; rw [hm]; omega
+  have hscale_step : ∀ y : ℤ, T_d D (D * y) = D * T_d 1 y := by
+    intro y
+    have hmod_eq : (D * y) % 2 = y % 2 := by
+      rw [Int.mul_emod, hD_odd, one_mul, Int.emod_emod]
+    have hy_mod : y % 2 = 0 ∨ y % 2 = 1 := by omega
+    rcases hy_mod with hy0 | hy1
+    · have h1 := two_mul_T_d_even D (D * y) (by omega)
+      have h2 := two_mul_T_d_even 1 y hy0
+      have h2' : 2 * (D * T_d 1 y) = D * y := by
+        calc 2 * (D * T_d 1 y) = D * (2 * T_d 1 y) := by ring
+        _ = D * y := by rw [h2]
+      linarith only [h1, h2']
+    · have h1 := two_mul_T_d_odd D (D * y) hD_odd (by omega)
+      have h2 := two_mul_T_d_odd 1 y (by decide) hy1
+      have h2' : 2 * (D * T_d 1 y) = 3 * (D * y) + D := by
+        calc 2 * (D * T_d 1 y) = D * (2 * T_d 1 y) := by ring
+        _ = D * (3 * y + 1) := by rw [h2]
+        _ = 3 * (D * y) + D := by ring
+      linarith only [h1, h2']
+  have hscale_iter : ∀ (t : ℕ) (y : ℤ), T_d_iter D t (D * y) = D * T_d_iter 1 t y := by
+    intro t y
+    induction t with
+    | zero => rfl
+    | succ t ih => rw [T_d_iter_succ, T_d_iter_succ, ih, hscale_step]
+  have hscale_pw : ∀ (t : ℕ) (y : ℤ), parityWord D t (D * y) = parityWord 1 t y := by
+    intro t
+    induction t with
+    | zero => intro _; rfl
+    | succ t ih =>
+      intro y
+      have hmod_eq : (D * y) % 2 = y % 2 := by
+        rw [Int.mul_emod, hD_odd, one_mul, Int.emod_emod]
+      simp only [parityWord, hmod_eq, hscale_step, ih]
+  set S_D : Set (Finset ℤ) := {Γ | PrimitiveCycle D N r Γ}
+  set S_1 : Set (Finset ℤ) := {Γ | PrimitiveCycle 1 N r Γ}
+  let scale : Finset ℤ → Finset ℤ := fun Γ => Γ.image (fun y => D * y)
+  have hS_D_fin : S_D.Finite := by
+    have hsub : S_D ⊆ (((PrimWnr N r).image (carryCycle N)) : Set (Finset ℤ)) := by
+      intro Γ hΓ
+      rcases (theorem_1_4_exact_count N r hr hN hD).2.1 Γ hΓ with ⟨w, hw, rfl⟩
+      exact Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hw)
+    exact (Finset.finite_toSet _).subset hsub
+  have hscale_maps : scale '' S_1 ⊆ S_D := by
+    rintro _ ⟨Γ_pos, ⟨y₀, hy₀_pos, hper, hmin, hodd, hΓ_eq, hΓ_pos⟩, rfl⟩
+    refine ⟨D * y₀, by nlinarith, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [hscale_iter, hper]
+    · intro p hp1 hplt hEq
+      rw [hscale_iter] at hEq
+      exact hmin p hp1 hplt (mul_left_cancel₀ hD_pos.ne' hEq)
+    · rw [hscale_pw]; exact hodd
+    · rw [hΓ_eq]
+      ext z
+      simp only [scale, Finset.mem_image, Finset.mem_range]
+      constructor
+      · rintro ⟨u, ⟨j, hj, rfl⟩, rfl⟩; exact ⟨j, hj, hscale_iter j y₀⟩
+      · rintro ⟨j, hj, rfl⟩; exact ⟨T_d_iter 1 j y₀, ⟨j, hj, rfl⟩, (hscale_iter j y₀).symm⟩
+    · intro z hz
+      rcases Finset.mem_image.mp hz with ⟨y, hy, rfl⟩
+      have := hΓ_pos y hy; nlinarith
+  have hscale_inj : Function.Injective scale := by
+    intro Γ₁ Γ₂ hEq
+    ext y
+    have hmem : D * y ∈ scale Γ₁ ↔ D * y ∈ scale Γ₂ := by rw [hEq]
+    simp only [scale, Finset.mem_image] at hmem
+    constructor
+    · intro hy1
+      rcases hmem.mp ⟨y, hy1, rfl⟩ with ⟨z, hz, hzy⟩
+      rwa [mul_left_cancel₀ hD_pos.ne' hzy] at hz
+    · intro hy2
+      rcases hmem.mpr ⟨y, hy2, rfl⟩ with ⟨z, hz, hzy⟩
+      rwa [mul_left_cancel₀ hD_pos.ne' hzy] at hz
+  have hncard_img : (scale '' S_1).ncard = K_collatz N r := by
+    rw [Set.ncard_image_of_injective _ hscale_inj]
+    rfl
+  have hle : K_collatz N r ≤ K_d D N r := by
+    rw [← hncard_img]
+    exact Set.ncard_le_ncard hscale_maps hS_D_fin
+  have hcop_eq : {Γ : Finset ℤ | PrimitiveCycle D N r Γ ∧ ∀ x ∈ Γ, Int.gcd x D = 1} =
+      S_D \ (scale '' S_1) := by
+    have hpc := theorem_1_4_prime_coprime N r hr hN hD hD_prime
+    ext Γ
+    simp only [Set.mem_setOf_eq, Set.mem_diff, Set.mem_image, S_D, S_1, scale]
+    constructor
+    · rintro ⟨hΓ, hcop⟩
+      refine ⟨hΓ, ?_⟩
+      rintro ⟨Γ_pos, hΓ_pos, hEq⟩
+      rcases (hpc.1 Γ hΓ).mpr ⟨Γ_pos, hΓ_pos, hEq.symm⟩ with ⟨x, hx, hdvd⟩
+      have hgcd := hcop x hx
+      have hdvd_nat : D.natAbs ∣ Int.gcd x D := Nat.dvd_gcd (Int.natAbs_dvd_natAbs.mpr hdvd) (dvd_refl _)
+      rw [hgcd] at hdvd_nat
+      have hD_two : 2 ≤ D.natAbs := by
+        have hp2 := hD_prime.two_le
+        have hlt : 3 ^ r < 2 ^ N := by exact_mod_cast hD
+        have hcast : ((2 ^ N - 3 ^ r : ℕ) : ℤ) = D := by
+          dsimp only [D]; rw [Nat.cast_sub hlt.le]; push_cast; rfl
+        omega
+      have := Nat.le_of_dvd (by decide) hdvd_nat
+      omega
+    · rintro ⟨hΓ, hnot⟩
+      refine ⟨hΓ, hpc.2 Γ hΓ ?_⟩
+      rintro ⟨Γ_pos, hΓ_pos, hEq⟩
+      exact hnot ⟨Γ_pos, hΓ_pos, hEq.symm⟩
+  refine ⟨hle, ?_⟩
+  rw [hcop_eq, Set.ncard_diff hscale_maps (hS_D_fin.subset hscale_maps), hncard_img]
+  rfl
+
 /-! ### Robbins Binomial Two-Sided Bounds, Critical-Band Asymptotic, and Covariant Barrier -/
 
 /-- Exact two-sided Robbins binomial bounds for all `1 ≤ r < N` with `p = r / N`:

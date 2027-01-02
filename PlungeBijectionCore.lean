@@ -527,7 +527,7 @@ theorem slope_cone_stopping_time (d L Y_low B y : Nat)
         exact Nat.lt_irrefl _ (Nat.lt_of_le_of_lt (Nat.le_trans hLHS_ge hLHS_le) hbad)
       · exact hgood
 
-/-- **Lemma 2.3(i)(2) (`min_element_slope_cone`)**:
+/-- **Corollary of Lemma 2.3(i) (`min_element_slope_cone`)**:
     If `y ≥ Y_low` is a local trajectory minimum on `[1, L]` (`∀ t ∈ [1, L], T_d_iter d t y ≥ y`),
     then `parityWord d y L` lies inside the tighter cone `InSlopeCone d L Y_low Y_low`. -/
 theorem min_element_slope_cone (d L Y_low y : Nat)

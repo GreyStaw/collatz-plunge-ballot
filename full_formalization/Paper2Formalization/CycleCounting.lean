@@ -1926,5 +1926,243 @@ theorem theorem_1_3_iii :
   · linarith [H2α_bounds.2]
   · linarith [H2α_bounds.2]
 
+/-- Tight upper bound `2^{H_2(α)} < 1.931814` via `2^{H_2(α)} = 2 * exp(-η log 2)`. -/
+private theorem two_rpow_H2α_lt_tight : (2 : ℝ) ^ H2α < 1931814 / 10 ^ 6 := by
+  have heq : (2 : ℝ) ^ H2α = 2 * Real.exp (-(η * Real.log 2)) := by
+    have h1 : (2 : ℝ) ^ H2α = (2 : ℝ) ^ ((1 : ℝ) - η) := by unfold η; ring_nf
+    rw [h1, Real.rpow_sub (by norm_num : (0 : ℝ) < 2), Real.rpow_one,
+        Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), div_eq_mul_inv,
+        ← Real.exp_neg, mul_comm (Real.log 2) η]
+  rw [heq]
+  set y : ℝ := η * Real.log 2
+  have hy_lo : (3468818 / 10 ^ 8 : ℝ) < y := by
+    have h := mul_lt_mul'' η_bounds.1 log_two_bounds.1 (by norm_num) (by norm_num)
+    dsimp only [y]; linarith only [h]
+  have hy_hi : y < (3468820 / 10 ^ 8 : ℝ) := by
+    have h := mul_lt_mul'' η_bounds.2 log_two_bounds.2 η_pos.le (Real.log_pos (by norm_num)).le
+    dsimp only [y]; linarith only [h]
+  have hmy_abs : |-y| ≤ 1 := by
+    rw [abs_neg, abs_of_pos (lt_trans (by norm_num) hy_lo)]; linarith only [hy_hi]
+  have hexp := (exp_tiny hmy_abs).2
+  rw [abs_neg, abs_of_pos (lt_trans (by norm_num) hy_lo)] at hexp
+  have hy2 : y ^ 2 < (3468820 / 10 ^ 8 : ℝ) ^ 2 :=
+    pow_lt_pow_left₀ hy_hi (lt_trans (by norm_num) hy_lo).le (by decide)
+  have hy3 : (3468818 / 10 ^ 8 : ℝ) ^ 3 < y ^ 3 :=
+    pow_lt_pow_left₀ hy_lo (by norm_num) (by decide)
+  have hy4 : y ^ 4 < (3468820 / 10 ^ 8 : ℝ) ^ 4 :=
+    pow_lt_pow_left₀ hy_hi (lt_trans (by norm_num) hy_lo).le (by decide)
+  have hneg3 : (-y) ^ 3 = -(y ^ 3) := by ring
+  have hneg2 : (-y) ^ 2 = y ^ 2 := by ring
+  rw [hneg2, hneg3] at hexp
+  linarith only [hexp, hy_lo, hy2, hy3, hy4]
+
+/-- Lower bound `13.3^{β_*} > 12.83340` via `13.3 = (27/2) * (133/135)` and `log(1 - x) ≤ -x`. -/
+private theorem rhin_133_rpow_β_star_gt : (1283340 / 10 ^ 5 : ℝ) < (133 / 10 : ℝ) ^ β_star := by
+  have hlog133 : Real.log (133 / 10 : ℝ) < 2587875 / 10 ^ 6 := by
+    have hsplit : (133 / 10 : ℝ) = ((3 : ℝ) ^ 3 / 2) * (133 / 135 : ℝ) := by norm_num
+    rw [hsplit, Real.log_mul (by positivity) (by positivity),
+        Real.log_div (by positivity) (by norm_num), Real.log_pow]
+    have hsub : Real.log (133 / 135 : ℝ) ≤ -2 / 135 := by
+      have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 133 / 135)
+      linarith
+    have hl2 := log_two_bounds.1
+    have hl3 := log_three_bounds.2
+    push_cast
+    linarith only [hsub, hl2, hl3]
+  have hlog133_pos : 0 < Real.log (133 / 10 : ℝ) := Real.log_pos (by norm_num)
+  set z : ℝ := (1 - β_star) * Real.log (133 / 10 : ℝ)
+  have hz_pos : 0 < z := by
+    dsimp only [z, β_star]; exact mul_pos (by norm_num) hlog133_pos
+  have hz_hi : z < 357127 / 10 ^ 7 := by
+    dsimp only [z, β_star]; linarith only [hlog133]
+  have hz_abs : |z| ≤ 1 := by rw [abs_of_pos hz_pos]; linarith only [hz_hi]
+  have hexp := (exp_tiny hz_abs).2
+  rw [abs_of_pos hz_pos] at hexp
+  have hz2 : z ^ 2 < (357127 / 10 ^ 7 : ℝ) ^ 2 := pow_lt_pow_left₀ hz_hi hz_pos.le (by decide)
+  have hz3 : z ^ 3 < (357127 / 10 ^ 7 : ℝ) ^ 3 := pow_lt_pow_left₀ hz_hi hz_pos.le (by decide)
+  have hz4 : z ^ 4 < (357127 / 10 ^ 7 : ℝ) ^ 4 := pow_lt_pow_left₀ hz_hi hz_pos.le (by decide)
+  have hexp_hi : Real.exp z < 10363582 / 10 ^ 7 := by linarith only [hexp, hz_hi, hz2, hz3, hz4]
+  have hpow_eq : (133 / 10 : ℝ) ^ β_star = (133 / 10 : ℝ) / Real.exp z := by
+    have h1 : (133 / 10 : ℝ) = (133 / 10 : ℝ) ^ β_star * (133 / 10 : ℝ) ^ (1 - β_star) := by
+      rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 133 / 10), add_sub_cancel, Real.rpow_one]
+    have h2 : (133 / 10 : ℝ) ^ (1 - β_star) = Real.exp z := by
+      rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 133 / 10), mul_comm]
+    rw [eq_div_iff (Real.exp_pos z).ne', ← h2]; exact h1.symm
+  rw [hpow_eq, lt_div_iff₀ (Real.exp_pos z)]
+  linarith only [hexp_hi]
+
+/-- Theorem 1.2(iii)(a) (`eq:thm2-rhin-unif`, eq. (1.10)): Explicit Big-O-free uniform Rhin
+calibration for all admissible `N ≥ 4`, certifying both the intermediate envelope and the
+explicit constant `< 1005.17` with exponent `13.3 * H_2(α) < 12.6345`. -/
+theorem theorem_1_2_iii_rhin_uniform (N r : ℕ) (hr : 2 ≤ r) (hN : r < N) (hN4 : 4 ≤ N)
+    (hD : (3 : ℤ) ^ r < (2 : ℤ) ^ N)
+    (hrhin : (N : ℝ) ^ (-(133 / 10 : ℝ)) ≤ (N : ℝ) * Real.log 2 - (r : ℝ) * Real.log 3) :
+    (K_collatz N r : ℝ) ≤
+      (66775203 / 10 ^ 4 : ℝ) * ((2 * (N : ℝ) ^ (133 / 10 : ℝ)) ^ H2α * Ψ (2 * (N : ℝ) ^ (133 / 10 : ℝ))) ∧
+    (66775203 / 10 ^ 4 : ℝ) * ((2 * (N : ℝ) ^ (133 / 10 : ℝ)) ^ H2α * Ψ (2 * (N : ℝ) ^ (133 / 10 : ℝ))) <
+      (100517 / 10 ^ 2 : ℝ) * (N : ℝ) ^ ((133 / 10 : ℝ) * H2α) *
+        (Real.logb 2 ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ) + 4) / (Real.logb 2 (N : ℝ)) ^ β_star) ∧
+    (133 / 10 : ℝ) * H2α < 126345 / 10 ^ 4 := by
+  have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  have hNpos : (0 : ℝ) < (N : ℝ) := by linarith
+  have hpow_ge1 : (1 : ℝ) ≤ (N : ℝ) ^ (133 / 10 : ℝ) := Real.one_le_rpow hN1 (by norm_num)
+  have hmax : max (2 : ℝ) (2 * (N : ℝ) ^ (133 / 10 : ℝ)) = 2 * (N : ℝ) ^ (133 / 10 : ℝ) :=
+    max_eq_right (by linarith)
+  have hstep1 : (K_collatz N r : ℝ) ≤
+      (66775203 / 10 ^ 4 : ℝ) * ((2 * (N : ℝ) ^ (133 / 10 : ℝ)) ^ H2α * Ψ (2 * (N : ℝ) ^ (133 / 10 : ℝ))) := by
+    have h := theorem_1_3_iii.1 1 (133 / 10) (by norm_num) (by norm_num) N r hr hN hD (by simpa using hrhin)
+    dsimp only at h
+    rw [div_one, hmax] at h
+    exact h
+  refine ⟨hstep1, ?_, by linarith [H2α_bounds.2]⟩
+  have hlogN_ge2 : (2 : ℝ) ≤ Real.logb 2 (N : ℝ) := by
+    have := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by norm_num)
+      (show (2 : ℝ) ^ (2 : ℕ) ≤ (N : ℝ) by norm_num; exact hN4)
+    rwa [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one] at this
+  have hlogN_pos : 0 < Real.logb 2 (N : ℝ) := by linarith
+  have harg_lt : (133 / 10 : ℝ) * Real.logb 2 (N : ℝ) < Real.logb 2 (2 * (N : ℝ) ^ (133 / 10 : ℝ) + 4) := by
+    have h1 : (133 / 10 : ℝ) * Real.logb 2 (N : ℝ) = Real.logb 2 ((N : ℝ) ^ (133 / 10 : ℝ)) := by
+      unfold Real.logb; rw [Real.log_rpow hNpos]; ring
+    rw [h1]
+    exact Real.logb_lt_logb (by norm_num) (Real.rpow_pos_of_pos hNpos _) (by linarith)
+  have hx_pos : (0 : ℝ) < (133 / 10 : ℝ) * Real.logb 2 (N : ℝ) := by positivity
+  have hΨ_lt : Ψ (2 * (N : ℝ) ^ (133 / 10 : ℝ)) < ψ ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ)) :=
+    strictAntiOn_ψ hx_pos (lt_trans hx_pos harg_lt) harg_lt
+  have hψ_eq : ψ ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ)) =
+      (1 / (133 / 10 : ℝ) ^ β_star) *
+        (Real.logb 2 ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ) + 4) / (Real.logb 2 (N : ℝ)) ^ β_star) := by
+    unfold ψ
+    rw [Real.mul_rpow (by norm_num) hlogN_pos.le]
+    ring
+  have hpow_split : (2 * (N : ℝ) ^ (133 / 10 : ℝ)) ^ H2α =
+      (2 : ℝ) ^ H2α * (N : ℝ) ^ ((133 / 10 : ℝ) * H2α) := by
+    rw [Real.mul_rpow (by norm_num) (Real.rpow_pos_of_pos hNpos _).le, ← Real.rpow_mul hNpos.le]
+  have hconst_lt : (66775203 / 10 ^ 4 : ℝ) * (2 : ℝ) ^ H2α * (1 / (133 / 10 : ℝ) ^ β_star) <
+      100517 / 10 ^ 2 := by
+    have h2 := two_rpow_H2α_lt_tight
+    have h133 := rhin_133_rpow_β_star_gt
+    have h133_pos : 0 < (133 / 10 : ℝ) ^ β_star := Real.rpow_pos_of_pos (by norm_num) _
+    rw [mul_one_div, div_lt_iff₀ h133_pos]
+    linarith only [h2, h133]
+  have hfac_pos : 0 < (N : ℝ) ^ ((133 / 10 : ℝ) * H2α) *
+      (Real.logb 2 ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ) + 4) / (Real.logb 2 (N : ℝ)) ^ β_star) := by
+    have hnum : 0 < Real.logb 2 ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ) + 4) :=
+      Real.logb_pos (by norm_num) (by linarith)
+    exact mul_pos (Real.rpow_pos_of_pos hNpos _) (div_pos hnum (Real.rpow_pos_of_pos hlogN_pos _))
+  calc
+    (66775203 / 10 ^ 4 : ℝ) * ((2 * (N : ℝ) ^ (133 / 10 : ℝ)) ^ H2α * Ψ (2 * (N : ℝ) ^ (133 / 10 : ℝ)))
+        < (66775203 / 10 ^ 4 : ℝ) * ((2 * (N : ℝ) ^ (133 / 10 : ℝ)) ^ H2α *
+            ψ ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ))) := by
+          apply mul_lt_mul_of_pos_left _ (by norm_num)
+          exact mul_lt_mul_of_pos_left hΨ_lt (Real.rpow_pos_of_pos (by positivity) _)
+    _ = ((66775203 / 10 ^ 4 : ℝ) * (2 : ℝ) ^ H2α * (1 / (133 / 10 : ℝ) ^ β_star)) *
+          ((N : ℝ) ^ ((133 / 10 : ℝ) * H2α) *
+            (Real.logb 2 ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ) + 4) / (Real.logb 2 (N : ℝ)) ^ β_star)) := by
+          rw [hpow_split, hψ_eq]; ring
+    _ < (100517 / 10 ^ 2 : ℝ) *
+          ((N : ℝ) ^ ((133 / 10 : ℝ) * H2α) *
+            (Real.logb 2 ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ) + 4) / (Real.logb 2 (N : ℝ)) ^ β_star)) :=
+          mul_lt_mul_of_pos_right hconst_lt hfac_pos
+    _ = (100517 / 10 ^ 2 : ℝ) * (N : ℝ) ^ ((133 / 10 : ℝ) * H2α) *
+          (Real.logb 2 ((133 / 10 : ℝ) * Real.logb 2 (N : ℝ) + 4) / (Real.logb 2 (N : ℝ)) ^ β_star) := by
+          ring
+
+/-- Theorem 1.2(iii)(b) (`eq:thm2-rhin`, eq. (1.11)): Sharp asymptotic Rhin linear-independence
+calibration (`A = 7.616`), certifying `7.616 * H_2(α) < 7.2349` and the explicit Big-O bound
+`K(N, r) ≤ C * N^{7.616 H_2(α)} * log(log N) / (log N)^{0.9862}`. -/
+theorem theorem_1_2_iii_rhin_asymptotic :
+    (7616 / 10 ^ 3 : ℝ) * H2α < 72349 / 10 ^ 4 ∧
+    (∀ (N₀ : ℕ),
+      (∀ N r : ℕ, N₀ ≤ N → 2 ≤ r → r < N → (3 : ℤ) ^ r < (2 : ℤ) ^ N →
+        (N : ℝ) ^ (-(7616 / 10 ^ 3 : ℝ)) ≤ (N : ℝ) * Real.log 2 - (r : ℝ) * Real.log 3) →
+      ∃ C : ℝ, 0 < C ∧ ∃ N₁ : ℕ, max N₀ 4 ≤ N₁ ∧
+        ∀ N r : ℕ, N₁ ≤ N → 2 ≤ r → r < N → (3 : ℤ) ^ r < (2 : ℤ) ^ N →
+          (K_collatz N r : ℝ) ≤
+            C * (N : ℝ) ^ ((7616 / 10 ^ 3 : ℝ) * H2α) *
+              (Real.log (Real.log (N : ℝ)) / (Real.log (N : ℝ)) ^ β_star) ∧
+          (K_collatz N r : ℝ) ≤
+            C * (N : ℝ) ^ (72349 / 10 ^ 4 : ℝ) *
+              (Real.log (Real.log (N : ℝ)) / (Real.log (N : ℝ)) ^ β_star)) := by
+  have hexp_lt : (7616 / 10 ^ 3 : ℝ) * H2α < 72349 / 10 ^ 4 := by linarith [H2α_bounds.2]
+  refine ⟨hexp_lt, ?_⟩
+  intro N₀ hrhin
+  refine ⟨66775203 / 10 ^ 4 * 2 * (3 / Real.log 2), by have := log_two_bounds.1; positivity,
+    max N₀ (2 ^ 25), by omega, ?_⟩
+  intro N r hN1 hr hN hD
+  have hN0 : N₀ ≤ N := le_trans (le_max_left _ _) hN1
+  have hN25 : 2 ^ 25 ≤ N := le_trans (le_max_right _ _) hN1
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hNge1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  have hpow_ge1 : (1 : ℝ) ≤ (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ) := Real.one_le_rpow hNge1 (by norm_num)
+  have hmax : max (2 : ℝ) (2 * (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ)) =
+      2 * (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ) :=
+    max_eq_right (by linarith)
+  have hbase : (K_collatz N r : ℝ) ≤
+      (66775203 / 10 ^ 4 : ℝ) * ((2 * (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ)) ^ H2α *
+        Ψ (2 * (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ))) := by
+    have h := theorem_1_3_iii.1 1 (7616 / 10 ^ 3) (by norm_num) (by norm_num) N r hr hN hD
+      (by simpa using hrhin N r hN0 hr hN hD)
+    dsimp only at h
+    rw [div_one, hmax] at h
+    exact h
+  have hlog2N_ge25 : (25 : ℝ) ≤ Real.logb 2 (N : ℝ) := by
+    have hN25R : (2 : ℝ) ^ (25 : ℕ) ≤ (N : ℝ) := by exact_mod_cast hN25
+    have := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity) hN25R
+    rwa [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one] at this
+  have hl2_pos : 0 < Real.log 2 := lt_trans (by norm_num) log_two_bounds.1
+  have hlogN_ge17 : (17 : ℝ) ≤ Real.log (N : ℝ) := by
+    have h1 : Real.log (N : ℝ) = Real.logb 2 (N : ℝ) * Real.log 2 := by
+      unfold Real.logb; field_simp [hl2_pos.ne']
+    have hl2 := log_two_bounds.1
+    rw [h1]; nlinarith
+  have hlogN_pos : 0 < Real.log (N : ℝ) := by linarith
+  have harg_lt : Real.log (N : ℝ) < Real.logb 2 (2 * (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ) + 4) := by
+    have h1 : (7616 / 10 ^ 3 : ℝ) * Real.logb 2 (N : ℝ) =
+        Real.logb 2 ((N : ℝ) ^ (7616 / 10 ^ 3 : ℝ)) := by
+      unfold Real.logb; rw [Real.log_rpow hNpos]; ring
+    have h2 : Real.log (N : ℝ) < (7616 / 10 ^ 3 : ℝ) * Real.logb 2 (N : ℝ) := by
+      have hEq : Real.log (N : ℝ) = Real.logb 2 (N : ℝ) * Real.log 2 := by
+        unfold Real.logb; field_simp [hl2_pos.ne']
+      have hl2 := log_two_bounds.2
+      rw [hEq]; nlinarith
+    exact lt_trans h2 (by rw [h1]; exact Real.logb_lt_logb (by norm_num) (Real.rpow_pos_of_pos hNpos _) (by linarith))
+  have hΨ_lt : Ψ (2 * (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ)) < ψ (Real.log (N : ℝ)) :=
+    strictAntiOn_ψ hlogN_pos (lt_trans hlogN_pos harg_lt) harg_lt
+  -- Bound `log_2(log N + 4) ≤ (3 / log 2) * log(log N)` since `log N + 4 ≤ (log N)^3` for `log N ≥ 17`
+  have hlog_add4 : Real.logb 2 (Real.log (N : ℝ) + 4) ≤ (3 / Real.log 2) * Real.log (Real.log (N : ℝ)) := by
+    unfold Real.logb
+    have hsq : (17 : ℝ) * 17 ≤ (Real.log (N : ℝ)) ^ (2 : ℕ) := by nlinarith
+    have hcube : Real.log (N : ℝ) + 4 ≤ (Real.log (N : ℝ)) ^ (3 : ℕ) := by
+      rw [pow_succ]; nlinarith
+    have h1 : Real.log (Real.log (N : ℝ) + 4) ≤ Real.log ((Real.log (N : ℝ)) ^ (3 : ℕ)) :=
+      Real.log_le_log (by linarith) hcube
+    rw [Real.log_pow] at h1
+    push_cast at h1
+    rw [div_mul_eq_mul_div]
+    exact div_le_div_of_nonneg_right h1 hl2_pos.le
+  have hψ_le : ψ (Real.log (N : ℝ)) ≤
+      (3 / Real.log 2) * (Real.log (Real.log (N : ℝ)) / (Real.log (N : ℝ)) ^ β_star) := by
+    unfold ψ
+    have hden_pos : 0 < (Real.log (N : ℝ)) ^ β_star := Real.rpow_pos_of_pos hlogN_pos _
+    rw [← mul_div_assoc]
+    exact div_le_div_of_nonneg_right hlog_add4 hden_pos.le
+  have hpow2_le : (2 * (N : ℝ) ^ (7616 / 10 ^ 3 : ℝ)) ^ H2α ≤ 2 * (N : ℝ) ^ ((7616 / 10 ^ 3 : ℝ) * H2α) := by
+    rw [Real.mul_rpow (by norm_num) (Real.rpow_pos_of_pos hNpos _).le, ← Real.rpow_mul hNpos.le]
+    have h2le : (2 : ℝ) ^ H2α ≤ 2 := le_trans two_rpow_H2α_lt_tight.le (by norm_num)
+    exact mul_le_mul_of_nonneg_right h2le (Real.rpow_pos_of_pos hNpos _).le
+  have hmain : (K_collatz N r : ℝ) ≤
+      (66775203 / 10 ^ 4 * 2 * (3 / Real.log 2)) * (N : ℝ) ^ ((7616 / 10 ^ 3 : ℝ) * H2α) *
+        (Real.log (Real.log (N : ℝ)) / (Real.log (N : ℝ)) ^ β_star) := by
+    have hΨ_le := le_trans hΨ_lt.le hψ_le
+    have h1 := mul_le_mul hpow2_le hΨ_le (ψ_pos (Real.logb_pos (by norm_num) (by linarith))).le (by positivity)
+    have h2 := mul_le_mul_of_nonneg_left h1 (by norm_num : (0 : ℝ) ≤ 66775203 / 10 ^ 4)
+    refine le_trans (le_trans hbase h2) (le_of_eq ?_); ring
+  refine ⟨hmain, le_trans hmain ?_⟩
+  have hloglog_nn : 0 ≤ Real.log (Real.log (N : ℝ)) / (Real.log (N : ℝ)) ^ β_star :=
+    div_nonneg (Real.log_nonneg (by linarith)) (Real.rpow_pos_of_pos hlogN_pos _).le
+  have hNpow_le : (N : ℝ) ^ ((7616 / 10 ^ 3 : ℝ) * H2α) ≤ (N : ℝ) ^ (72349 / 10 ^ 4 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hNge1 hexp_lt.le
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hNpow_le (by positivity)) hloglog_nn
+
 end Paper2Formalization
 

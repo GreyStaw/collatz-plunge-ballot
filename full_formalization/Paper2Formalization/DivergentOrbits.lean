@@ -2518,15 +2518,15 @@ theorem theorem_1_1_i {d x₀ : ℤ} (hd : d = 1 ∨ d = -1)
 /-! ### Part 7: Theorem 1.1(ii) — Pointwise Super-`T^{1/H_2(α)}` Growth -/
 
 set_option maxHeartbeats 600000 in
-/-- Theorem 1.1(ii) (`thm:divergent`(ii)): Pointwise max-iterate lower bounds (`0.000306` and `0.000017`). -/
+/-- Theorem 1.1(ii) (`thm:divergent`(ii)): Pointwise super-`T^{1/H_2(α)}` max-iterate lower bounds (`0.000306` and `0.000017`) with exact symbolic exponents `1/H_2(α)` and `β_*/H_2(α)`. -/
 theorem theorem_1_1_ii {d x₀ : ℤ} (hd : d = 1 ∨ d = -1)
     (hdiv : IsDivergentOrbit d x₀) (T : ℕ) (hT : 2 ≤ T) :
     let X : ℝ := (((Finset.range (T + 1)).sup' (Finset.nonempty_range_iff.mpr (by omega))
       (fun t => T_d_iter d t x₀) : ℤ) : ℝ)
-    X > (306 / 10 ^ 6 : ℝ) * (T : ℝ) ^ (1052680 / 10 ^ 6 : ℝ) *
-        ((Real.logb 2 (T : ℝ)) ^ (1038153 / 10 ^ 6 : ℝ) /
-          (Real.logb 2 (Real.logb 2 (T : ℝ) + 4)) ^ (1052681 / 10 ^ 6 : ℝ)) ∧
-    X > (17 / 10 ^ 6 : ℝ) * (T : ℝ) ^ (1052680 / 10 ^ 6 : ℝ) * Real.logb 2 (T : ℝ) := by
+    X > (306 / 10 ^ 6 : ℝ) * (T : ℝ) ^ (1 / H2α) *
+        ((Real.logb 2 (T : ℝ)) ^ (β_star / H2α) /
+          (Real.logb 2 (Real.logb 2 (T : ℝ) + 4)) ^ (1 / H2α)) ∧
+    X > (17 / 10 ^ 6 : ℝ) * (T : ℝ) ^ (1 / H2α) * Real.logb 2 (T : ℝ) := by
   intro X
   set X_int : ℤ := (Finset.range (T + 1)).sup' (Finset.nonempty_range_iff.mpr (by omega))
     (fun t => T_d_iter d t x₀)
@@ -2648,23 +2648,14 @@ theorem theorem_1_1_ii {d x₀ : ℤ} (hd : d = 1 ∨ d = -1)
         exact mul_le_mul_of_nonneg_left h2179_frac (by norm_num)
       rw [Real.rpow_neg (by norm_num), le_inv_comm₀ (by norm_num) (Real.rpow_pos_of_pos (by norm_num) _)]
       linarith [show (2179 : ℝ) * (14995 / 10 ^ 4 : ℝ) ≤ (306 / 10 ^ 6 : ℝ)⁻¹ by norm_num]
-    have hT_pow : (T : ℝ) ^ (1052680 / 10 ^ 6 : ℝ) ≤ (T : ℝ) ^ (1 / H2α) :=
-      Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith [hinvH.1])
-    have hnum_pow : (Real.logb 2 (T : ℝ)) ^ (1038153 / 10 ^ 6 : ℝ) ≤
-        (Real.logb 2 (T : ℝ)) ^ (β_star / H2α) :=
-      Real.rpow_le_rpow_of_exponent_le hlogT_ge1 (by linarith [hβH.1])
-    have hden_pow : (Real.logb 2 (Real.logb 2 (T : ℝ) + 4)) ^ (1 / H2α) ≤
-        (Real.logb 2 (Real.logb 2 (T : ℝ) + 4)) ^ (1052681 / 10 ^ 6 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith [hinvH.2])
-    have hfrac_le : (Real.logb 2 (T : ℝ)) ^ (1038153 / 10 ^ 6 : ℝ) /
-          (Real.logb 2 (Real.logb 2 (T : ℝ) + 4)) ^ (1052681 / 10 ^ 6 : ℝ) ≤
-        (Real.logb 2 (T : ℝ)) ^ (β_star / H2α) /
-          (Real.logb 2 (Real.logb 2 (T : ℝ) + 4)) ^ (1 / H2α) :=
-      div_le_div₀ (by positivity) hnum_pow (Real.rpow_pos_of_pos (by linarith) _) hden_pow
-    have h1 := mul_le_mul hC_lo hT_pow (by positivity) (by positivity)
-    have h2 := mul_le_mul h1 hfrac_le (by positivity) (by positivity)
+    have h1 := mul_le_mul_of_nonneg_right hC_lo (Real.rpow_pos_of_pos hT_pos (1 / H2α)).le
+    have hlogT_pos : 0 < Real.logb 2 (T : ℝ) := lt_of_lt_of_le zero_lt_one hlogT_ge1
+    have hloglog_pos : 0 < Real.logb 2 (Real.logb 2 (T : ℝ) + 4) := lt_trans (by norm_num) hloglog_ge2
+    have h2 := mul_le_mul_of_nonneg_right h1
+      (div_nonneg (Real.rpow_pos_of_pos hlogT_pos (β_star / H2α)).le
+        (Real.rpow_pos_of_pos hloglog_pos (1 / H2α)).le)
     exact lt_of_le_of_lt h2 hpow
-  · -- Second inequality (`0.000017 * T^{1.052680} * log_2 T`): `ε_lin = β_* - H2α > 0.036244`
+  · -- Second inequality (`0.000017 * T^{1/H2α} * log_2 T`): `ε_lin = β_* - H2α > 0.036244`
     set ε_lin : ℝ := β_star - H2α
     have hε_lo : (36244 / 10 ^ 6 : ℝ) < ε_lin := by unfold ε_lin β_star; linarith [H2α_bounds.2]
     have hε_hi : ε_lin < (36245 / 10 ^ 6 : ℝ) := by unfold ε_lin β_star; linarith [H2α_bounds.1]
@@ -2738,13 +2729,11 @@ theorem theorem_1_1_ii {d x₀ : ℤ} (hd : d = 1 ∨ d = -1)
           norm_num at hr; exact hr
         exact le_trans h1 (le_trans h2 (by rw [h3]; exact h4))
       linarith [mul_le_mul_of_nonneg_left hfrac (by norm_num : (0 : ℝ) ≤ 32685)]
-    have hT_pow : (T : ℝ) ^ (1052680 / 10 ^ 6 : ℝ) ≤ (T : ℝ) ^ (1 / H2α) :=
-      Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith [hinvH.1])
-    have hlow : (17 / 10 ^ 6 : ℝ) * (T : ℝ) ^ (1052680 / 10 ^ 6 : ℝ) * Real.logb 2 (T : ℝ) ≤
+    have hlow : (17 / 10 ^ 6 : ℝ) * (T : ℝ) ^ (1 / H2α) * Real.logb 2 (T : ℝ) ≤
         (T : ℝ) ^ (1 / H2α) * Real.logb 2 (T : ℝ) / (32685 : ℝ) ^ (1 / H2α) := by
       rw [le_div_iff₀ (Real.rpow_pos_of_pos (by norm_num) _)]
       have h1 : (17 / 10 ^ 6 : ℝ) * (32685 : ℝ) ^ (1 / H2α) ≤ 1 := by linarith
-      have h2 := mul_le_mul h1 hT_pow (by positivity) zero_le_one
+      have h2 := mul_le_mul_of_nonneg_right h1 (Real.rpow_pos_of_pos hT_pos (1 / H2α)).le
       have h3 := mul_le_mul_of_nonneg_right h2 (by linarith : 0 ≤ Real.logb 2 (T : ℝ))
       linarith
     exact lt_of_le_of_lt hlow hpow

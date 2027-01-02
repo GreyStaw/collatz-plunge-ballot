@@ -47,7 +47,7 @@ zero `native_decide`, and zero custom axioms.
 #print axioms Paper2Formalization.closure_H1_Ctail
 #print axioms Paper2Formalization.closure_H2_Ctail
 
--- Section 5: Theorem 1.1, Corollary 1.2, Remark 5.1, and pure-Init witness checks (Divergent Orbits)
+-- Section 5: Theorem 1.1, Remark 5.1, and pure-Init witness checks (Divergent Orbits)
 #print axioms Paper2Formalization.DivergentWitness.check_caps_uncond
 #print axioms Paper2Formalization.DivergentWitness.check_caps_barina
 #print axioms Paper2Formalization.divergent_shell_bound
@@ -58,19 +58,27 @@ zero `native_decide`, and zero custom axioms.
 #print axioms Paper2Formalization.theorem_1_1_iii_reciprocal_barina
 #print axioms Paper2Formalization.remark_5_1_supercritical
 
--- Section 6: Theorem 1.3 (Cycle Counting, Sub-Linear Density, and Rhin Calibration)
+-- Section 6: Theorem 1.2 (Cycle Counting, Sub-Linear Density, and Rhin Calibrations; archival names `theorem_1_3_*`)
 #print axioms Paper2Formalization.cycle_product_identity
 #print axioms Paper2Formalization.theorem_1_3_i
 #print axioms Paper2Formalization.theorem_1_3_ii
 #print axioms Paper2Formalization.theorem_1_3_iii
+#print axioms Paper2Formalization.theorem_1_2_iii_rhin_uniform
+#print axioms Paper2Formalization.theorem_1_2_iii_rhin_asymptotic
 
--- Section 7.1: Theorem 1.4 (3x + D Sharpness, Möbius Count, Stirling Asymptotic, Prime-D Coprimality)
+-- Section 7.1: Proposition 1.3 (3x + D Sharpness, Möbius Count, Stirling Asymptotic, Prime-D Coprimality; archival names `theorem_1_4_*`)
 #print axioms Paper2Formalization.theorem_1_4_exact_count
 #print axioms Paper2Formalization.theorem_1_4_stirling_asymptotic
 #print axioms Paper2Formalization.theorem_1_4_covariant_barrier
 #print axioms Paper2Formalization.theorem_1_4_prime_coprime
+#print axioms Paper2Formalization.theorem_1_4_prime_coprime_count
 
--- Section 7.2: Theorem 1.5 (Universal Mod-q Parseval–Hölder Floor & CRT Decoupling)
+-- Section 7.2: Proposition 1.4 (Mod-q Parseval–Hölder Floor, Product Character Decomposition & CRT Decoupling; archival names `theorem_1_5_*`)
+#print axioms Paper2Formalization.residueCount_zero_eq_expSum
+#print axioms Paper2Formalization.prodWords_subset_and_card
+#print axioms Paper2Formalization.expSum_prodWords
+#print axioms Paper2Formalization.coprime_blockLambda_of_dvd_D
+#print axioms Paper2Formalization.norm_nonprincipal_prodWords_le_holder
 #print axioms Paper2Formalization.theorem_1_5_single_block
 #print axioms Paper2Formalization.theorem_1_5_multiblock
 #print axioms Paper2Formalization.theorem_1_5_multiblock_sparse

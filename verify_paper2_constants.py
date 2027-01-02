@@ -10,8 +10,10 @@ Arithmetic discipline:
     assertion uses 100% exact `int` and `fractions.Fraction` interval arithmetic
     with strict outward rounding (`frac_to_dec_floor` for lower bounds,
     `frac_to_dec_ceil` for upper bounds).
-  - Diagnostic complex DFT peak/L1 entries in Table 5 (Theorem 1.5) are clearly
-    separated from the certified exact-arithmetic Parseval and CRT assertions.
+  - Diagnostic complex DFT peak/L1 entries in Table 5 and floating-point FFT
+    spot checks of the multi-block Holder inequality (Proposition 1.4;
+    formally proved in Lean `ParsevalObstruction.lean`) are clearly separated
+    from the certified exact-arithmetic Parseval and CRT assertions.
 """
 
 from __future__ import annotations
@@ -300,6 +302,16 @@ def build_constants() -> dict[str, Any]:
     half_H2 = (H2 / RIv.point(2)).compress()
     assert half_H2.lo > Fraction(474977, 1000000)
 
+    # Rhin linear-form exponents (effective uniform A=13.3 and asymptotic A=7.616)
+    # and d-covariant jump-step log exponent 1 + 1/H2(alpha)
+    rhin_unif_exp = (RIv.point(Fraction(133, 10)) * H2).compress()
+    rhin_asym_exp = (RIv.point(Fraction(7616, 1000)) * H2).compress()
+    dcov_log_exp = (one + inv_H2).compress()
+    assert rhin_unif_exp.hi < Fraction(126345, 10000)
+    assert rhin_asym_exp.hi < Fraction(72349, 10000)
+    assert Fraction(205268, 100000) < dcov_log_exp.lo
+    assert dcov_log_exp.hi < Fraction(205269, 100000)
+
     return {
         "ln2": ln2, "ln3": ln3, "pi": pi, "e_const": e_const,
         "alpha": alpha, "oma": oma, "H2": H2, "eta": eta,
@@ -310,6 +322,8 @@ def build_constants() -> dict[str, Any]:
         "theta_D_exact": theta_D_exact, "theta_D_star": theta_D_star,
         "gamma_D_55": gamma_D_55, "gamma_D_56": gamma_D_56,
         "sigma_rev_iv": sigma_rev_iv, "two_neg_H2": two_neg_H2, "half_H2": half_H2,
+        "rhin_unif_exp": rhin_unif_exp, "rhin_asym_exp": rhin_asym_exp,
+        "dcov_log_exp": dcov_log_exp,
     }
 
 
@@ -685,7 +699,7 @@ def _log2_over_pow_bound(eps: Fraction) -> Fraction:
 
 
 # ===========================================================================
-# 6. Section 5 & Section 6: Theorem 1.1 & Theorem 1.3 Certifications
+# 6. Section 5 & Section 6: Theorem 1.1 & Theorem 1.2 Certifications
 # ===========================================================================
 
 
@@ -749,6 +763,12 @@ def verify_theorem_1_1(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) ->
     assert frac_to_dec_ceil(C_recip, 6) == "44.097638"
     assert frac_to_dec_ceil(C_recip_bar, 6) == "3.956126"
 
+    # Cross-check monotonicity |V_odd(..., d=-1)| <= |V_odd(..., d=1)| on sample shells
+    for L_chk, k_chk, s_chk in ((10, 12, 3), (20, 24, 5), (30, 35, 7)):
+        Ak = 1 << (k_chk - 1)
+        Alow = 1 << (k_chk - 1 - s_chk)
+        assert ballot_count_odd(L_chk, 2 * Ak - 1, Alow, d=-1) <= ballot_count_odd(L_chk, 2 * Ak - 1, Alow, d=1)
+
     return {
         "dp_rows": dp_rows, "C_H1": C_H1, "max_base": max_base,
         "C_occ_full": C_occ_full, "C_occ_pure90": C_occ_pure90,
@@ -758,7 +778,7 @@ def verify_theorem_1_1(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) ->
     }
 
 
-def verify_theorem_1_3(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) -> dict[str, Any]:
+def verify_theorem_1_2(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) -> dict[str, Any]:
     M0, m1_split = 134, 60
     H2, eta, beta_star, beta_pure = C["H2"], C["eta"], C["beta_star"], C["beta_pure"]
 
@@ -791,6 +811,12 @@ def verify_theorem_1_3(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) ->
 
     C_H2 = _ceil_frac(C_H2_ge, 10**4)
     C_H2_pure90 = _ceil_frac(C_H2 * _log2_over_pow_bound(beta_star - beta_pure), 10**2)
+    C_rhin_unif = _ceil_frac(
+        (RIv.point(C_H2) * pow2_iv(H2)
+         / pow_iv(RIv.point(Fraction(133, 10)), RIv.point(beta_star))).hi,
+        10**2,
+    )
+    assert C_rhin_unif == Fraction(100517, 100)
 
     # Two-regime density theorem (D >= N^0.55 and D >= N^0.56)
     assert (sqrt_iv(RIv.point(2) / C["pi"]) * exp_frac_iv(Fraction(-1, 12))).lo > Fraction(7, 10)
@@ -835,10 +861,15 @@ def verify_theorem_1_3(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) ->
             assert Fraction(e_tot, 2 * Ak) <= Fraction(1, 3) + Fraction(1, 6 * (1 << mk))
             assert Fraction(e_odd, 2 * Ak) <= Fraction(1, 6) + Fraction(1, 3 * (1 << mk))
 
-    # Exhaustive check of the two-regime density bound & Robbins floor on 2 <= N <= 400
+    # Exhaustive check of the two-regime density bound & Robbins floor (6.4) on 4 <= N <= 400
     checked_pairs = 0
     for N_chk in range(4, 401):
         pow2_N = 1 << N_chk
+        robbins_rhs_hi = (
+            Fraction(7, 10)
+            * pow2_iv(RIv.point(N_chk) * H2).hi
+            / sqrt_frac_iv(Fraction(N_chk, 1)).lo
+        )
         # Range of r with r >= 2, r/N >= 1/2, D = 2^N - 3^r > 0
         r_start = max(2, (N_chk + 1) // 2)
         pow3_r = pow(3, r_start)
@@ -848,6 +879,7 @@ def verify_theorem_1_3(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) ->
             D_chk = pow2_N - pow3_r
             assert r_chk >= 2 and (N_chk - r_chk) >= 2
             assert Fraction(1, 12 * r_chk) + Fraction(1, 12 * (N_chk - r_chk)) <= Fraction(1, 12)
+            assert Fraction(comb(N_chk, r_chk), 1) > robbins_rhs_hi
             checked_pairs += 1
             pow3_r *= 3
     assert checked_pairs > 10000
@@ -897,14 +929,14 @@ def verify_theorem_1_3(C_loc: Fraction, C_B_fwd: Fraction, C_B_rev: Fraction) ->
 
     return {
         "C_tail": C_tail, "C_odd_tail": C_odd_tail,
-        "C_H2": C_H2, "C_H2_pure90": C_H2_pure90,
+        "C_H2": C_H2, "C_H2_pure90": C_H2_pure90, "C_rhin_unif": C_rhin_unif,
         "C_dens_55": C_dens_55, "C_dens_56": C_dens_56,
         "scale_rows": scale_rows,
     }
 
 
 # ===========================================================================
-# 7. Section 7: Theorem 1.4 (3x+D Sharpness) & Theorem 1.5 (Mod-q Parseval/CRT)
+# 7. Section 7: Proposition 1.3 (3x+D Sharpness) & Proposition 1.4 (Mod-q Parseval/CRT)
 # ===========================================================================
 
 
@@ -935,7 +967,7 @@ def _is_prime(n: int) -> bool:
     return True
 
 
-def verify_theorem_1_4_sharpness() -> list[dict[str, Any]]:
+def verify_proposition_1_3_sharpness() -> list[dict[str, Any]]:
     cases = ((5, 3), (7, 4), (8, 5), (10, 6), (12, 7), (16, 10))
     rows = []
     for N, r in cases:
@@ -1006,7 +1038,7 @@ def verify_theorem_1_4_sharpness() -> list[dict[str, Any]]:
     return rows
 
 
-def verify_theorem_1_5_parseval() -> dict[str, Any]:
+def verify_proposition_1_4_parseval() -> dict[str, Any]:
     # 1. Exact CRT decoupling on (10, 6), D = 295 = 5 * 59, all 1024 residues
     N_crt = 10
     D_crt = (1 << N_crt) - pow(3, 6)
@@ -1053,7 +1085,7 @@ def verify_theorem_1_5_parseval() -> dict[str, Any]:
             # Exact Parseval identity: sum_{h=1}^{q-1} |S_q(h)|^2 = q * sum_{r0} N_q(r0)^2 - C^2
             sum_sq = sum(h * h for h in hist)
             parseval_int = q * sum_sq - C_cnt * C_cnt
-            # Verify exact Theorem 1.5 Parseval lower bound:
+            # Verify exact Proposition 1.4 Parseval lower bound:
             #   sum_{h=1}^{q-1} |S_q(h)|^2 >= q * C - C^2  (when q > C, since sum_sq >= C)
             assert parseval_int >= 0
             if q > C_cnt:
@@ -1121,7 +1153,50 @@ def verify_theorem_1_5_parseval() -> dict[str, Any]:
                 "l1_over_q": f"{l1_over_q:.3f}",
                 "linf_ratio": f"{linf_over_sqrtC:.3f}",
             })
-    return {"affine_checked": affine_checked, "crt_weight6_checked": crt_weight6_checked, "rows": table_rows}
+
+    # 3. Diagnostic float64 FFT spot check of Proposition 1.4(ii) multi-block Holder floor (1.12)
+    #    (exact symbolic proof formalized in Lean `ParsevalObstruction.lean`)
+    # Test on (14, 8) mod q in {517, 9823} with k=2 blocks (7,4)+(7,4) at p=(2,2)
+    # and k=3 blocks (5,3)+(5,3)+(4,2) at p=(3,3,3) and p=(2,4,4).
+    multiblock_checked = 0
+    for q_mb in (517, 9823):
+        for blocks, p_list in (
+            (((7, 4), (7, 4)), (2.0, 2.0)),
+            (((5, 3), (5, 3), (4, 2)), (3.0, 3.0, 3.0)),
+            (((5, 3), (5, 3), (4, 2)), (2.0, 4.0, 4.0)),
+        ):
+            H_val = 1.0 / q_mb
+            rhs_exact = (q_mb - 1.0) / q_mb
+            A_prod = 1
+            max_A = 0
+            for Nj, rj in blocks:
+                Aj = comb(Nj, rj)
+                A_prod *= Aj
+                max_A = max(max_A, Aj)
+            for (Nj, rj), pj in zip(blocks, p_list):
+                Aj = comb(Nj, rj)
+                bh = [0] * q_mb
+                for ones in combinations(range(Nj), rj):
+                    c = _carry_sum(tuple(1 if i in ones else 0 for i in range(Nj)))
+                    bh[c % q_mb] += 1
+                ssq = sum(x * x for x in bh)
+                rhs_exact *= math.sqrt((q_mb * ssq - Aj * Aj) / (q_mb - 1.0))
+                bspec = _fft_general([complex(x) for x in bh])
+                H_val *= (sum(abs(bspec[u]) ** pj for u in range(1, q_mb))) ** (1.0 / pj)
+            assert H_val >= rhs_exact * (1.0 - 1e-9)
+            if max_A < q_mb:
+                gamma = max_A / q_mb
+                sparse_lb = ((q_mb - 1.0) / q_mb) * ((1.0 - gamma) ** (len(blocks) / 2.0)) * math.sqrt(A_prod)
+                assert H_val >= sparse_lb * (1.0 - 1e-9)
+            multiblock_checked += 1
+    assert multiblock_checked == 6
+
+    return {
+        "affine_checked": affine_checked,
+        "crt_weight6_checked": crt_weight6_checked,
+        "multiblock_checked": multiblock_checked,
+        "rows": table_rows,
+    }
 
 
 # ===========================================================================
@@ -1131,12 +1206,15 @@ def verify_theorem_1_5_parseval() -> dict[str, Any]:
 
 def main() -> None:
     t0 = time.perf_counter()
-    print("=== Paper 2 Standalone Referee Verification (Zero External Dependencies) ===")
+    print("=== Plunge-Ballot Standalone Referee Verification (Zero External Dependencies) ===")
     print(f"[Core] alpha  = {frac_to_dec_floor(C['alpha'].lo, 10)} .. {frac_to_dec_ceil(C['alpha'].hi, 10)}")
     print(f"[Core] H2     = {frac_to_dec_floor(C['H2'].lo, 10)} .. {frac_to_dec_ceil(C['H2'].hi, 10)}")
     print(f"[Core] p_L    = {frac_to_dec_floor(C['pL'].lo, 10)} .. {frac_to_dec_ceil(C['pL'].hi, 10)}")
     print(f"[Core] beta*  = {C['beta_star']} < {frac_to_dec_floor(C['beta_exact'].lo, 10)}")
     print(f"[Core] SigRev <= {frac_to_dec_ceil(C['sigma_rev_iv'].hi, 6)}")
+    print(f"[Core] 13.3*H2 = {frac_to_dec_floor(C['rhin_unif_exp'].lo, 6)}..{frac_to_dec_ceil(C['rhin_unif_exp'].hi, 6)} < 12.6345, "
+          f"7.616*H2 = {frac_to_dec_floor(C['rhin_asym_exp'].lo, 6)}..{frac_to_dec_ceil(C['rhin_asym_exp'].hi, 6)} < 7.2349")
+    print(f"[Core] 1+1/H2  = {frac_to_dec_floor(C['dcov_log_exp'].lo, 6)}..{frac_to_dec_ceil(C['dcov_log_exp'].hi, 6)} (~2.0527)")
 
     C_loc = certify_local_cap()
     C_B_fwd, C_B_rev, w_fwd, w_rev = certify_walk_survival(C_loc)
@@ -1165,9 +1243,9 @@ def main() -> None:
         print(f"  L={L:3d}, s={s:2d}: digits={len(str(exact)):2d}, C_bal={frac_to_dec_ceil(cbal, 4)}, "
               f"ratio={frac_to_dec_ceil(ub_hi / exact, 2)}x")
 
-    # Theorem 1.1 & Corollary 1.2
+    # Theorem 1.1
     t1 = verify_theorem_1_1(C_loc, C_B_fwd, C_B_rev)
-    print("\n--- Theorem 1.1 & Corollary 1.2 (Divergent Orbits) Certified Constants ---")
+    print("\n--- Theorem 1.1 (Divergent Orbits) Certified Constants ---")
     print(f"  C_H1={frac_to_dec_ceil(t1['C_H1'], 6)} (base max {frac_to_dec_ceil(t1['max_base'], 4)})")
     print(f"  C_occ_full={frac_to_dec_ceil(t1['C_occ_full'], 4)}, C_occ_pure90={frac_to_dec_ceil(t1['C_occ_pure90'], 2)}")
     print(f"  c_grow_exact={frac_to_dec_floor(t1['c_grow_exact'], 6)}, c_grow_lin={frac_to_dec_floor(t1['c_grow_lin'], 6)}")
@@ -1181,30 +1259,30 @@ def main() -> None:
         print(f"    k={k:3d}: L={r['best_L']:3d}, s={r['best_s']:2d}, q_k={frac_to_dec_ceil(r['q_tot'], 8)}, "
               f"q_k*2^(eta(k-1))={frac_to_dec_ceil(norm_eta, 6)}, /phi={frac_to_dec_ceil(norm_phi, 4)}")
 
-    # Theorem 1.3
-    t2 = verify_theorem_1_3(C_loc, C_B_fwd, C_B_rev)
-    print("\n--- Theorem 1.3 (Same-Type Cycles & Density) Certified Constants ---")
+    # Theorem 1.2 (Lean archival `theorem_1_3_*`, plus `theorem_1_2_iii_rhin_*`)
+    t2 = verify_theorem_1_2(C_loc, C_B_fwd, C_B_rev)
+    print("\n--- Theorem 1.2 (Same-Type Cycles, Density & Rhin) Certified Constants ---")
     print(f"  C_tail={frac_to_dec_ceil(t2['C_tail'], 4)}, C_odd={frac_to_dec_ceil(t2['C_odd_tail'], 4)}")
-    print(f"  C_H2={frac_to_dec_ceil(t2['C_H2'], 4)}, C_H2_pure90={frac_to_dec_ceil(t2['C_H2_pure90'], 2)}")
+    print(f"  C_H2={frac_to_dec_ceil(t2['C_H2'], 4)}, C_H2_pure90={frac_to_dec_ceil(t2['C_H2_pure90'], 2)}, C_rhin_unif={frac_to_dec_ceil(t2['C_rhin_unif'], 2)}")
     print(f"  C_dens_55={frac_to_dec_ceil(t2['C_dens_55'], 2)}, C_dens_56={frac_to_dec_ceil(t2['C_dens_56'], 2)}")
     print("  Table 3 (Pure Ballot-Closure Scale Profile):")
     for label, m1, K0, ratio, norm in t2["scale_rows"]:
         print(f"    Lam={label:9s} (m1={m1:4d}, K0={K0:3d}): K/Lam^H2 <= {frac_to_dec_ceil(ratio, 4)}, "
               f"/(Lam^H2*Psi) <= {frac_to_dec_ceil(norm, 2)}")
 
-    # Theorem 1.4
-    t3 = verify_theorem_1_4_sharpness()
-    print("\n--- Table 4: Theorem 1.4 (3x+D Sharpness & Prime-D Coprimality) ---")
+    # Proposition 1.3 (Lean archival `theorem_1_4_*`)
+    t3 = verify_proposition_1_3_sharpness()
+    print("\n--- Table 4: Proposition 1.3 (3x+D Sharpness & Prime-D Coprimality) ---")
     for r in t3:
         print(f"  ({r['N']:2d},{r['r']:2d}) D={r['D']:4d} (prime={str(r['prime']):5s}): "
-              f"cycles={r['cycles']:3d}, states={r['states']:4d}, shells={r['shells']} [0 violations]")
+              f"cycles={r['cycles']:3d}, states={r['states']:4d}, shells={r['shells']} [recurrence verified]")
 
-    # Theorem 1.5
-    t4 = verify_theorem_1_5_parseval()
-    print(f"\n--- Table 5: Theorem 1.5 (Mod-q Parseval & CRT; {t4['affine_checked']} affine pairs, {t4['crt_weight6_checked']} weight-6 CRT decoupling pairs verified) ---")
+    # Proposition 1.4 (Lean archival `theorem_1_5_*`)
+    t4 = verify_proposition_1_4_parseval()
+    print(f"\n--- Table 5: Proposition 1.4 (Mod-q Parseval & CRT; {t4['affine_checked']} affine pairs, {t4['crt_weight6_checked']} weight-6 CRT pairs, {t4['multiblock_checked']} multi-block Holder cases verified) ---")
     for r in t4["rows"]:
-        print(f"  ({r['N']:2d},{r['r']:2d}) D={r['D']:4d}, q={r['q']:4d}, C={r['C']:4d}: "
-              f"N_q(0)={r['N0']:3d}, L2_rms/sqrt(C)={r['rms_ratio']}, L1/q={r['l1_over_q']}, Linf/sqrt(C)={r['linf_ratio']}")
+        print(f"  ({r['N']:2d},{r['r']:2d}) D={r['D']:4d}, q={r['q']:4d}, A_{{N,r}}={r['C']:4d}: "
+              f"N_q(0)={r['N0']:3d}, L2_rms/sqrt(A)={r['rms_ratio']}, L1/q={r['l1_over_q']}, Linf/sqrt(A)={r['linf_ratio']}")
 
     print(f"\nALL ASSERTIONS PASSED IN {time.perf_counter() - t0:.2f}s (EXIT 0).")
 

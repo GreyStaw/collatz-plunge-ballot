@@ -706,4 +706,377 @@ theorem theorem_1_5_crt_decoupling (N r q : ℕ) (hD : (3 : ℤ) ^ r < (2 : ℤ)
   rw [hcong_eq, dvd_add_left hdvd_term]
   exact ⟨fun h => hcop2.dvd_of_dvd_mul_left h, fun h => dvd_mul_of_dvd_right h _⟩
 
+/-! ### Fourier Inversion and Multi-Block Product Character Decomposition (Prop. 1.4(ii) Bridge) -/
+
+/-- Exact Fourier inversion for `N_q(W, 0)`:
+`N_q(W, 0) = |W| / q + (1 / q) * ∑_{h ≠ 0} S_q(W, h)`. -/
+theorem residueCount_zero_eq_expSum (q : ℕ) [NeZero q] (W : Finset (List Bool)) :
+    (residueCount q W 0 : ℂ) =
+      (W.card : ℂ) / (q : ℂ) +
+        (1 / (q : ℂ)) * ∑ h ∈ (Finset.univ : Finset (ZMod q)).erase 0, expSum q W h := by
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  have hsum : ∑ h : ZMod q, expSum q W h = (q : ℂ) * (residueCount q W 0 : ℂ) := by
+    unfold expSum
+    rw [Finset.sum_comm]
+    simp_rw [sum_addChar_zmod]
+    have hiff : ∀ w : List Bool, (((carrySum w : ℤ) : ZMod q) = 0) ↔ ((carrySum w : ZMod q) = 0) := by
+      intro w; norm_cast
+    simp_rw [hiff]
+    rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul, mul_comm]
+    rfl
+  have hsplit : ∑ h : ZMod q, expSum q W h =
+      expSum q W 0 + ∑ h ∈ (Finset.univ : Finset (ZMod q)).erase 0, expSum q W h := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : ZMod q))]
+  rw [expSum_zero] at hsplit
+  have hlin : (q : ℂ) * (residueCount q W 0 : ℂ) =
+      (W.card : ℂ) + ∑ h ∈ (Finset.univ : Finset (ZMod q)).erase 0, expSum q W h :=
+    hsum.symm.trans hsplit
+  rw [one_div, mul_comm, ← div_eq_mul_inv, ← add_div, eq_div_iff hq0, mul_comm]
+  exact hlin
+
+/-- Block scaling multiplier `λ_j = 3^{∑_{i > j} r_i} * 2^{∑_{i < j} N_i}` in `k`-block carry factorization. -/
+def blockLambda {k : ℕ} (N_blk r_blk : Fin k → ℕ) (j : Fin k) : ℕ :=
+  3 ^ (∑ i ∈ Finset.univ.filter (fun i : Fin k => j < i), r_blk i) *
+  2 ^ (∑ i ∈ Finset.univ.filter (fun i : Fin k => i < j), N_blk i)
+
+/-- Concatenated `k`-block product ensemble `W_{N,r} = ∏_{j=0}^{k-1} W_{N_j, r_j}`. -/
+noncomputable def prodWords {k : ℕ} (N_blk r_blk : Fin k → ℕ) : Finset (List Bool) :=
+  (Fintype.piFinset fun j : Fin k => Wnr (N_blk j) (r_blk j)).image
+    (fun f => (List.ofFn f).flatten)
+
+private theorem oddCount_flatten (L : List (List Bool)) :
+    oddCount L.flatten = (L.map oddCount).sum := by
+  induction L with
+  | nil => simp [oddCount_nil]
+  | cons w ws ih => simp [oddCount_append, ih]
+
+private theorem flatten_inj_of_map_length_eq :
+    ∀ (L₁ L₂ : List (List Bool)),
+      L₁.map List.length = L₂.map List.length →
+      L₁.flatten = L₂.flatten → L₁ = L₂
+  | [], [], _, _ => rfl
+  | [], _ :: _, hlen, _ => by simp at hlen
+  | _ :: _, [], hlen, _ => by simp at hlen
+  | a :: as, b :: bs, hlen, hflat => by
+    simp only [List.map_cons, List.cons.injEq, List.flatten_cons] at hlen hflat
+    have hab : a = b ∧ as.flatten = bs.flatten := List.append_inj hflat hlen.1
+    rw [hab.1, flatten_inj_of_map_length_eq as bs hlen.2 hab.2]
+
+private theorem ofFn_flatten_injOn {k : ℕ} (N_blk r_blk : Fin k → ℕ) :
+    Set.InjOn (fun f : Fin k → List Bool => (List.ofFn f).flatten)
+      ((Fintype.piFinset fun j : Fin k => Wnr (N_blk j) (r_blk j)) : Set (Fin k → List Bool)) := by
+  intro f₁ hf₁ f₂ hf₂ hEq
+  have hlen : (List.ofFn f₁).map List.length = (List.ofFn f₂).map List.length := by
+    rw [List.map_ofFn, List.map_ofFn]
+    congr 1; funext j
+    have h1 := (mem_allWords_iff (N_blk j) (f₁ j)).mp
+      (Finset.mem_filter.mp ((Fintype.mem_piFinset.mp hf₁) j)).1
+    have h2 := (mem_allWords_iff (N_blk j) (f₂ j)).mp
+      (Finset.mem_filter.mp ((Fintype.mem_piFinset.mp hf₂) j)).1
+    exact h1.trans h2.symm
+  have hof := flatten_inj_of_map_length_eq (List.ofFn f₁) (List.ofFn f₂) hlen hEq
+  exact List.ofFn_injective hof
+
+/-- Exact inclusion `∏_j W_{N_j, r_j} ⊆ W_{∑ N_j, ∑ r_j}` and cardinality `∏_j choose N_j r_j`. -/
+theorem prodWords_subset_and_card {k : ℕ} (N_blk r_blk : Fin k → ℕ) :
+    prodWords N_blk r_blk ⊆ Wnr (∑ j : Fin k, N_blk j) (∑ j : Fin k, r_blk j) ∧
+    (prodWords N_blk r_blk).card = ∏ j : Fin k, Nat.choose (N_blk j) (r_blk j) := by
+  constructor
+  · intro w hw
+    rcases Finset.mem_image.mp hw with ⟨f, hf, rfl⟩
+    simp only [Wnr, Finset.mem_filter, mem_allWords_iff]
+    have hf_len : ∀ j, (f j).length = N_blk j := fun j =>
+      (mem_allWords_iff (N_blk j) (f j)).mp (Finset.mem_filter.mp ((Fintype.mem_piFinset.mp hf) j)).1
+    have hf_odd : ∀ j, oddCount (f j) = r_blk j := fun j =>
+      (Finset.mem_filter.mp ((Fintype.mem_piFinset.mp hf) j)).2
+    constructor
+    · rw [List.length_flatten, List.map_ofFn, List.sum_ofFn]
+      exact Finset.sum_congr rfl fun j _ => hf_len j
+    · rw [oddCount_flatten, List.map_ofFn, List.sum_ofFn]
+      exact Finset.sum_congr rfl fun j _ => hf_odd j
+  · unfold prodWords
+    rw [Finset.card_image_of_injOn (ofFn_flatten_injOn N_blk r_blk), Fintype.card_piFinset]
+    refine Finset.prod_congr rfl fun j _ => card_Wnr (N_blk j) (r_blk j)
+
+/-- Exact `k`-block carry sum identity for `f ∈ ∏_j W_{N_j, r_j}`:
+`C((List.ofFn f).flatten) = ∑ j, blockLambda N_blk r_blk j * C(f j)`. -/
+theorem carrySum_ofFn_flatten {k : ℕ} (N_blk r_blk : Fin k → ℕ) (f : Fin k → List Bool)
+    (hlen : ∀ j, (f j).length = N_blk j) (hodd : ∀ j, oddCount (f j) = r_blk j) :
+    carrySum (List.ofFn f).flatten = ∑ j : Fin k, blockLambda N_blk r_blk j * carrySum (f j) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [List.ofFn_succ, List.flatten_cons, carrySum_append, Fin.sum_univ_succ]
+    have hrest_odd : oddCount (List.ofFn fun i : Fin k => f i.succ).flatten =
+        ∑ i ∈ Finset.univ.filter (fun i : Fin (k + 1) => (0 : Fin (k + 1)) < i), r_blk i := by
+      rw [oddCount_flatten, List.map_ofFn, List.sum_ofFn]
+      have h1 : (∑ j : Fin k, (oddCount ∘ fun i : Fin k => f i.succ) j) =
+          ∑ j : Fin k, r_blk j.succ :=
+        Finset.sum_congr rfl fun j _ => hodd j.succ
+      rw [h1]
+      refine Finset.sum_bij (fun j _ => j.succ)
+        (fun j _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, Fin.succ_pos j⟩)
+        (fun _ _ _ _ h => Fin.succ_injective _ h)
+        (fun i hi => by
+          have hpos : (0 : Fin (k + 1)) < i := (Finset.mem_filter.mp hi).2
+          refine ⟨i.pred (Fin.pos_iff_ne_zero.mp hpos), Finset.mem_univ _, Fin.succ_pred _ _⟩)
+        (fun _ _ => rfl)
+    have hzero_lt : (Finset.univ.filter (fun i : Fin (k + 1) => i < (0 : Fin (k + 1)))) = ∅ := by
+      ext i; simp
+    have hlam0 : blockLambda N_blk r_blk 0 =
+        3 ^ oddCount (List.ofFn fun i : Fin k => f i.succ).flatten := by
+      unfold blockLambda
+      rw [hrest_odd, hzero_lt, Finset.sum_empty, pow_zero, mul_one]
+    rw [← hlam0, hlen 0, ih (N_blk ∘ Fin.succ) (r_blk ∘ Fin.succ) (fun i => f i.succ)
+        (fun j => hlen j.succ) (fun j => hodd j.succ), Finset.mul_sum]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← mul_assoc]
+    congr 1
+    unfold blockLambda
+    have hgt : ∑ i ∈ Finset.univ.filter (fun i : Fin k => j < i), r_blk i.succ =
+        ∑ i ∈ Finset.univ.filter (fun i : Fin (k + 1) => j.succ < i), r_blk i := by
+      refine Finset.sum_bij (fun i _ => i.succ)
+        (fun i hi => Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+          Fin.succ_lt_succ_iff.mpr (Finset.mem_filter.mp hi).2⟩)
+        (fun _ _ _ _ h => Fin.succ_injective _ h)
+        (fun i hi => by
+          have hlt : j.succ < i := (Finset.mem_filter.mp hi).2
+          have hne : i ≠ 0 := Fin.pos_iff_ne_zero.mp (lt_trans (Fin.succ_pos j) hlt)
+          refine ⟨i.pred hne, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, Fin.succ_pred _ _⟩
+          rwa [← Fin.succ_lt_succ_iff, Fin.succ_pred])
+        (fun _ _ => rfl)
+    have hlt_split :
+        ∑ i ∈ Finset.univ.filter (fun i : Fin (k + 1) => i < j.succ), N_blk i =
+          N_blk 0 + ∑ i ∈ Finset.univ.filter (fun i : Fin k => i < j), N_blk i.succ := by
+      have h0mem : (0 : Fin (k + 1)) ∈ Finset.univ.filter (fun i : Fin (k + 1) => i < j.succ) :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, Fin.succ_pos j⟩
+      rw [← Finset.add_sum_erase _ _ h0mem]
+      congr 1
+      refine Finset.sum_bij (fun i hi => i.pred (Finset.mem_erase.mp hi).1)
+        (fun i hi => by
+          have h1 := (Finset.mem_filter.mp (Finset.mem_erase.mp hi).2).2
+          refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+          rwa [← Fin.succ_lt_succ_iff, Fin.succ_pred])
+        (fun i₁ hi₁ i₂ hi₂ hEq => by
+          have := congrArg Fin.succ hEq
+          rwa [Fin.succ_pred, Fin.succ_pred] at this)
+        (fun i hi => ⟨i.succ, Finset.mem_erase.mpr ⟨Fin.succ_ne_zero i,
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+            Fin.succ_lt_succ_iff.mpr (Finset.mem_filter.mp hi).2⟩⟩, Fin.pred_succ i⟩)
+        (fun i hi => by simp [Fin.succ_pred])
+    dsimp only [Function.comp_apply]
+    rw [hgt, hlt_split, pow_add]
+    ring
+
+private theorem addChar_finset_sum {ι : Type*} (q : ℕ) (s : Finset ι) (a : ι → ℤ) :
+    addChar q (∑ i ∈ s, a i) = ∏ i ∈ s, addChar q (a i) := by
+  induction s using Finset.induction_on with
+  | empty => simp [addChar_zmod_zero]
+  | @insert x s hx ih => rw [Finset.sum_insert hx, Finset.prod_insert hx, addChar_add, ih]
+
+/-- Exact `k`-block product character decomposition:
+`S_q(∏_j W_{N_j, r_j}, h) = ∏_j S_q(W_{N_j, r_j}, λ_j h)`. -/
+theorem expSum_prodWords {k : ℕ} (q : ℕ) [NeZero q]
+    (N_blk r_blk : Fin k → ℕ) (h : ZMod q) :
+    expSum q (prodWords N_blk r_blk) h =
+      ∏ j : Fin k, expSum q (Wnr (N_blk j) (r_blk j)) ((blockLambda N_blk r_blk j : ZMod q) * h) := by
+  unfold expSum prodWords
+  rw [Finset.sum_image (ofFn_flatten_injOn N_blk r_blk)]
+  have hterm : ∀ f ∈ (Fintype.piFinset fun j : Fin k => Wnr (N_blk j) (r_blk j)),
+      addChar q ((h.val : ℤ) * (carrySum (List.ofFn f).flatten : ℤ)) =
+        ∏ j : Fin k, addChar q
+          (((((blockLambda N_blk r_blk j : ZMod q) * h).val : ℤ)) * (carrySum (f j) : ℤ)) := by
+    intro f hf
+    have hf_len : ∀ j, (f j).length = N_blk j := fun j =>
+      (mem_allWords_iff (N_blk j) (f j)).mp (Finset.mem_filter.mp ((Fintype.mem_piFinset.mp hf) j)).1
+    have hf_odd : ∀ j, oddCount (f j) = r_blk j := fun j =>
+      (Finset.mem_filter.mp ((Fintype.mem_piFinset.mp hf) j)).2
+    rw [carrySum_ofFn_flatten N_blk r_blk f hf_len hf_odd, Nat.cast_sum, Finset.mul_sum,
+        addChar_finset_sum]
+    refine Finset.prod_congr rfl fun j _ => ?_
+    apply addChar_eq_of_modEq q (NeZero.ne q)
+    push_cast
+    simp only [ZMod.natCast_zmod_val]
+    ring
+  rw [Finset.sum_congr rfl hterm]
+  exact (Finset.prod_univ_sum (fun j => Wnr (N_blk j) (r_blk j)) (fun j w =>
+    addChar q (((((blockLambda N_blk r_blk j : ZMod q) * h).val : ℤ)) * (carrySum w : ℤ)))).symm
+
+/-- For every divisor `q ∣ (2^N - 3^r)` with `1 ≤ r`, `1 ≤ N`, `3^r < 2^N`, every block multiplier
+`blockLambda N_blk r_blk j` is coprime to `q`. -/
+theorem coprime_blockLambda_of_dvd_D {k : ℕ} (N r q : ℕ) (hr : 1 ≤ r) (hN : 1 ≤ N)
+    (hD : (3 : ℤ) ^ r < (2 : ℤ) ^ N) (hq_dvd : (q : ℤ) ∣ ((2 : ℤ) ^ N - (3 : ℤ) ^ r))
+    (N_blk r_blk : Fin k → ℕ) (j : Fin k) :
+    Nat.Coprime (blockLambda N_blk r_blk j) q := by
+  have hD_pos : (0 : ℤ) < (2 : ℤ) ^ N - (3 : ℤ) ^ r := sub_pos.mpr hD
+  have hq_ne0 : q ≠ 0 := by
+    rintro rfl
+    have := zero_dvd_iff.mp (by simpa using hq_dvd)
+    linarith
+  have hcop2 : Nat.Coprime 2 q := by
+    rw [Nat.coprime_two_left, Nat.odd_iff]
+    by_contra heven
+    have h2q : (2 : ℤ) ∣ (q : ℤ) := by omega
+    have h2D : (2 : ℤ) ∣ ((2 : ℤ) ^ N - (3 : ℤ) ^ r) := dvd_trans h2q hq_dvd
+    have h2pow : (2 : ℤ) ∣ (2 : ℤ) ^ N := dvd_pow_self 2 (by omega)
+    have h23 : (2 : ℤ) ∣ (3 : ℤ) ^ r := by simpa using dvd_sub h2pow h2D
+    have hnat : 2 ∣ 3 ^ r := by exact_mod_cast h23
+    have hcp : Nat.Coprime 2 (3 ^ r) := (by decide : Nat.Coprime 2 3).pow_right r
+    have := Nat.dvd_gcd (dvd_refl 2) hnat
+    rw [hcp.gcd_eq_one] at this; omega
+  have hcop3 : Nat.Coprime 3 q := by
+    rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
+    intro h3q
+    have h3qZ : (3 : ℤ) ∣ (q : ℤ) := by exact_mod_cast h3q
+    have h3D : (3 : ℤ) ∣ ((2 : ℤ) ^ N - (3 : ℤ) ^ r) := dvd_trans h3qZ hq_dvd
+    have h3pow : (3 : ℤ) ∣ (3 : ℤ) ^ r := dvd_pow_self 3 (by omega)
+    have h32 : (3 : ℤ) ∣ (2 : ℤ) ^ N := by simpa using dvd_add h3D h3pow
+    have hnat : 3 ∣ 2 ^ N := by exact_mod_cast h32
+    have hcp : Nat.Coprime 3 (2 ^ N) := (by decide : Nat.Coprime 3 2).pow_right N
+    have := Nat.dvd_gcd (dvd_refl 3) hnat
+    rw [hcp.gcd_eq_one] at this; omega
+  unfold blockLambda
+  exact Nat.coprime_mul_iff_left.mpr ⟨hcop3.pow_left _, hcop2.pow_left _⟩
+
+/-- Multi-block Hölder upper bound connecting Fourier inversion to the envelope `H_q` of
+`theorem_1_5_multiblock`:
+`‖(1/q) ∑_{h ≠ 0} S_q(∏_j W_{N_j, r_j}, h)‖ ≤ H_q`. -/
+theorem norm_nonprincipal_prodWords_le_holder {k : ℕ} (q : ℕ) [NeZero q] (hq2 : 2 ≤ q)
+    (N_blk r_blk : Fin k → ℕ)
+    (p : Fin k → ENNReal) (hp2 : ∀ j, (2 : ENNReal) ≤ p j)
+    (hsum_inv : ∑ j : Fin k, (p j)⁻¹ = 1) :
+    ‖(1 / (q : ℂ)) * ∑ h ∈ (Finset.univ : Finset (ZMod q)).erase 0,
+        expSum q (prodWords N_blk r_blk) h‖ ≤
+      (1 / (q : ℝ)) *
+        ∏ j : Fin k, blockNorm q hq2 (Wnr (N_blk j) (r_blk j))
+          (blockLambda N_blk r_blk j : ZMod q) (p j) := by
+  set S0 : Finset (ZMod q) := (Finset.univ : Finset (ZMod q)).erase 0
+  haveI : Fact (1 < q) := ⟨by omega⟩
+  have hS0_ne : S0.Nonempty := ⟨1, Finset.mem_erase.mpr ⟨one_ne_zero, Finset.mem_univ _⟩⟩
+  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
+  set f : Fin k → ZMod q → ℝ :=
+    fun j h => ‖expSum q (Wnr (N_blk j) (r_blk j)) ((blockLambda N_blk r_blk j : ZMod q) * h)‖
+  set M : Fin k → ℝ :=
+    fun j => blockNorm q hq2 (Wnr (N_blk j) (r_blk j)) (blockLambda N_blk r_blk j : ZMod q) (p j)
+  have hf_nn : ∀ j h, 0 ≤ f j h := fun _ _ => norm_nonneg _
+  have hM_nn : ∀ j, 0 ≤ M j := by
+    intro j; dsimp only [M, blockNorm]
+    split_ifs with htop
+    · exact le_trans (norm_nonneg _)
+        (Finset.le_sup' (f := fun h => ‖expSum q (Wnr (N_blk j) (r_blk j)) ((blockLambda N_blk r_blk j : ZMod q) * h)‖)
+          (Finset.mem_erase.mpr ⟨one_ne_zero, Finset.mem_univ _⟩))
+    · exact Real.rpow_nonneg (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _) _
+  have htri : ‖(1 / (q : ℂ)) * ∑ h ∈ S0, expSum q (prodWords N_blk r_blk) h‖ ≤
+      (1 / (q : ℝ)) * ∑ h ∈ S0, ∏ j : Fin k, f j h := by
+    rw [norm_mul, norm_div, norm_one, Complex.norm_natCast]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine le_trans (norm_sum_le S0 _) (Finset.sum_le_sum fun h _ => ?_)
+    rw [expSum_prodWords, norm_prod]
+  refine le_trans htri (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  -- General `k`-factor Hölder inequality `∑_{h ∈ S0} ∏_j f j h ≤ ∏_j M j`
+  by_cases hzero : ∃ j : Fin k, M j = 0
+  · rcases hzero with ⟨j₀, hj₀⟩
+    have hf0 : ∀ h ∈ S0, f j₀ h = 0 := by
+      intro h hh
+      dsimp only [M, blockNorm] at hj₀
+      split_ifs at hj₀ with htop
+      · have hle : f j₀ h ≤ 0 := by
+          rw [← hj₀]
+          exact Finset.le_sup' (f := fun u => f j₀ u) hh
+        linarith [hf_nn j₀ h]
+      · have hp_pos : 0 < (p j₀).toReal := by
+          have := ENNReal.toReal_mono htop (hp2 j₀); simp at this; linarith
+        have hsum_nn : 0 ≤ ∑ u ∈ S0, (f j₀ u) ^ (p j₀).toReal :=
+          Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (hf_nn j₀ _) _
+        have hsum0 : ∑ u ∈ S0, (f j₀ u) ^ (p j₀).toReal = 0 := by
+          by_contra hne
+          have hpos : 0 < ∑ u ∈ S0, (f j₀ u) ^ (p j₀).toReal := lt_of_le_of_ne hsum_nn (Ne.symm hne)
+          exact (Real.rpow_pos_of_pos hpos (1 / (p j₀).toReal)).ne' hj₀
+        have hterm0 : (f j₀ h) ^ (p j₀).toReal = 0 :=
+          (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => Real.rpow_nonneg (hf_nn j₀ _) _)).mp hsum0 h hh
+        by_contra hne
+        have hpos : 0 < f j₀ h := lt_of_le_of_ne (hf_nn j₀ h) (Ne.symm hne)
+        exact (Real.rpow_pos_of_pos hpos (p j₀).toReal).ne' hterm0
+    have hlhs0 : ∑ h ∈ S0, ∏ j : Fin k, f j h = 0 :=
+      Finset.sum_eq_zero fun h hh => Finset.prod_eq_zero (Finset.mem_univ j₀) (hf0 h hh)
+    rw [hlhs0]
+    exact Finset.prod_nonneg fun j _ => hM_nn j
+  · push_neg at hzero
+    have hM_pos : ∀ j, 0 < M j := fun j => lt_of_le_of_ne (hM_nn j) (Ne.symm (hzero j))
+    have hprod_pos : 0 < ∏ j : Fin k, M j := Finset.prod_pos fun j _ => hM_pos j
+    suffices hnorm : ∑ h ∈ S0, ∏ j : Fin k, (f j h / M j) ≤ 1 by
+      have hmul := mul_le_mul_of_nonneg_right hnorm hprod_pos.le
+      rw [one_mul, Finset.sum_mul] at hmul
+      refine le_trans (le_of_eq ?_) hmul
+      refine Finset.sum_congr rfl fun h _ => ?_
+      rw [← Finset.prod_mul_distrib]
+      exact Finset.prod_congr rfl fun j _ => (div_mul_cancel₀ (f j h) (hM_pos j).ne').symm
+    set sFin : Finset (Fin k) := Finset.univ.filter (fun j => p j ≠ ⊤)
+    have hsum_w : ∑ j ∈ sFin, ((p j)⁻¹).toReal = 1 := by
+      have hfin : ∀ j : Fin k, (p j)⁻¹ ≠ ⊤ := fun j =>
+        ENNReal.inv_ne_top.mpr (ne_of_gt (lt_of_lt_of_le (by norm_num) (hp2 j)))
+      have hall : ∑ j : Fin k, ((p j)⁻¹).toReal = 1 := by
+        rw [← ENNReal.toReal_sum (fun j _ => hfin j), hsum_inv, ENNReal.one_toReal]
+      rw [← hall]
+      refine Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj => ?_
+      have htop : p j = ⊤ := by
+        simp only [sFin, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hj
+        exact hj
+      rw [htop, ENNReal.inv_top, ENNReal.zero_toReal]
+    have hpoint : ∀ h ∈ S0,
+        ∏ j : Fin k, (f j h / M j) ≤
+          ∑ j ∈ sFin, ((p j)⁻¹).toReal * (f j h / M j) ^ (p j).toReal := by
+      intro h hh
+      have hdrop : ∏ j : Fin k, (f j h / M j) ≤ ∏ j ∈ sFin, (f j h / M j) := by
+        have hsplit : ∏ j : Fin k, (f j h / M j) =
+            (∏ j ∈ sFin, (f j h / M j)) * (∏ j ∈ Finset.univ \ sFin, (f j h / M j)) :=
+          (Finset.prod_mul_prod_compl sFin _).symm
+        rw [hsplit]
+        refine mul_le_of_le_one_right (Finset.prod_nonneg fun j _ => div_nonneg (hf_nn j h) (hM_pos j).le) ?_
+        refine Finset.prod_le_one (fun j _ => div_nonneg (hf_nn j h) (hM_pos j).le) fun j hj => ?_
+        have htop : p j = ⊤ := by
+          simp only [sFin, Finset.mem_sdiff, Finset.mem_univ, Finset.mem_filter, true_and, not_not] at hj
+          exact hj
+        rw [div_le_one (hM_pos j)]
+        dsimp only [M, blockNorm]
+        rw [if_pos htop]
+        exact Finset.le_sup' (f := fun u => f j u) hh
+      refine le_trans hdrop ?_
+      have hw_nn : ∀ j ∈ sFin, 0 ≤ ((p j)⁻¹).toReal := fun _ _ => ENNReal.toReal_nonneg
+      have hz_nn : ∀ j ∈ sFin, 0 ≤ (f j h / M j) ^ (p j).toReal := fun j _ =>
+        Real.rpow_nonneg (div_nonneg (hf_nn j h) (hM_pos j).le) _
+      have hamgm := Real.geom_mean_le_arith_mean_weighted sFin
+        (fun j => ((p j)⁻¹).toReal) (fun j => (f j h / M j) ^ (p j).toReal)
+        hw_nn hsum_w hz_nn
+      refine le_trans (le_of_eq ?_) hamgm
+      refine Finset.prod_congr rfl fun j hj => ?_
+      have hne_top : p j ≠ ⊤ := (Finset.mem_filter.mp hj).2
+      have hp_pos : 0 < (p j).toReal := by
+        have := ENNReal.toReal_mono hne_top (hp2 j); simp at this; linarith
+      dsimp only
+      rw [← Real.rpow_mul (div_nonneg (hf_nn j h) (hM_pos j).le), ENNReal.toReal_inv,
+          mul_inv_cancel₀ hp_pos.ne', Real.rpow_one]
+    refine le_trans (Finset.sum_le_sum hpoint) ?_
+    rw [Finset.sum_comm]
+    have hcol : ∀ j ∈ sFin,
+        ∑ h ∈ S0, ((p j)⁻¹).toReal * (f j h / M j) ^ (p j).toReal = ((p j)⁻¹).toReal := by
+      intro j hj
+      have hne_top : p j ≠ ⊤ := (Finset.mem_filter.mp hj).2
+      have hp_pos : 0 < (p j).toReal := by
+        have := ENNReal.toReal_mono hne_top (hp2 j); simp at this; linarith
+      rw [← Finset.mul_sum]
+      have hsum_eq1 : ∑ h ∈ S0, (f j h / M j) ^ (p j).toReal = 1 := by
+        have hdiv : ∀ h ∈ S0, (f j h / M j) ^ (p j).toReal =
+            (f j h) ^ (p j).toReal / (M j) ^ (p j).toReal := fun h _ =>
+          Real.div_rpow (hf_nn j h) (hM_pos j).le _
+        rw [Finset.sum_congr rfl hdiv, ← Finset.sum_div]
+        have hMpow : (M j) ^ (p j).toReal = ∑ h ∈ S0, (f j h) ^ (p j).toReal := by
+          dsimp only [M, blockNorm]
+          rw [if_neg hne_top, ← Real.rpow_mul (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (hf_nn j _) _),
+              one_div_mul_cancel hp_pos.ne', Real.rpow_one]
+        rw [hMpow, div_self (Real.rpow_pos_of_pos (hM_pos j) _ |>.trans_eq hMpow).ne']
+      rw [hsum_eq1, mul_one]
+    rw [Finset.sum_congr rfl hcol, hsum_w]
+
 end Paper2Formalization

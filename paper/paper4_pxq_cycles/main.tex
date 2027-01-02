@@ -1,0 +1,1247 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Periodic Cycles of Generalized px+q and (a,b,d) Maps: Reciprocity, Metric Balls, and Entropy},
+  pdfauthor={Ruibo Yang},
+  pdfsubject={Primary 11B83; Secondary 11A15, 11J86, 68R15, 68V20},
+  pdfkeywords={Generalized Collatz problem, px+q cycles, Christoffel words, quadratic reciprocity, factor complexity, metric balls, topological entropy, linear forms in two logarithms, Lean 4 formalization}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\emergencystretch=1.8em
+
+% Safe sans-serif badge for section headings (avoids lmss/m/sc and hyperref PDF-string warnings)
+\newcommand{\sfsec}[1]{\texorpdfstring{{\normalfont\sffamily #1}}{#1}}
+% Case-protected title/header math macros (immune to amsart \uppercasenonmath and hyperref PDF-string warnings)
+\DeclareRobustCommand{\titlepxq}{$px+q$}
+\DeclareRobustCommand{\titleabd}{$(a,b,d)$}
+\pdfstringdefDisableCommands{\def\titlepxq{px+q}\def\titleabd{(a,b,d)}}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% Compact Lean 4 cross-reference tag (nolinkurl renders underscores safely & allows breaks)
+\newcommand{\leanref}[2]{\textup{\footnotesize[\nolinkurl{#1}:\,\nolinkurl{#2}]}}
+
+% Common mathematical notation
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Dnr}{\mathcal{D}_{N,r}}
+\newcommand{\FA}{\mathcal{F}_A}
+\newcommand{\FC}{\mathcal{F}_C}
+\newcommand{\FCsharp}{\mathcal{F}_C^{\mathrm{sharp}}}
+\newcommand{\dcyc}{\delta_{\mathrm{cyc}}}
+\newcommand{\dham}{d_H}
+\newcommand{\defm}{\Delta^-}
+\newcommand{\defp}{\Delta^+}
+\newcommand{\ones}{\operatorname{ones}}
+\newcommand{\bitlen}{\operatorname{bitLen}}
+\newcommand{\natcbrt}{\operatorname{natCbrt}}
+\newcommand{\natsqrt}{\operatorname{natSqrt}}
+\newcommand{\rot}{\sigma}
+\newcommand{\dstar}{d^*_{N,r}}
+\newcommand{\dchrlo}{d^{\mathrm{chr},\mathrm{lo}}_{N,r}}
+\newcommand{\Cab}{C_{a,b}}
+\newcommand{\Gab}{\Gamma_{a,b}}
+\newcommand{\Hbin}{H_2}
+\newcommand{\ord}{\operatorname{ord}}
+
+\numberwithin{equation}{section}
+
+\title[Periodic Cycles of Generalized \titleabd{} Maps]{%
+Periodic Cycles of Generalized \titlepxq{} and \titleabd{} Maps:\\
+Reciprocity, Metric Balls, and Entropy}
+
+\author{Ruibo Yang}
+\address{Nanchang University, Nanchang 330031, China}
+\email{\href{mailto:1781839326@qq.com}{1781839326@qq.com}}
+\urladdr{\url{https://orcid.org/0009-0000-6689-4332}}
+
+\subjclass[2020]{Primary 11B83; Secondary 11A15, 11J86, 68R15, 68V20}
+\keywords{Generalized Collatz problem, $px+q$ cycles, Christoffel words, quadratic reciprocity, factor complexity, metric balls, topological entropy, linear forms in two logarithms, Lean 4 formalization}
+
+\date{December 31, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For coprime integers $2 \le a < b$ and $d \ge 1$, consider the two-branch $(a,b,d)$ map $T_{a,b,d}(n) = n/a$ when $a \mid n$ and $(bn+d)/a$ on a designated expanding branch, together with its signed counterpart $(a,b,-d)$.
+This system yields total $bx+d$ maps ($3x+1$, $5x+1$, $7x+1$, $3x+d$) when $a=2$ and binary-parity slices of $a$-adic maps when $a \ge 3$.
+Although the Collatz conjecture and the classification of positive $px+q$ cycles remain open, we develop an arithmetic, combinatorial, and Diophantine exclusion theory calibrated against thirteen known orbits across $3x\pm 1$, $5x\pm 1$, $7x+1$, $3x+5$, and $3x+7$.
+First, a constructive Gauss-Lemma reciprocity calculus activating all five binary character laws ($\chi_{-1}, \chi_2, \chi_{-2}, \chi_5, \chi_{10}$) via the morphic-Christoffel commutator eliminates Christoffel orbits for $b \equiv 1 \pmod 4$ and $7x+1$, along with eleven unconditional map-family exclusions without Diophantine hypotheses or search.
+Second, a generalized Complexity--Deficit Exclusion principle and quadratic deficit bound rule out $L^1$ swap balls of radius $\sim 2^{-1/3} r^{2/3}$ and $L^0$ Hamming balls of radius $\sim \sqrt{2r}$, accompanied by sharp sign-boundary, incomparability, and exponent obstructions.
+Third, on $r/N \in [2/7, 5/7]$, an explicit witness family attains full critical entropy $\Hbin(\log_b a)$ against a matching $2^{-\Theta(N^{1/3})}$ ceiling of $o(1)$ density.
+Finally, we audit the $\log A_1 = \max(\ln a, 1)$ transition in two-logarithm linear forms bounds, prove subexponential downgrades and Steiner-asymmetric collision bounds, and verify all results in a standalone pure-\texttt{Init} Lean~4 library.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+% ============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+% ============================================================================
+
+Let $2 \le a < b$ be coprime positive integers and $d \ge 1$ an integer offset.
+An \emph{$(a,b,d)$-cycle} of length $N \ge 1$ with binary parity word $W = (w_0,\dots,w_{N-1}) \in \{0,1\}^N$ and Hamming weight $r = \ones(W)$ is an $N$-periodic sequence $x : \NN \to \NN_{>0}$ satisfying, for every $t \in \NN$,
+\begin{equation}\label{eq:abd-step}
+  a\, x_{t+1} = \begin{cases}
+    x_t & \text{if } w_{t \bmod N} = 0,\\
+    b\, x_t + d & \text{if } w_{t \bmod N} = 1.
+  \end{cases}
+\end{equation}
+When $a = 2$ and $b,d$ are odd, the parity bit $w_{t \bmod N} = x_t \bmod 2$ is determined by $x_t$, and~\eqref{eq:abd-step} recovers the total accelerated $bx+d$ map ($3x+1$, $5x+1$, $7x+1$, $3x+d$).
+For $a \ge 3$ (such as $(a,b) = (3,5)$), equation~\eqref{eq:abd-step} represents a \emph{two-branch binary-parity slice} of $a$-adic piecewise affine dynamics: the contracting branch $x_t \mapsto x_t/a$ when $a \mid x_t$ and a single non-divisible expanding branch $x_t \mapsto (bx_t+d)/a$.
+The remaining $a-2$ residue classes modulo $a$ lie outside this binary itinerary.
+Hence our $a \ge 3$ setting is distinct from full $a$-branch generalized Collatz maps in the sense of Conway~\cite{Conway1972} and Matthews--Watts~\cite{MatthewsWatts1984,Matthews2010}.
+Replacing $+d$ by $-d$ in~\eqref{eq:abd-step} gives the \emph{signed $(a,b,-d)$-cycle} relation, capturing $3x-1$ and $5x-1$.
+
+Unrolling~\eqref{eq:abd-step} around one period yields the generalized B\"ohm--Sontacchi cycle equation~\cite{BohmSontacchi1978,Lagarias2010}:
+\begin{equation}\label{eq:ab-cycle}
+  (a^N - b^r)\, x_0 = d\, \Cab(W), \qquad
+  \Cab(W) := \sum_{m=0}^{r-1} a^{i_m} b^{r-1-m},
+\end{equation}
+where $0 \le i_0 < i_1 < \dots < i_{r-1} < N$ are the positions of the $1$-bits in $W$.
+Note that $x_0 \ge 1$ and $d\,\Cab(W) > 0$ whenever $r \ge 1$.
+Thus every positive $(a,b,d)$-cycle obeys $b^r < a^N$ (so $r/N < \log_b a$), whereas every positive signed $(a,b,-d)$-cycle satisfies $a^N < b^r$ and $(b^r - a^N)x_0 = d\,\Cab(W)$.
+
+\subsection{Known-cycle calibration across generalized \texorpdfstring{$px+q$}{px+q} maps}\label{sec:intro-calib}
+Unlike the classical $3x+1$ problem, where no nontrivial positive cycle is known~\cite{Lagarias2010}, generalized $px+q$ maps host several genuine positive cycles:
+\begin{itemize}[leftmargin=1.8em]
+  \item $5x+1$ admits the $1$-cycle ($N=5, r=2, D=7$) and two nontrivial cycles with $N=7$, $r=3$, and $D = 2^7 - 5^3 = 3$: the $13$-cycle ($13 \to 33 \to 83 \to 208 \to 104 \to 52 \to 26 \to 13$) and the $17$-cycle ($17 \to 43 \to 108 \to 54 \to 27 \to 68 \to 34 \to 17$);
+  \item $3x+5$ admits the nontrivial \emph{Christoffel} $23$-cycle ($N=5, r=3, W = d^*_{5,3} = 11010$, where $d=5$ absorbs $D = 2^5 - 3^3 = 5$), the $19$-cycle ($N=5, r=3$), and the $187$-cycle ($N=27, r=17, \max = 4162$) tabulated by Belaga and Mignotte~\cite{BelagaMignotte1998,BelagaMignotte2006};
+  \item $3x+7$ admits the nontrivial $5$-cycle ($5 \to 11 \to 20 \to 10 \to 5$, $N=4, r=2$, where $d=7$ absorbs $D = 7$);
+  \item $3x-1$ admits the nontrivial positive $5$-cycle ($N=3, r=2$, Christoffel $d^*_{3,2}$) and $17$-cycle ($N=11, r=7, D^- = 139$).
+\end{itemize}
+Each exclusion theorem below is therefore tested against the thirteen known orbits in \Cref{tab:known-cycles}, formalized in \nolinkurl{KnownCyclesCalibration.lean}.
+In every case, we compute exact invariants $(N, r, D, \defm, \dcyc, \dham, L_{\mathrm{full}}, \Gab)$ and identify the specific hypothesis under which each known cycle survives.
+
+\subsection{Relation to existing literature}\label{sec:intro-lit}
+The results developed here connect three main strands of literature on generalized Collatz cycles.
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Generalized $px+q$ and $3x+d$ cycle bounds.}
+  Crandall~\cite{Crandall1978} and Steiner~\cite{Steiner1981} initiated the Diophantine study of $qx+1$ (in particular $5x+1$) cycles.
+  Broader surveys of $3x+1$ dynamics and $a$-adic generalizations appear in Lagarias~\cite{Lagarias1985,Lagarias2010}, Wirsching~\cite{Wirsching1998}, Franco--Pomerance~\cite{FrancoPomerance1995}, Conway~\cite{Conway1972}, and Matthews--Watts~\cite{MatthewsWatts1984,Matthews2010}.
+  For $3x+1$, Steiner~\cite{Steiner1977} ruled out $1$-cycles via linear forms in logarithms~\cite{Feldman1968,Baker1975}, while Eliahou~\cite{Eliahou1993} and Halbeisen--Hungerb\"uhler~\cite{HalbeisenHungerbuhler1997} established cycle-length lower bounds.
+  Later, Brox~\cite{Brox2000} proved finiteness of $m$-cycles for each fixed $m$, and Simons~\cite{Simons2005}, Simons--de~Weger~\cite{SimonsDeWeger2005}, and Hercher~\cite{Hercher2023} extended $m$-cycle exclusions to $m \le 68$ and $m \le 91$.
+
+  Closest to our generalized setting are Belaga--Mignotte~\cite{BelagaMignotte1998,BelagaMignotte2006} and Simons~\cite{Simons2008}.
+  Belaga and Mignotte~\cite{BelagaMignotte1998,BelagaMignotte2006} compiled extensive tables of primitive $(3n+d)$-cycles across odd offsets $d$ (highlighting the $19$-, $23$-, and $187$-cycles of $3x+5$ and the $5$-cycle of $3x+7$).
+  They observed empirically that cycle existence depends sensitively on prime divisors of $2^N - 3^r$ shared with $d$.
+  Our quadratic-reciprocity theorems (\Cref{thm:3xd-rot-diff,thm:3xd-morphic-family,thm:qr-laws-2345}) explain this phenomenon arithmetically.
+  Whenever odd $d$ has no prime factors $\equiv 5,7 \pmod 8$ (Law~3 and smooth templates) or $\equiv 3,5 \pmod 8$ (Law~2), the reduced denominator $D' = (2^N - 3^r)/\gcd(2^N - 3^r, d)$ preserves nonresidue primes modulo $8$ uniformly over all $(N,r)$, whereas $d=5$ and $d=7$ absorb those classes.
+  Simons~\cite{Simons2008} adapted the Simons--de~Weger method to generalized Syracuse maps ($3x+1, 5x+1, 3x+d$), proving finiteness and nonexistence bounds for fixed small numbers $m$ of local minima via linear forms in logarithms and search.
+  By contrast, the morphic-Christoffel theorems in \Cref{sec:qr-morphic} apply to the $a=2$ total maps $3x+d$, $5x+1$, and $7x+1$ with neither transcendence bounds nor search.
+  They yield eleven unconditional map-family exclusions from ten non-Sturmian morphism templates: eight quadratic-reciprocity families straddling $\log_b 2$ for infinitely many $k$, plus three smooth, Catalan, or mod-$8$ templates straddling $\log_b 2$ at finite $k$-sets.
+  For each straddling $k$, infinitely many orbits of unbounded local-minimum count ($m \to \infty$) are excluded.
+  Meanwhile, \Cref{sec:cde-balls,sec:entropy-ceiling,sec:lmn-steiner} cover arbitrary coprime $(a,b)$, including $a \ge 3$ binary-parity slices such as $(3,5)$, reaching unstructured metric balls of radius $\Theta(r^{2/3})$ and $\Theta(\sqrt{r})$ and full critical topological entropy $\Hbin(\log_b a)$.
+
+  \item \emph{Christoffel words and Sturmian dynamics.}
+  Christoffel and Sturmian words~\cite{Pirillo1999,Lothaire2002,BerstelLauveReutenauerSaliola2009} govern extremal wave sums.
+  Recent studies by Dubickas~\cite{Dubickas2009}, Knight~\cite{Knight2026}, Rozier--Terracol~\cite{RozierTerracol2026}, Velazco Fern\'andez--Ib\'a\~nez~\cite{VelazcoFernandezIbanez2026}, and Carelli~\cite{Carelli2026} have further explored Christoffel high-cycle exclusions, paradoxical $2^N \approx 3^r$ orbits, and loop-termination invariants.
+
+  \item \emph{Formalization context and relation to companion work.}
+  Two contemporaneous Lean~4 formalizations frame our implementation.
+  Pang~\cite{Pang2026} formalized universal $\ZZ[a,b]$ Stern--Brocot cocycles and multi-defect Christoffel exclusions up to the $k = o(\sqrt{S})$ square-root barrier.
+  Our metric-ball and entropy results in \Cref{sec:cde-balls,sec:entropy-ceiling} push strictly past this $o(\sqrt{r})$ barrier for arbitrary $(a,b,d)$, reaching $\Theta(r^{2/3})$ swap balls, $\Theta(\sqrt{r})$ Hamming balls, and full critical entropy $\Hbin(\log_b a)$.
+  Separately, \texttt{jcobosmeta/lean-matveev-theorem}~\cite{LeanMatveev2026} formalized Matveev's~\cite{Matveev2000} and Baker's~\cite{Baker1975} bounds in Lean~4 with Mathlib.
+  However, general linear-forms estimates~\cite{Feldman1968,BakerWustholz1993,Matveev2000} carry two-logarithm polynomial exponents $\mu \gtrsim 10^9$, whereas sharp small-constant two-logarithm bounds (Laurent--Mignotte--Nesterenko~\cite{LMN1995}, Laurent~\cite{Laurent2008}, and Rhin~\cite{Rhin1987}) remain unformalized in Lean.
+  This gap motivates both our modular Diophantine interfaces and our unconditional reciprocity calculus in \Cref{sec:qr-morphic}.
+
+  Relative to our $3x+1$ companion preprints~\cite{Yang2026PlungeBallot,Yang2026BeyondChristoffel}, global $3x\pm 1$ plunge-ballot cycle counting was established in~\cite{Yang2026PlungeBallot}, while the base-independent combinatorial lemmas \Cref{thm:S4} and \Cref{lem:martingale-corridor} originated in~\cite{Yang2026BeyondChristoffel}.
+  To make the present paper self-contained, complete proofs of both lemmas are included in \Cref{app:self-contained} and proved from scratch inside \texttt{PxqCycles}.
+  Our new contributions span four areas.
+  In \Cref{sec:calibration,sec:qr-morphic}, we develop the five-law constructive Gauss-Lemma reciprocity calculus, eleven map-family exclusions for $a=2$ total maps, and the thirteen-orbit calibration suite.
+  In \Cref{sec:cde-balls,sec:entropy-ceiling,sec:lmn-steiner}, we establish the Lemma~C sign-boundary analysis, generalized $(a,b,d)$ metric balls, $[2/7,5/7]$-band entropy and ceiling bounds, the multi-base $\log A_1 = \max(\ln a, 1)$ audit, subexponential downgrades, and Steiner-asymmetric collision bounds.
+\end{enumerate}
+
+\subsection{Summary of main results and obstructions}\label{sec:intro-pillars}
+Our main results fall into four parts, each paired with an explicit structural obstruction delimiting its scope.
+
+First, in \Cref{sec:qr-morphic}, we develop a constructive Gauss-Lemma calculus for the $a = 2$ total maps $5x+1$, $7x+1$, and $3x+d$ with no Diophantine assumptions and no numerical search.
+All five binary quadratic-form character laws ($\chi_{-1}$, $\chi_2$, $\chi_{-2}$, $\chi_5$, $\chi_{10}$) are activated via the morphic-Christoffel commutator $\Gab(u,v)$.
+We eliminate all Christoffel cycles for $b \equiv 1 \pmod 4$, classify all Christoffel cycles of $7x+1$ as solely the trivial $1$-cycle (via an elementary proof of $2^n - 7^m = 1$, cf.~\cite{Mihailescu2004}), and obtain eleven unconditional map-family exclusions from ten distinct non-Sturmian templates (\Cref{thm:5x1-morphic-families,thm:qr-laws-2345,thm:7x1-morphic-families}, \Cref{tab:morphic-families}).
+Eight quadratic-reciprocity families straddle $\log_b 2$ for infinitely many $k$, including classic $3x+1$ under Laws~2 and~3 and an exact $1$-bit shift duality between Laws~4 and~5 on $5x+1$; three further smooth, Catalan, and mod-$8$ templates straddle $\log_b 2$ on finite $k$-sets.
+
+Second, in \Cref{sec:cde-balls}, we generalize Lemma~C ($\Cab(\rot^s W) \le r a^{N-1} b^{\defm(W)}$ for $b^r \le a^N$) and Complexity--Deficit Exclusion (\textsf{CDE}) to arbitrary coprime $(a,b)$ and $d \ge 1$.
+The sign condition $b^r \le a^N$ is sharp for every $2 \le a < b$, with minimal counterexamples at $(2,3):(7,6)$ and $(2,5):(5,4)$ (Obstruction~1).
+Coupling \textsf{CDE} with the quadratic deficit bound (\Cref{thm:S4}, proved in \Cref{app:S4-proof}) rules out unstructured $L^1$ swap balls of universal radius $\sim 2^{-1/3} r^{2/3}$ (\Cref{thm:T5-gen}) and $L^0$ Hamming balls of radius $\sim \sqrt{2r}$ (\Cref{thm:T6-gen}).
+For $(2,3)$, we verify $\mathrm{PolyMeas}(2,3; 14, 458)$ from Rhin~\cite{Rhin1987} and Simons--de~Weger~\cite[Lemma~12]{SimonsDeWeger2005} and export tight-critical-line non-primitive witnesses at $2^N/3^r \approx 1.0113$.
+Moreover, the $L^1$ and $L^0$ balls are bidirectionally incomparable (Obstruction~2), and a $B$-ary ruler-counter construction shows that the exponents $2/3$ and $1/2$ cannot be improved under generalized \textsf{CDE} (Obstruction~3).
+
+Third, in \Cref{sec:entropy-ceiling}, we extend the witness family $\FCsharp(c;N,r)$ to the unified slope band $r/N \in [2/7, 5/7]$, which simultaneously contains $\log_3 2, \log_5 2, \log_7 2,$ and $\log_5 3$.
+Using the martingale corridor \Cref{lem:martingale-corridor} (\Cref{app:corridor-proof}), we prove $|\FCsharp| \ge \binom{N}{r} 2^{-(c+11)N^{1/3}}$, attaining full critical entropy $\Hbin(\log_b a)$ without $O(\log N)$ loss.
+However, a pure-integer small-deviation ceiling bounds all \textsf{CDE}-reachable words by $2^{-N^{1/3}/99} \binom{N}{r}$ up to polynomial factors, proving that $\FCsharp$ still has $o(1)$ density in $\Dnr$ (Obstruction~4).
+
+Fourth, in \Cref{sec:lmn-steiner}, we audit the multi-base constants of Laurent--Mignotte--Nesterenko~\cite{LMN1995} and Laurent~\cite{Laurent2008}, isolating the $\log A_1 = \max(\ln a, 1)$ height-floor transition between $a = 2$ ($1/\ln 2 \approx 1.4427\times$ inflation) and $a \ge 3$ (no inflation; \Cref{tab:lmn-audit}).
+A complete convergent and semiconvergent prefix sweep over $2 \le N < 2^{30}$ confirms each tabulated uniform constant globally for all $N \ge 2$.
+We then prove primitive and non-primitive subexponential downgrades of \textsf{CDE}, \textsf{T5}, \textsf{T6}, and $\FCsharp$ (with explicit Laurent $C=30$ witnesses on $(2,5)$) and contrast them with the arithmetic breakdown of the constant-deficit envelope $E_{\FA}$ under $(\log N)^2$ bounds (Obstruction~5A).
+Finally, we establish an unconditional Steiner-asymmetric bilinear collision bound (\Cref{tab:steiner-splits}) together with its signed $3x-1$ and $5x-1$ negative control (Obstruction~5B).
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=3pt, align=center, inner sep=5pt, minimum width=3.2cm},
+  core/.style={box, fill=blue!8, draw=blue!55!black, line width=0.8pt},
+  secbox/.style={box, fill=green!7, draw=green!45!black},
+  obst/.style={box, fill=orange!10, draw=orange!65!black, dashed},
+  arr/.style={-{Stealth[length=5pt]}, semithick}
+]
+\node[core, minimum width=8.6cm] (core) {%
+  \texttt{Core.lean} (1{,}328 LOC, constructive)\\
+  $(a,b,d)$ \& $(a,b,-d)$ cycles, $\Cab(W)$, coprimality, $\dstar$, $\bitlen$/$\natsqrt$/$\natcbrt$
+};
+
+\node[secbox, below left=0.8cm and 0.4cm of core] (p2) {%
+  \textbf{\Cref{sec:qr-morphic}: 5-Law QR \& Morphic}\\
+  \texttt{QuadraticReciprocityMorphic.lean}\\
+  Gauss Lemma, Laws~1--5 ($a=2$), 10 templates\\
+  \emph{Unconditional, constructive}
+};
+
+\node[secbox, below right=0.8cm and 0.4cm of core] (p1) {%
+  \textbf{\Cref{sec:cde-balls}: \textsf{CDE} + \textsf{S4} + Metric Balls}\\
+  \texttt{GeneralizedCDEAndS4.lean}\\
+  \texttt{MetricBallsAndSharpness.lean}\\
+  $L^1\;\Theta(r^{2/3})$, $L^0\;\Theta(\sqrt{r})$, Rhin $(14,458)$
+};
+
+\node[secbox, below=0.75cm of p2] (p4) {%
+  \textbf{\Cref{sec:lmn-steiner}: LMN Audit \& Steiner}\\
+  \texttt{SubexpDowngradeAndSteinerG1.lean}\\
+  $\log A_1$ transition, subexp.\ downgrades,\\
+  $(p/q)$ asymmetric collision splits
+};
+
+\node[secbox, below=0.75cm of p1] (p3) {%
+  \textbf{\Cref{sec:entropy-ceiling}: Critical Entropy \& Ceiling}\\
+  \texttt{FullEntropyAndCeiling.lean}\\
+  $\FCsharp$ on $[2/7,5/7]$ ($\Hbin(\log_b a)$)\\
+  closed $2^{-\Theta(N^{1/3})}$ ceiling
+};
+
+\node[obst, below=0.75cm of $(p4.south)!0.5!(p3.south)$, minimum width=12.6cm] (cal) {%
+  \textbf{Calibration \& Obstructions 1--5}: \texttt{KnownCyclesCalibration.lean} (13 known cycles across $3x\pm 1, 5x\pm 1, 7x+1, 3x+5, 3x+7$)\\
+  $\longrightarrow$ \texttt{MainResults.lean} (45 exported theorems; 23 constructive)\\
+  $\longrightarrow$ \texttt{tools/kernel\_replay.py} (21{,}051 constants replayed $\to$ \texttt{kernel\_replay\_report.json})
+};
+
+\draw[arr] (core.south west) ++(1.2,0) -- (p2.north);
+\draw[arr] (core.south east) ++(-1.2,0) -- (p1.north);
+\draw[arr] (p1.south) -- (p3.north);
+\draw[arr] (p1.south west) -- (p4.north east);
+\draw[arr] (p4.east) -- (p3.west);
+\draw[arr] (p2.south west) to[out=-115,in=165] (cal.west);
+\draw[arr] (p4.south) -- (cal.north -| p4.south);
+\draw[arr] (p3.south) -- (cal.north -| p3.south);
+\end{tikzpicture}}
+\caption{Module dependency graph of the standalone pure-\texttt{Init} Lean~4.14.0 library \texttt{PxqCycles} (9 files, 17{,}520~LOC; \url{https://github.com/GreyStaw/collatz-plunge-ballot}, \nolinkurl{projects/lean_pxq_cycles/}).}
+\label{fig:architecture}
+\end{figure}
+
+Each theorem, proposition, lemma, and corollary below carries a cross-reference \leanref{File.lean:line}{decl} to its formalized declaration in \nolinkurl{projects/lean_pxq_cycles/PxqCycles/}; \Cref{fig:architecture} shows the module dependencies.
+
+% ============================================================================
+\section{Generalized \texorpdfstring{$(a,b,d)$}{(a,b,d)} Dynamics, Obstruction~1, and Known-Cycle Calibration}\label{sec:dynamics-calib}
+% ============================================================================
+
+\subsection{Wave sums, coprimality, and minimal-period reduction}\label{sec:dynamics-core}
+For $W \in \{0,1\}^N$ with $r = \ones(W)$ and $1$-bit positions $0 \le i_0 < \dots < i_{r-1} < N$, define the recursive wave sum
+\begin{equation}\label{eq:wordCab-rec}
+  \Cab(\varepsilon) = 0, \qquad
+  \Cab(0w) = a\,\Cab(w), \qquad
+  \Cab(1w) = b^{\ones(w)} + a\,\Cab(w).
+\end{equation}
+By induction, $\Cab(W)$ agrees with $\sum_{m=0}^{r-1} a^{i_m} b^{r-1-m}$ and satisfies the concatenation law
+\begin{equation}\label{eq:wordCab-append}
+  \Cab(u \mathbin{\Vert} v) = b^{\ones(v)} \Cab(u) + a^{|u|} \Cab(v).
+\end{equation}
+Write $\rot^s W := W[s \bmod N \dots N-1] \mathbin{\Vert} W[0 \dots (s \bmod N)-1]$ for the left cyclic rotation by $s$ steps.
+Unrolling~\eqref{eq:abd-step} then yields the basic cycle identities below.
+
+\begin{proposition}[Generalized cycle equations, coprimality, and minimal-period reduction]\label{prop:cycle-eq}
+Let $2 \le a < b$ with $\gcd(a,b)=1$, $d \ge 1$, and $W \in \{0,1\}^N$ with $r = \ones(W) \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \leanref{Core.lean:565}{ab_cycle_equation}, \leanref{Core.lean:575}{ab_cycle_growth_bound}, \leanref{Core.lean:744}{ab_denom_coprime}:
+  Every positive $(a,b,d)$-cycle $(W,x)$ satisfies $b^r < a^N$, $(a^N - b^r) x_s = d\,\Cab(\rot^s W)$ for all $s \in \NN$, and $\gcd(a^N - b^r, a) = \gcd(a^N - b^r, b) = 1$.
+  \item \leanref{Core.lean:645}{neg_ab_cycle_equation}, \leanref{Core.lean:766}{neg_ab_denom_coprime}:
+  Every positive signed $(a,b,-d)$-cycle $(W,x)$ satisfies $a^N < b^r$, $(b^r - a^N) x_s = d\,\Cab(\rot^s W)$ for all $s \in \NN$, and $\gcd(b^r - a^N, a) = \gcd(b^r - a^N, b) = 1$.
+  \item \leanref{Core.lean:779}{wordCAb_rot_identity}, \leanref{Core.lean:797}{wordCAb_inj_fixed_weight}:
+  For every split $W = u \mathbin{\Vert} v$, $a^{|u|}\Cab(v \mathbin{\Vert} u) - b^{\ones(u)}\Cab(u \mathbin{\Vert} v) = (a^N - b^r)\Cab(u)$ in $\ZZ$, and $\Cab$ is injective on $\Dnr := \{W \in \{0,1\}^N : \ones(W) = r\}$.
+  \item \leanref{Core.lean:975}{ab_cycle_repeatWord_reduce}, \leanref{GeneralizedCDEAndS4.lean:1211}{ab_cycle_minimal_period_reduction}:
+  If $W = \rot^s(W_0^q)$ ($q \ge 1$), the geometric sum $G_q = \sum_{j=0}^{q-1} (a^{|W_0|})^j (b^{\ones(W_0)})^{q-1-j}$ cancels, yielding an $(a,b,d)$-cycle of word $W_0$. Moreover, whenever $a \nmid d$ (ensuring deterministic branch selection $w_{t\bmod N}$ from $x_t \bmod a$), any non-primitive cycle reduces deterministically to a primitive subcycle ($x_i \ne x_j$ for $0 \le i < j < p$) with $N = q p$ and $r = q r'$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Imbalance deficits, cyclic complexity, and Obstruction~1}\label{sec:deficits-obst1}
+For $W \in \Dnr$ ($1 \le r < N$), define the upper Christoffel word $\dstar \in \Dnr$ by
+\begin{equation}\label{eq:dstar-def}
+  (\dstar)_j := \mathbf{1}\!\left[\left\lfloor \frac{jr + N - 1}{N} \right\rfloor < \left\lfloor \frac{(j+1)r + N - 1}{N} \right\rfloor\right], \qquad 0 \le j < N,
+\end{equation}
+and the lower and upper imbalance deficits
+\begin{align}
+  \defm(W) &:= \max_{0 \le s < N}\; \max_{0 \le i \le N} \left\lceil \frac{\max(0,\, i r - N\,\ones((\rot^s W)_{[0,i)}))}{N} \right\rceil, \label{eq:defm}\\
+  \defp(W) &:= \max_{0 \le s < N}\; \max_{0 \le i \le N} \left\lceil \frac{\max(0,\, N\,\ones((\rot^s W)_{[0,i)}) - i r)}{N} \right\rceil. \label{eq:defp}
+\end{align}
+Complementary rotation gives $\defp(W) = \defm(W)$ identically, and $\defm(\dstar) \le 1$.
+For $L \ge 1$, the \emph{cyclic factor complexity} is $p_W^{\mathrm{cyc}}(L) := |\{(\rot^s W)_{[0,L)} : 0 \le s < N\}| \le N$, while the \emph{cyclic Hamming distance} is $\dham([W],[\dstar]) := \min_{s_1,s_2} \dham(\rot^{s_1}W, \rot^{s_2}\dstar)$.
+Similarly, the \emph{cyclic $L^1$ swap distance} $\dcyc([W],[\dstar]) := \min_{s_1,s_2} \sum_{m=0}^{r-1} |i_m(\rot^{s_1}W) - i_m(\rot^{s_2}\dstar)|$ equals the minimum number of cyclic adjacent bit-swaps transforming $W$ into a rotation of $\dstar$.
+
+Generalized Lemma~C (\Cref{lem:C-ab}) asserts $\Cab(\rot^s W) \le r a^{N-1} b^{\defm(W)}$ whenever $b^r \le a^N$.
+The sign boundary $b^r \le a^N$ is in fact sharp for every base pair $2 \le a < b$.
+
+\begin{proposition}[Obstruction 1: Sharp sign boundary of generalized Lemma~C]\label{prop:obst1}
+\leanref{GeneralizedCDEAndS4.lean:1103}{lemma_C_minimal_violations_ab}, \leanref{MainResults.lean:29}{main_lemma_C_minimal_violations_ab}.
+The hypothesis $b^r \le a^N$ in generalized Lemma~C cannot be dropped for any $2 \le a < b$, even for non-constant words $1 \le r < N$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Universal violation for all $2 \le a < b$:} For $W = 0 1^{N-1}$ ($r = N-1$, $\defm(W) = 1$), $\Cab(W) = a\frac{b^{N-1} - a^{N-1}}{b - a}$ exceeds $(N-1) a^{N-1} b$ for all sufficiently large $N$.
+  \item \emph{Minimal violations for $(2,3)$ and $(2,5)$:}
+  The word $W = 01^6$ violates~\eqref{eq:lemma-C-ab} for $(2,3)$ at $(N,r)=(7,6)$: $\defm=1$, $2^7 = 128 < 729 = 3^6$, and $C_{2,3}(W) = 1330 > 1152 = 6 \cdot 2^6 \cdot 3^1$.
+  Likewise, $W = 01^4$ violates~\eqref{eq:lemma-C-ab} for $(2,5)$ at $(N,r)=(5,4)$: $\defm=1$, $2^5 = 32 < 625 = 5^4$, and $C_{2,5}(W) = 406 > 320 = 4 \cdot 2^4 \cdot 5^1$.
+  Exhaustive search over $2 \le N \le 10$ and $1 \le r < N$ in \texttt{tools/audit\_lmn\_and\_cycles.py} confirms that $N=7$ and $N=5$ are the minimal violation lengths.
+\end{enumerate}
+Thus generalized Lemma~C and \textsf{CDE} intrinsically separate positive $(a,b,d)$-cycles ($b^r < a^N$) from signed $(a,b,-d)$-cycles ($a^N < b^r$) such as $3x-1$ and $5x-1$.
+\end{proposition}
+
+\subsection{Empirical calibration against thirteen known positive and signed cycles}\label{sec:calibration}
+\Cref{tab:known-cycles} compiles exact invariants for thirteen known positive and signed cycles across $3x+1$, $5x+1$, $7x+1$, $3x-1$, $5x-1$, $3x+5$, and $3x+7$, verified in \texttt{KnownCyclesCalibration.lean} (specifically \texttt{known\_cycles\_calibration\_suite}) and checked independently against all five reciprocity laws and ten morphism templates in \texttt{tools/audit\_lmn\_and\_cycles.py}.
+
+\begin{table}[t]
+\centering
+\caption{Formalized calibration of thirteen known positive and signed $(a,b,\pm d)$-cycles (\texttt{KnownCyclesCalibration.lean}). Every orbit satisfies all applicable inequalities and lies outside every exclusion theorem.}
+\label{tab:known-cycles}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}lcccccccl@{}}
+\toprule
+Map & Min $x_0$ & $(N,r)$ & $D$ (factors) & $\defm$ & $\dcyc$ & $\dham$ & $L_{\mathrm{full}}$ & Why cycle survives all exclusions \\
+\midrule
+$3x+1$ & $1$ & $(2,1)$ & $1$ & $1$ & $0$ & $0$ & $1$ & Trivial Christoffel $d^*_{2,1}$; $|V|=2<3$, $r<4$ \\
+$5x+1$ & $1$ & $(5,2)$ & $7$ ($7\!\equiv\!3\bmod 4$) & $2$ & $1$ & $2$ & $3$ & Non-Christoffel; $\Gamma(11,0^3)=-49$ ($7\mid\Gamma$); $r<4$ \\
+$5x+1$ & $13$ & $(7,3)$ & $3$ ($3\!\equiv\!3\bmod 4$) & $2$ & $2$ & $2$ & $4$ & $W=1^3 0^4$; $\Gamma=-585=-3^2\!\cdot\!5\!\cdot\!13$ ($3\mid\Gamma$); $r<4$ \\
+$5x+1$ & $17$ & $(7,3)$ & $3$ ($3\!\equiv\!3\bmod 4$) & $2$ & $1$ & $2$ & $5$ & $W=1100100$; $\Gamma=-30=-2\!\cdot\!3\!\cdot\!5$ ($3\mid\Gamma$); $r<4$ \\
+$7x+1$ & $1$ & $(3,1)$ & $1$ & $1$ & $0$ & $0$ & $2$ & Unique Christoffel orbit $d^*_{3,1}$ (\Cref{thm:7x1-christoffel}) \\
+\midrule
+$3x-1$ & $1$ & $(1,1)$ & $1$ (signed) & $0$ & $0$ & $0$ & $1$ & Signed $a^N<b^r$ (Obstruction~1); matches Obs.~5B \\
+$3x-1$ & $5$ & $(3,2)$ & $1$ (signed) & $1$ & $0$ & $0$ & $2$ & Signed Christoffel $d^*_{3,2}$ (Obstruction~1) \\
+$3x-1$ & $17$ & $(11,7)$ & $139$ (prime) & $2$ & $3$ & $4$ & $5$ & Signed $3^7>2^{11}$; $p_W^{\mathrm{cyc}}(4)=9<11$ \\
+$5x-1$ & $1$ & $(2,1)$ & $1$ (signed) & $1$ & $0$ & $0$ & $1$ & Signed $5^1>2^2$ (Obstruction~1) \\
+\midrule
+$3x+5$ & $19$ & $(5,3)$ & $5$ ($d=5$) & $2$ & $1$ & $2$ & $3$ & $d=5\equiv 5\pmod 8$ absorbs $D=5$ \\
+$3x+5$ & $23$ & $(5,3)$ & $5$ ($d=5$) & $1$ & $0$ & $0$ & $4$ & Christoffel $d^*_{5,3} = 11010$; $D/\gcd(D,5)=1$ \\
+$3x+5$ & $187$ & $(27,17)$ & $5\!\cdot\!71\!\cdot\!14303$ & $3$ & $\le 13$ & $8$ & $7$ & $d=5\equiv 5\pmod 8$; $71\equiv 7\pmod 8\mid D'$ \\
+$3x+7$ & $5$ & $(4,2)$ & $7$ ($d=7$) & $1$ & $1$ & $2$ & $2$ & $d=7\equiv 7\pmod 8$ absorbs $D=7$; $r=2$ even \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\raggedright\scriptsize Here $D = |a^N - b^r|$, $L_{\mathrm{full}} = \min\{L \ge 1 : p_W^{\mathrm{cyc}}(L)=N\}$, and $\Gamma$ denotes the natural two-block commutator $\Gab(u,v)$. Lean certifies exact $\defm$, $\dham$, and $L_{\mathrm{full}}$ for all thirteen rows, as well as exact $\dcyc$ for every row except the $3x+5$ $187$-cycle. For that cycle, Lean proves $\dcyc \le 13$, while \texttt{audit\_lmn\_and\_cycles.py} verifies exact equality $\dcyc = 13$ via both the rotation-pair $L^1$ metric and cyclic Earth Mover's distance.
+\end{table}
+
+Three calibration checks directly test our hypotheses against Belaga--Mignotte's $(3n+d)$ tables~\cite{BelagaMignotte1998,BelagaMignotte2006} and Simons's generalized Syracuse data~\cite{Simons2008}:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{The $5x+1$ $13$- and $17$-cycles.}
+  Both have $(N,r)=(7,3)$, $D = 2^7 - 5^3 = 3$, and prime factor $3 \equiv 3 \pmod 4$, $3 \equiv 3 \pmod 5$, and $3 \equiv 3 \pmod 8$.
+  Hence they satisfy all active character conditions of \Cref{thm:5x1-char-suite} (as $2 \nmid r$ excludes the even-$r$ branch and $N \equiv r \equiv 1 \pmod 2$ disables $\chi_{10}$).
+  Neither word is Christoffel ($\dcyc = 2$ and $1$), consistent with \Cref{thm:b1mod4-christoffel}.
+  Moreover, their block commutators $-585$ and $-30$ are divisible by $3$, ruling out Law~1 (\Cref{thm:5x1-morphic-sq}).
+  Both words contain the factor $11$, which never occurs in the $11$-free words of Laws~4 and~5, and their zero-run lengths ($4$, and $2,2$) are not multiples of $2k+1 \ge 3$ as required by Law~2.
+  Finally, $r = 3 < 4$ places both orbits below the threshold of Theorems~\textsf{T5} and~\textsf{T6}.
+  \item \emph{The $3x+5$ cycles ($19, 23, 187$) and the $3x+7$ $5$-cycle.}
+  The $23$-cycle of $3x+5$ is a nontrivial Christoffel cycle ($W = d^*_{5,3}$), and the $5$-cycle of $3x+7$ has $D = 7$.
+  Both survive Law~3 (\Cref{thm:qr-laws-2345}(ii)) and \Cref{thm:3xd-rot-diff} because $d=5 \equiv 5 \pmod 8$ and $d=7 \equiv 7 \pmod 8$ violate the prime-free restriction on $d$.
+  In addition, the $3x+7$ $5$-cycle has even weight $r = 2$, matching Law~2 (\Cref{thm:qr-laws-2345}(i)), which requires odd $r$ even when $d = 7$.
+  \item \emph{The $3x-1$ cycles ($1, 5, 17$) and $5x-1$ $1$-cycle.}
+  All four satisfy $a^N < b^r$.
+  Thus they lie on the signed side of Obstruction~1 and serve as the negative control in Obstruction~5B (\Cref{thm:G1-neg-ab}).
+\end{enumerate}
+
+% ============================================================================
+\section{Quadratic Reciprocity and Morphic-Christoffel Exclusions}\label{sec:qr-morphic}
+% ============================================================================
+
+For $a = 2$ and odd $b$, the cycle denominator $D = 2^N - b^r$ is odd and satisfies rigid congruence constraints modulo $4, 5, 8,$ and $40$.
+By coupling these congruences with a constructive Gauss-Lemma calculus for binary quadratic forms, we obtain unconditional exclusions for $3x+d$, $5x+1$, and $7x+1$ requiring neither linear forms in logarithms nor numerical search.
+While the general commutator divisibility law (\Cref{thm:morphic-comm-dvd}) and smooth identity (\Cref{thm:7x1-morphic-families}(i)) hold for all coprime $2 \le a < b$, the five character laws derived in \Cref{sec:qr-gauss} are deployed in \Cref{sec:qr-morphic-families} on the $a = 2$ total maps.
+By contrast, when $a \ge 3$ (as for $(3,5)$), the denominator $3^N - 5^r$ is always even; those maps are treated in \Cref{sec:cde-balls,sec:entropy-ceiling,sec:lmn-steiner} (cf.\ Open Problem~3 in \Cref{sec:open-problems}).
+
+\subsection{Constructive Gauss's Lemma and five quadratic character laws}\label{sec:qr-gauss}
+For an odd prime $p$ and $m \ge 1$ with $p \nmid m$, define the Gauss negation counter
+\[
+  \mu(m,p) := \bigl|\{k \in \{1,\dots,(p-1)/2\} : (mk \bmod p) > (p-1)/2\}\bigr|.
+\]
+Writing $\chi_{10}(p) = \bigl(\frac{2}{p}\bigr)\bigl(\frac{5}{p}\bigr) = +1$ if and only if $(p \bmod 8 \in \{1,7\} \wedge p \bmod 5 \in \{1,4\})$ or $(p \bmod 8 \in \{3,5\} \wedge p \bmod 5 \in \{2,3\})$, we obtain the following five character laws directly from Fermat's Little Theorem and Gauss's Lemma.
+
+\begin{proposition}[Gauss's Lemma and binary quadratic character laws]\label{prop:gauss-qr}
+\leanref{QuadraticReciprocityMorphic.lean:634}{gauss_lemma_dvd}, \leanref{QuadraticReciprocityMorphic.lean:1179}{prime_dvd_prim_sq_add_sq_mod4}, \leanref{QuadraticReciprocityMorphic.lean:1189}{prime_dvd_prim_a2_sub_2b2_mod8}, \leanref{QuadraticReciprocityMorphic.lean:1200}{prime_dvd_prim_a2_plus_2b2_mod8}, \leanref{QuadraticReciprocityMorphic.lean:1218}{prime_dvd_prim_a2_sub_5b2_mod5}, \leanref{QuadraticReciprocityMorphic.lean:1245}{prime_dvd_prim_a2_sub_10b2_mod40}.
+Let $p$ be an odd prime.
+For every $m \ge 1$ with $p \nmid m$,
+\begin{equation}\label{eq:gauss-lemma}
+  p \;\big|\; m^{(p-1)/2} - (-1)^{\mu(m,p)} \quad \text{in } \ZZ.
+\end{equation}
+Consequently, for any coprime integers $x, y$ with $\gcd(x,y) = 1$,
+\begin{align}
+  \text{(Law 1)}\quad p \mid x^2 + y^2 &\implies p \equiv 1 \pmod 4, \label{eq:qf-1}\\
+  \text{(Law 2)}\quad p \mid x^2 - 2y^2 &\implies p \equiv 1, 7 \pmod 8, \label{eq:qf-2}\\
+  \text{(Law 3)}\quad p \mid x^2 + 2y^2 &\implies p \equiv 1, 3 \pmod 8, \label{eq:qf-m2}\\
+  \text{(Law 4)}\quad p \mid x^2 - 5y^2 \;(p \ne 5) &\implies p \equiv 1, 4 \pmod 5, \label{eq:qf-5}\\
+  \text{(Law 5)}\quad p \mid x^2 - 10y^2 \;(p \ne 5) &\implies \chi_{10}(p) = +1. \label{eq:qf-10}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Set $h := (p-1)/2$, so $p = 2h + 1$.
+For each $k \in \{1,\dots,h\}$, let $r_k := mk \bmod p \in \{1,\dots,p-1\}$ and define $s_k := r_k$ if $r_k \le h$ and $s_k := p - r_k$ otherwise.
+If $s_i = s_j$ for some $1 \le i,j \le h$, then $p \mid m(i \pm j)$; since $p \nmid m$ and $1 \le i+j < p$, we must have $p \mid (i-j)$, hence $i = j$.
+Thus $k \mapsto s_k$ permutes $\{1,\dots,h\}$.
+Multiplying $mk \equiv \varepsilon_k s_k \pmod p$ over $k = 1,\dots,h$ gives $m^h h! \equiv (-1)^{\mu(m,p)} h! \pmod p$, and cancelling $h!$ proves~\eqref{eq:gauss-lemma}.
+
+Now suppose $p \mid x^2 \mp m y^2$ with $\gcd(x,y) = 1$ and $p \nmid m$.
+Then $p \nmid x$ and $p \nmid y$.
+Raising $x^2 \equiv \pm m y^2 \pmod p$ to the $h$-th power and applying Fermat's Little Theorem $x^{2h} \equiv y^{2h} \equiv 1 \pmod p$ yields $(\pm m)^h \equiv 1 \pmod p$.
+Therefore $\mu(m,p)$ is even in the minus case and $h + \mu(m,p)$ is even in the plus case.
+Direct interval counting gives $\mu(1,p) = 0$ (yielding~\eqref{eq:qf-1}), $\mu(2,p) = h - \lfloor h/2 \rfloor$ (whose parity depends only on $p \bmod 8$, yielding~\eqref{eq:qf-2} and~\eqref{eq:qf-m2}), and $\mu(5,p) = (\lfloor p/5 \rfloor - \lfloor p/10 \rfloor) + (\lfloor 2p/5 \rfloor - \lfloor 3p/10 \rfloor)$ for $p \ne 5$ (whose parity depends only on $p \bmod 5$, yielding~\eqref{eq:qf-5}).
+Finally, $10^h = 2^h 5^h \equiv (-1)^{\mu(2,p)+\mu(5,p)} \pmod p$ forces $\mu(2,p) \equiv \mu(5,p) \pmod 2$, i.e.\ $\chi_{10}(p) = +1$, proving~\eqref{eq:qf-10}.
+\end{proof}
+
+Note that in each of~\eqref{eq:qf-1}--\eqref{eq:qf-10}, the permissible prime residues form a multiplicative subgroup modulo $4, 8, 5,$ or $40$.
+Hence any integer $D \ge 2$ lying in the complementary residue set must possess at least one prime divisor $p \mid D$ in that complementary class.
+
+\subsection{Forced prime characters in rotation differences}\label{sec:qr-rotdiff}
+For any positive $(a,b,d)$-cycle $(W,x)$ of length $N$ and weight $r \ge 1$, the cycle equation $(a^N - b^r) x_s = d\,\Cab(\rot^s W)$ implies that the reduced denominator $D' := (a^N - b^r)/\gcd(a^N - b^r, d)$ divides every rotation difference $\Delta_{s_1,s_2} := |\Cab(\rot^{s_1} W) - \Cab(\rot^{s_2} W)|$.
+
+\begin{theorem}[$5x+1$ and $b \equiv 1 \pmod 4$ rotation-difference character suite]\label{thm:5x1-char-suite}
+\leanref{QuadraticReciprocityMorphic.lean:1575}{cycle_b_mod4_eq1_rot_diff_has_prime_3_mod4}, \leanref{QuadraticReciprocityMorphic.lean:1596}{cycle_5x1_rot_diff_character_suite}, \leanref{MainResults.lean:124}{main_cycle_5x1_rot_diff_character_suite}.
+Let $(W,x)$ be any positive $(2,b,1)$-cycle with $b \equiv 1 \pmod 4$, $N \ge 2$, $r = \ones(W) \ge 1$, $D := 2^N - b^r > 0$, and $\Delta_{s_1,s_2} := |C_{2,b}(\rot^{s_1} W) - C_{2,b}(\rot^{s_2} W)|$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item Always $D \equiv 3 \pmod 4$, forcing a prime $p \equiv 3 \pmod 4$ dividing both $D$ and $\Delta_{s_1,s_2}$.
+  \item Specializing to $5x+1$ ($b=5$, $N \ge 3$), $D = 2^N - 5^r$ additionally forces a prime $p \mid \gcd(D, \Delta_{s_1,s_2})$ with:
+  $p \equiv 2,3 \pmod 5$ when $2 \nmid N$;
+  $p \equiv 3,5 \pmod 8$ when $2 \nmid r$;
+  $p \equiv 5,7 \pmod 8$ when $2 \mid r$; and
+  $\chi_{10}(p) = -1$ when $N \not\equiv r \pmod 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $N \ge 2$ and $b \equiv 1 \pmod 4$, we have $D = 2^N - b^r \equiv 3 \pmod 4$, which forces a prime $p \equiv 3 \pmod 4$ dividing $D \mid \Delta_{s_1,s_2}$.
+For $b=5$ and $N \ge 3$, $2^N \equiv 0 \pmod 8$ and $5^r \equiv 1$ ($r$ even) or $5 \pmod 8$ ($r$ odd), giving $D \equiv 7$ or $3 \pmod 8$.
+Meanwhile, $2^N - 5^r \equiv 2^N \pmod 5 \in \{2,3\}$ for odd $N$ and $\{1,4\}$ for even $N$.
+Combining the $\bmod 8$ and $\bmod 5$ residues yields $\chi_{10}(D) = -1$ whenever $N \not\equiv r \pmod 2$.
+Multiplicative splitting then extracts the required prime divisor of $D \mid \Delta_{s_1,s_2}$ in each case.
+\end{proof}
+
+\begin{theorem}[$3x+d$ and $b \equiv 3 \pmod 8$ rotation-difference obstruction]\label{thm:3xd-rot-diff}
+\leanref{QuadraticReciprocityMorphic.lean:1627}{cycle_b_mod8_eq3_d_rot_diff_has_prime_5_7_mod8}, \leanref{MainResults.lean:135}{main_cycle_3xd_rot_diff_prime_5_7_mod8}.
+Let $b \equiv 3 \pmod 8$ (in particular $b=3$) and let $d \ge 1$ be odd with no prime divisor $p \equiv 5,7 \pmod 8$ (i.e.\ $d \in \{1, 3, 9, 11, 17, 19, 27, 33, 41, 43, \dots\}$; restricting to primitive $3 \nmid d$ gives $d \in \{1, 11, 17, 19, 41, 43, \dots\}$, excluding $d=5$ and $d=7$).
+Then for every positive $(2,b,d)$-cycle with $N \ge 3$ and $r \ge 1$, the reduced denominator $D' = (2^N - b^r)/\gcd(2^N - b^r, d)$ satisfies $D' \equiv 5 \text{ or } 7 \pmod 8$, forcing a prime $p \equiv 5,7 \pmod 8$ dividing both $D'$ and $\Delta_{s_1,s_2}$.
+\end{theorem}
+
+\begin{proof}
+Since $N \ge 3$ and $b \equiv 3 \pmod 8$, we have $D = 2^N - b^r \equiv 5 \text{ or } 7 \pmod 8$.
+Every odd divisor $g = \gcd(D,d)$ of $d$ has only prime factors $\equiv 1,3 \pmod 8$, so $g \equiv 1 \text{ or } 3 \pmod 8$.
+Because $\{1,3\}\cdot\{5,7\} \equiv \{5,7\} \pmod 8$, it follows that $D' = D/g \equiv 5 \text{ or } 7 \pmod 8$, forcing a prime $p \equiv 5,7 \pmod 8$ dividing $D' \mid \Delta_{s_1,s_2}$.
+\end{proof}
+
+\subsection{Morphic-Christoffel commutators and unconditional family exclusions}\label{sec:qr-morphic-families}
+For any binary words $u,v \in \{0,1\}^*$, let $\varphi_{u,v} : \{0,1\}^* \to \{0,1\}^*$ denote the morphism defined by $\varphi_{u,v}(1) = u$ and $\varphi_{u,v}(0) = v$.
+Define the \emph{generalized $(a,b)$ morphic commutator} by
+\begin{equation}\label{eq:commutator-ab}
+  \Gab(u,v) := \Cab(u \mathbin{\Vert} v) - \Cab(v \mathbin{\Vert} u)
+  = \bigl(b^{\ones(v)} - a^{|v|}\bigr)\Cab(u) - \bigl(b^{\ones(u)} - a^{|u|}\bigr)\Cab(v) \in \ZZ.
+\end{equation}
+By the Christoffel swap-pair theorem~\cite{Pirillo1999,BerstelLauveReutenauerSaliola2009}, for all coprime $1 \le m < n$ the word $d^*_{n,m}$ admits rotations $P \mathbin{\Vert} 10$ and $P \mathbin{\Vert} 01$ differing only in their final two letters.
+Applying $\varphi_{u,v}$ yields a universal divisibility relation.
+
+\begin{theorem}[Generalized morphic-Christoffel commutator divisibility]\label{thm:morphic-comm-dvd}
+\leanref{QuadraticReciprocityMorphic.lean:1998}{morphic_christoffel_commutator_dvd_ab}.
+Let $2 \le a < b$ with $\gcd(a,b)=1$, $d \ge 1$, $1 \le m < n$ with $\gcd(n,m)=1$, $q \ge 1$, and $u,v \in \{0,1\}^*$.
+Set $V := \varphi_{u,v}(d^*_{n,m})$ and assume $\ones(V) \ge 1$.
+If there exists a positive $(a,b,d)$-cycle with parity word $\rot^s(V^q)$, then $b^{\ones(V)} < a^{|V|}$ and the reduced denominator $D' := (a^{|V|} - b^{\ones(V)})/\gcd(a^{|V|} - b^{\ones(V)}, d)$ satisfies
+\begin{equation}\label{eq:Dprime-dvd-Gamma}
+  D' \;\big|\; |\Gab(u,v)|.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Stripping the shift $s$ and repetition $q$ via \Cref{prop:cycle-eq}(iv) yields a positive $(a,b,d)$-cycle with parity word $V = \varphi_{u,v}(d^*_{n,m})$.
+By the Christoffel swap-pair property, there exist $Q := \varphi_{u,v}(P)$ and shifts $t_1,t_2$ such that $\rot^{t_1} V = Q \mathbin{\Vert} u \mathbin{\Vert} v$ and $\rot^{t_2} V = Q \mathbin{\Vert} v \mathbin{\Vert} u$.
+Expanding via~\eqref{eq:wordCab-append} cancels $b^{\ones(u)+\ones(v)}\Cab(Q)$ identically, giving $\Cab(\rot^{t_1} V) - \Cab(\rot^{t_2} V) = a^{|Q|}\Gab(u,v)$.
+Since $D' \mid a^{|Q|} |\Gab(u,v)|$ and $\gcd(D', a) = 1$, cancelling $a^{|Q|}$ yields $D' \mid |\Gab(u,v)|$.
+\end{proof}
+
+\begin{corollary}[Unconditional Christoffel classifications for $b \equiv 1 \pmod 4$ and $7x+1$]\label{thm:b1mod4-christoffel}\label{thm:7x1-christoffel}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \leanref{QuadraticReciprocityMorphic.lean:2190}{christoffel_no_cycle_b_mod4_eq1}, \leanref{MainResults.lean:146}{main_christoffel_no_cycle_b_mod4_eq1}:
+  For every $b \equiv 1 \pmod 4$ (in particular $5x+1$), no positive $(2,b,1)$-cycle (not even $x_0 = 1$) has a parity word of the form $\rot^s((d^*_{n,m})^q)$ with $\gcd(n,m)=1$, $1 \le m < n$, and $q \ge 1$.
+  \item \leanref{QuadraticReciprocityMorphic.lean:2222}{christoffel_only_trivial_7x1}, \leanref{MainResults.lean:152}{main_christoffel_only_trivial_7x1}:
+  For $7x+1$, the only positive Christoffel cycle has $(n,m) = (3,1)$ (the trivial $1 \to 4 \to 2 \to 1$ cycle).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+With $u=1$ and $v=0$, we have $|\Gamma_{2,b}(1,0)| = 1$, so \Cref{thm:morphic-comm-dvd} forces $2^n - b^m = 1$.
+For $b \equiv 1 \pmod 4$ and $n \ge 2$, this is impossible since $2^n - b^m \equiv 3 \pmod 4$.
+For $b = 7$, the equation $2^n = 7^m + 1$ forces $2^n \equiv 1 \pmod 7$, hence $n = 3M$ with $M \ge 1$, and $7^m = (2^M - 1)((2^M)^2 + 2^M + 1)$.
+If $M \ge 2$, both factors exceed $1$ and divide $7^m$; thus $7 \mid 2^M - 1$ and $7 \mid (2^M)^2 + 2^M + 1 \equiv 3 \pmod 7$, a contradiction.
+Hence $M=1$ and $(n,m)=(3,1)$.
+\end{proof}
+
+Each of the five quadratic-reciprocity laws~\eqref{eq:qf-1}--\eqref{eq:qf-10} now produces infinite families of excluded morphic orbits on $5x+1$ and $3x+d$ (including $3x+1$).
+Together with three smooth, Catalan, and mod-$8$ templates on $7x+1$ and $3x+d$, this yields eleven unconditional map-family exclusions from ten distinct morphism templates.
+
+\begin{theorem}[Law 1 ($\chi_{-1}$): Infinite $5x+1$ sum-of-squares exclusions]\label{thm:5x1-morphic-sq}\label{thm:5x1-morphic-families}
+\leanref{QuadraticReciprocityMorphic.lean:2244}{morphic_5x1_no_cycle_of_sq_add_sq}, \leanref{QuadraticReciprocityMorphic.lean:2298}{exclusion_5x1_family_alpha}, \leanref{QuadraticReciprocityMorphic.lean:2342}{exclusion_5x1_family_beta}.
+Let $1 \le m < n$ with $\gcd(n,m)=1$, $q \ge 1$, and $s \in \NN$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Master criterion} \leanref{MainResults.lean:158}{main_morphic_5x1_no_cycle_of_sq_add_sq}: Whenever $|\Gamma_{2,5}(u,v)| = 2^i 5^j (x^2 + y^2)$ with $\gcd(x,y)=1$, no positive $5x+1$ cycle has parity word $\rot^s(\varphi_{u,v}(d^*_{n,m})^q)$ ($|V| \ge 2, \ones(V) \ge 1$).
+  \item \emph{Family $\alpha_k$ ($k \ge 0$; straddling $\log_5 2$ for $k \ge 1$, vacuous at $k=0$)} \leanref{QuadraticReciprocityMorphic.lean:2278}{commutatorGamma_5x1_alpha}, \leanref{MainResults.lean:167}{main_exclusion_5x1_family_alpha}: Taking $u = 1$ and $v_k = 010^{2k}$ (slope $\bigl[\frac{1}{2k+2}, 1\bigr]$) yields $|\Gamma_{2,5}(u, v_k)| = (2^{k+1})^2 + 1^2$, excluding all positive $5x+1$ cycles unconditionally.
+  \item \emph{Family $\beta_k$ ($k \ge 0$; straddling $\log_5 2$ for all $k \ge 0$)} \leanref{QuadraticReciprocityMorphic.lean:2322}{commutatorGamma_5x1_beta}, \leanref{MainResults.lean:173}{main_exclusion_5x1_family_beta}: Taking $u = 10$ and $v_k = 010010^{2k+1}$ (slope $\bigl[\frac{2}{2k+6}, \frac{1}{2}\bigr]$) yields $|\Gamma_{2,5}(u, v_k)| = (2^{k+3})^2 + 1^2$, excluding all positive $5x+1$ cycles unconditionally.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By \Cref{thm:morphic-comm-dvd}, $D = 2^{|V|} - 5^{\ones(V)} \mid 2^i 5^j (x^2 + y^2)$.
+Since $|V| \ge 2$, we have $D \equiv 3 \pmod 4$, yielding a prime $p \equiv 3 \pmod 4$ with $p \mid D$.
+Because $p \notin \{2,5\}$, we obtain $p \mid x^2 + y^2$ with $\gcd(x,y)=1$, contradicting Law~1~\eqref{eq:qf-1}.
+Evaluating~\eqref{eq:commutator-ab} gives $\Gamma_{2,5}(1, 010^{2k}) = (5 - 2^{2k+2})\cdot 1 - 3\cdot 2 = -((2^{k+1})^2 + 1^2)$ and $\Gamma_{2,5}(10, 010010^{2k+1}) = (25 - 2^{2k+6})\cdot 1 - 1\cdot 26 = -((2^{k+3})^2 + 1^2)$.
+\end{proof}
+
+\begin{theorem}[Unconditional exclusions via QR Laws 2, 3, 4, and 5 across $3x+d$ and $5x+1$]\label{thm:qr-laws-2345}
+Let $1 \le m < n$ with $\gcd(n,m)=1$, $q \ge 1$, and $s \in \NN$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Law 2 ($\chi_2$, $x^2 - 2y^2$) on $5x+1$ and $3x+d$ (including $3x+1$ and $3x+7$)} \leanref{QuadraticReciprocityMorphic.lean:2563}{commutatorGamma_law2}, \leanref{QuadraticReciprocityMorphic.lean:2584}{exclusion_5x1_law2_sub2sq}, \leanref{QuadraticReciprocityMorphic.lean:2625}{exclusion_3xd_law2_sub2sq}, \leanref{MainResults.lean:199}{main_exclusion_5x1_law2_sub2sq}, \leanref{MainResults.lean:206}{main_exclusion_3xd_law2_sub2sq}:
+  For every $k \ge 1$, set $u = 1$ and $v_k = 0^{2k+1}$.
+  Its slope interval $[0, 1]$ straddles $\log_b 2$ for every odd $b \ge 3$, and its exact commutator is
+  \[
+    \Gamma_{2,b}(1,\, 0^{2k+1}) = 1^2 - 2\,(2^k)^2, \qquad \gcd(1, 2^k) = 1.
+  \]
+  Whenever $m$ is odd ($\ones(V) = m$ odd, $|V| \ge 4$), no positive cycle with parity word $\rot^s(\varphi_{u,v_k}(d^*_{n,m})^q)$ exists for:
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=1.6em]
+    \item $5x+1$ ($D \equiv 3 \pmod 8$), or
+    \item $3x+d$ for every odd $d \ge 1$ free of primes $p \equiv 3,5 \pmod 8$ ($d \in \{1, 7, 17, 23, 31, 41, 47, \dots\}$, including $3x+1$ and $3x+7$, where $D \equiv 5 \pmod 8$ implies $D' \equiv 3 \text{ or } 5 \pmod 8$).
+  \end{enumerate}
+
+  \item \emph{Law 3 ($\chi_{-2}$, $x^2 + 2y^2$) on $3x+d$ for all weight parities (including $3x+1$)} \leanref{QuadraticReciprocityMorphic.lean:2683}{morphic_3xd_no_cycle_of_a2_plus_2b2}, \leanref{QuadraticReciprocityMorphic.lean:2732}{commutatorGamma_3xd_law3a}, \leanref{QuadraticReciprocityMorphic.lean:2752}{exclusion_3xd_law3a_plus2sq}, \leanref{QuadraticReciprocityMorphic.lean:2778}{commutatorGamma_3xd_law3b}, \leanref{QuadraticReciprocityMorphic.lean:2798}{exclusion_3xd_law3b_plus2sq}, \leanref{MainResults.lean:215}{main_morphic_3xd_no_cycle_of_a2_plus_2b2}, \leanref{MainResults.lean:226}{main_exclusion_3xd_law3a_plus2sq}, \leanref{MainResults.lean:234}{main_exclusion_3xd_law3b_plus2sq}:
+  Let $d \ge 1$ be odd and free of primes $p \equiv 5,7 \pmod 8$ ($d \in \{1, 3, 9, 11, 17, 19, 27, 33, 41, 43, \dots\}$, including $3x+1$).
+  Then any morphism $(u,v)$ with $|\Gamma_{2,3}(u,v)| = 2^i 3^j (x^2 + 2y^2)$ ($\gcd(x,y)=1$, $|V| \ge 3, \ones(V) \ge 1$) admits no positive $(2,3,d)$-cycle of word $\rot^s(\varphi_{u,v}(d^*_{n,m})^q)$.
+  In particular, both infinite families
+  \begin{align*}
+    \text{Family 3a:}\quad & u = 1,\; v_k = 0010^{2k} \quad (k \ge 0,\; \text{slope } \bigl[\tfrac{1}{2k+3}, 1\bigr] \ni \log_3 2 \;\forall\, k \ge 0),\\
+    \text{Family 3b:}\quad & u = 1,\; v_k = 0110^{2k} \quad (k \ge 0,\; \text{slope } \bigl[\tfrac{2}{2k+3}, 1\bigr] \ni \log_3 2 \;\forall\, k \ge 1;\; \text{vacuous at } k=0)
+  \end{align*}
+  satisfy $|\Gamma_{2,3}(u, v_k)| = 1^2 + 2\,(2^{k+1})^2$, unconditionally excluding all positive $3x+d$ cycles for both odd and even $r$.
+
+  \item \emph{Law 4 ($\chi_5$, $x^2 - 5y^2$) on $5x+1$} \leanref{QuadraticReciprocityMorphic.lean:2826}{commutatorGamma_5x1_law4}, \leanref{QuadraticReciprocityMorphic.lean:2863}{exclusion_5x1_law4_sub5sq}, \leanref{MainResults.lean:242}{main_exclusion_5x1_law4_sub5sq}:
+  For every $k \ge 0$, set $u = 01$ and $v_k = 0^{2k+1} 10$ (slope interval $\bigl[\frac{1}{2k+3}, \frac{1}{2}\bigr]$, straddling $\log_5 2 \approx 0.4307$ for every $k \ge 0$).
+  Then
+  \[
+    |\Gamma_{2,5}(01,\, 0^{2k+1} 10)| = 2\bigl((3\cdot 2^k)^2 - 5\cdot 1^2\bigr), \qquad \gcd(3\cdot 2^k, 1) = 1.
+  \]
+  Whenever $n - m$ is odd, $|V| = 2m + (2k+3)(n-m)$ is odd, so $D \equiv 2,3 \pmod 5$; hence no positive $5x+1$ cycle lies in this family.
+
+  \item \emph{Law 5 ($\chi_{10}$, $x^2 - 10y^2$) on $5x+1$ ($1$-bit shift dual of Law~4)} \leanref{QuadraticReciprocityMorphic.lean:2925}{commutatorGamma_5x1_law5}, \leanref{QuadraticReciprocityMorphic.lean:2950}{exclusion_5x1_law5_sub10sq}, \leanref{MainResults.lean:249}{main_exclusion_5x1_law5_sub10sq}:
+  For every $k \ge 1$, set $u = 01$ and $v_k = 0^{2k} 10$ (slope interval $\bigl[\frac{1}{2k+2}, \frac{1}{2}\bigr]$, straddling $\log_5 2$ for every $k \ge 1$).
+  This yields the factor-free identity
+  \[
+    \Gamma_{2,5}(01,\, 0^{2k} 10) = -\bigl((3\cdot 2^k)^2 - 10\cdot 1^2\bigr), \qquad \gcd(3\cdot 2^k, 1) = 1.
+  \]
+  Whenever $n$ is odd, $|V| = 2m + (2k+2)(n-m) \ge 6$ is even while $\ones(V) = n$ is odd, forcing $\chi_{10}(D) = -1$ and excluding all positive $5x+1$ cycles in this family.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In every case, \Cref{thm:morphic-comm-dvd} gives $D' \mid |\Gamma_{2,b}(u,v)|$ with $b^{\ones(V)} < 2^{|V|}$ and $\gcd(D', 2b) = 1$.
+
+For~(i), $C_{2,b}(1) = 1$ and $C_{2,b}(0^{2k+1}) = 0$, so~\eqref{eq:commutator-ab} gives $\Gamma_{2,b}(1, 0^{2k+1}) = 1 - 2^{2k+1} = 1^2 - 2(2^k)^2$.
+With $k \ge 1$ and $1 \le m < n$, we have $|V| = m + (2k+1)(n-m) \ge 4$ and $\ones(V) = m$ odd.
+For $b = 5$, $D = 2^{|V|} - 5^m \equiv 3 \pmod 8$.
+For $b = 3$, $D = 2^{|V|} - 3^m \equiv 5 \pmod 8$; since $g = \gcd(D,d)$ has no prime factor $\equiv 3,5 \pmod 8$, we get $g \equiv 1 \text{ or } 7 \pmod 8$, so $D' = D/g \equiv 5 \text{ or } 3 \pmod 8$.
+In either case, some odd prime $p \mid D'$ satisfies $p \equiv 3 \text{ or } 5 \pmod 8$.
+Since $p \mid |1^2 - 2(2^k)^2|$ and $\gcd(1,2^k)=1$, Law~2~\eqref{eq:qf-2} forces $p \equiv 1,7 \pmod 8$, a contradiction.
+
+For~(ii), with $|V| \ge 3$ and $d$ odd free of primes $\equiv 5,7 \pmod 8$, the proof of \Cref{thm:3xd-rot-diff} gives $D' \equiv 5 \text{ or } 7 \pmod 8$, yielding an odd prime $p \mid D'$ with $p \equiv 5,7 \pmod 8$.
+Because $p \notin \{2,3\}$, cancelling $2^i 3^j$ from $p \mid 2^i 3^j(x^2 + 2y^2)$ yields $p \mid x^2 + 2y^2$, contradicting Law~3~\eqref{eq:qf-m2}.
+For Families~3a and~3b, $C_{2,3}(1) = 1$, $C_{2,3}(0010^{2k}) = 4$ ($\ones = 1$), and $C_{2,3}(0110^{2k}) = 10$ ($\ones = 2$).
+Thus~\eqref{eq:commutator-ab} gives $(3 - 2^{2k+3})\cdot 1 - 1\cdot 4 = -(1 + 2^{2k+3})$ and $(9 - 2^{2k+3})\cdot 1 - 1\cdot 10 = -(1^2 + 2(2^{k+1})^2)$, with $|V| \ge 4$ for all $k \ge 0$.
+
+For~(iii), $C_{2,5}(01) = 2$ and $C_{2,5}(0^{2k+1}10) = 2^{2k+1}$, so~\eqref{eq:commutator-ab} gives
+\[
+  \Gamma_{2,5}(01, 0^{2k+1}10)
+  = (5 - 2^{2k+3})\cdot 2 - (5 - 4)\cdot 2^{2k+1}
+  = 10 - 18(2^k)^2
+  = -2\bigl((3\cdot 2^k)^2 - 5\bigr).
+\]
+Since $n-m$ is odd, $|V| = 2m + (2k+3)(n-m)$ is odd, whence $D = 2^{|V|} - 5^n \equiv 2^{|V|} \equiv 2,3 \pmod 5$.
+Therefore some prime $p \mid D$ satisfies $p \equiv 2,3 \pmod 5$.
+Since $\gcd(D, 2) = 1$, $p$ is odd (and $p \ne 5$); cancelling $2$ yields $p \mid (3\cdot 2^k)^2 - 5$, contradicting Law~4~\eqref{eq:qf-5}.
+
+For~(iv), shifting the leading zero run of $v_k$ by one bit gives $C_{2,5}(0^{2k}10) = 2^{2k}$ and
+\[
+  \Gamma_{2,5}(01, 0^{2k}10)
+  = (5 - 2^{2k+2})\cdot 2 - (5 - 4)\cdot 2^{2k}
+  = 10 - 9(2^k)^2
+  = -\bigl((3\cdot 2^k)^2 - 10\bigr).
+\]
+Because $k \ge 1$ and $n$ is odd, $|V| = 2m + (2k+2)(n-m) \ge 6$ is even while $\ones(V) = n$ is odd; hence $|V| \not\equiv \ones(V) \pmod 2$ and $\chi_{10}(D) = -1$.
+Thus some prime $p \mid D$ ($p \notin \{2,5\}$) satisfies $\chi_{10}(p) = -1$.
+Since $p \mid |(3\cdot 2^k)^2 - 10|$ and $\gcd(3\cdot 2^k, 1) = 1$, Law~5~\eqref{eq:qf-10} forces $\chi_{10}(p) = +1$, a contradiction.
+\end{proof}
+
+\begin{remark}[Exact $1$-bit shift duality between Law~4 and Law~5 on $5x+1$]\label{rem:law4-law5-duality}
+Parts~(iii) and~(iv) of \Cref{thm:qr-laws-2345} exhibit an exact arithmetic duality.
+Fixing $u = 01$ and shifting the leading zero run of $v_k$ by a single bit between $0^{2k+1}10$ and $0^{2k}10$ flips the parity of $|V|$ from odd to even; simultaneously, it transforms the commutator from $2((3\cdot 2^k)^2 - 5)$ (governed by $\chi_5$ modulo $5$) to $(3\cdot 2^k)^2 - 10$ (governed by $\chi_{10}$ modulo $40$).
+\end{remark}
+
+We also record a universal smooth commutator identity together with three further unconditional templates on $7x+1$ and $3x+d$.
+Although these three templates straddle $\log_b 2$ on finite sets of $k$, each straddling parameter still excludes infinitely many critical-straddling words as coprime $(n,m)$ varies.
+
+\begin{theorem}[Universal smooth commutator and $7x+1$ / $3x+d$ templates]\label{thm:7x1-morphic-families}\label{thm:3xd-morphic-family}
+For all coprime $1 \le m < n$, $q \ge 1$, $s \in \NN$, and $k \ge 0$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Universal smooth identity} \leanref{QuadraticReciprocityMorphic.lean:2102}{commutatorGammaAb_universal_smooth}:
+  For any $1 \le a < b$ and $k,t \ge 0$, $\Gab(1^{k+1} 0^t, 1^k 0^t) = -a^k b^k (a^t - 1)$.
+  \item \emph{$7x+1$ Mersenne-smooth template} \leanref{QuadraticReciprocityMorphic.lean:2363}{exclusion_7x1_mersenne_smooth}, \leanref{MainResults.lean:179}{main_exclusion_7x1_mersenne_smooth}:
+  With $u = 1^{k+1}0^3$ and $v = 1^k 0^3$, $|\Gamma_{2,7}(u,v)| = 2^k 7^{k+1}$ forces $D = 1$, contradicting \Cref{thm:7x1-christoffel}(ii) since $|V| \ge 7 > 3$.
+  This template straddles $\log_7 2 \approx 0.3562$ solely at $k=1$ ($\frac{1}{4} < \log_7 2 < \frac{2}{5}$), is sub-critical active at $k=0$, and is vacuous for $k \ge 2$.
+  \item \emph{$7x+1$ even-weight template} \leanref{QuadraticReciprocityMorphic.lean:2427}{exclusion_7x1_family_110k}, \leanref{MainResults.lean:185}{main_exclusion_7x1_family_110k}:
+  With $u = 110^k$ and $v = 0$, $\ones(V) = 2m$ is even, so $D = 2^{|V|} - 7^{2m} \equiv 7 \pmod 8$; this forces a prime $p \equiv 5,7 \pmod 8$ dividing $|\Gamma_{2,7}(110^k, 0)| = 9 = 3^2$, impossible.
+  The template straddles $\log_7 2$ for $k \in \{0,1,2,3\}$ and is sub-critical active for $k \ge 4$.
+  \item \emph{$3x+d$ smooth template} \leanref{QuadraticReciprocityMorphic.lean:2466}{exclusion_3xd_smooth_family}, \leanref{MainResults.lean:191}{main_exclusion_3xd_smooth_family}:
+  For every odd $d \ge 1$ free of primes $\equiv 5,7 \pmod 8$ ($d \in \{1, 3, 9, 11, 17, 19, 27, 33, 41, 43, \dots\}$), setting $u = 1^{k+1}0^2$ and $v = 1^k 0^2$ yields $|\Gamma_{2,3}(u,v)| = 2^k 3^{k+1}$, whereas $D' \equiv 5,7 \pmod 8$ and $\gcd(D',6)=1$, forcing $D'=1$, a contradiction.
+  It straddles $\log_3 2 \approx 0.6309$ solely at $k=3$ ($\frac{3}{5} < \log_3 2 < \frac{4}{6}$), is sub-critical active for $k \in \{0,1,2\}$, and is vacuous for $k \ge 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), we have $(b-a)\Cab(1^{k+1}0^t) = b^{k+1} - a^{k+1}$ and $(b-a)\Cab(1^k 0^t) = b^k - a^k$.
+Substituting into~\eqref{eq:commutator-ab} gives $(b-a)\Gab(u,v) = -(b-a) a^k b^k (a^t - 1)$.
+Setting $(a,b,t) = (2,7,3)$ gives $a^t - 1 = 7$ and $D \mid 2^k 7^{k+1}$, hence $D = 1$, which contradicts $|V| \ge 7$ via \Cref{thm:7x1-christoffel}(ii) and proves~(ii).
+For~(iii), $\Cab(110^k) = 9$ and $\Cab(0) = 0$ give $|\Gamma_{2,7}(110^k,0)| = 9$, while $2^{|V|} - 7^{2m} \equiv 7 \pmod 8$ forces a prime $p \equiv 5,7 \pmod 8$ dividing $9$, impossible.
+For~(iv), taking $(a,b,t)=(2,3,2)$ gives $D' \mid 2^k 3^{k+1}$ and $\gcd(D',6)=1$, so $D'=1$, contradicting $D' \equiv 5,7 \pmod 8$.
+\end{proof}
+
+\Cref{tab:morphic-families} collects all eleven unconditional map-family exclusions (ten distinct morphism templates) across $5x+1$, $7x+1$, and $3x+d$.
+The top eight rows activate all five quadratic-reciprocity laws and straddle $\log_b 2$ for infinitely many $k$, whereas the bottom three rows straddle $\log_b 2$ on finite $k$-sets.
+For each critical-straddling parameter $k$, the densities $\ones(V)/|V|$ of these non-Sturmian~\cite{Lothaire2002} morphic words are dense in an open neighborhood of $\log_b 2$ as coprime $m/n$ varies, yielding infinitely many excluded parity words of unbounded local-minimum count.
+
+\begin{table}[t]
+\centering
+\caption{Unconditional morphic-Christoffel exclusions on $a=2$ maps (\nolinkurl{QuadraticReciprocityMorphic.lean}). The top eight rows activate QR Laws~1--5 and straddle $\log_b 2$ for infinitely many $k$; the bottom three rows straddle $\log_b 2$ on finite $k$-sets.}
+\label{tab:morphic-families}
+\scriptsize
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Map & Morphism $(u, v)$ & Slope interval \& exact $k$-regime & $|\Gab(u,v)|$ & Parity/$d$ & Active QR law / mechanism \\
+\midrule
+$5x+1$ & $(1,\; 010^{2k})$ & $\bigl[\frac{1}{2k+2}, 1\bigr]$: $k\!\ge\!1$ (vac.\ $0$) & $(2^{k+1})^2\!+\!1$ & all $(n,m)$ & Law~1 ($\chi_{-1}$, $x^2+y^2$) \\
+$5x+1$ & $(10,\; 010010^{2k+1})$ & $\bigl[\frac{2}{2k+6}, \frac{1}{2}\bigr]$: $\forall\,k\!\ge\!0$ & $(2^{k+3})^2\!+\!1$ & all $(n,m)$ & Law~1 ($\chi_{-1}$, $x^2+y^2$) \\
+$5x+1$ & $(1,\; 0^{2k+1})$ & $[0, 1]$: $\forall\,k\!\ge\!1$ & $2(2^k)^2\!-\!1$ & odd $m$ & Law~2 ($\chi_2$, $x^2-2y^2$) \\
+$3x+d^\dagger$ & $(1,\; 0^{2k+1})$ & $[0, 1]$: $\forall\,k\!\ge\!1$ & $2(2^k)^2\!-\!1$ & odd $m,d^\dagger$ & Law~2 ($\chi_2$, $x^2-2y^2$) \\
+$3x+d^*$ & $(1,\; 0010^{2k})$ & $\bigl[\frac{1}{2k+3}, 1\bigr]$: $\forall\,k\!\ge\!0$ & $1\!+\!2(2^{k+1})^2$ & all, $d^*$ & Law~3 ($\chi_{-2}$, $x^2+2y^2$) \\
+$3x+d^*$ & $(1,\; 0110^{2k})$ & $\bigl[\frac{2}{2k+3}, 1\bigr]$: $k\!\ge\!1$ (vac.\ $0$) & $1\!+\!2(2^{k+1})^2$ & all, $d^*$ & Law~3 ($\chi_{-2}$, $x^2+2y^2$) \\
+$5x+1$ & $(01,\; 0^{2k+1}10)$ & $\bigl[\frac{1}{2k+3}, \frac{1}{2}\bigr]$: $\forall\,k\!\ge\!0$ & $2((3\!\cdot\!2^k)^2\!-\!5)$ & odd $n\!-\!m$ & Law~4 ($\chi_5$, $x^2-5y^2$) \\
+$5x+1$ & $(01,\; 0^{2k}10)$ & $\bigl[\frac{1}{2k+2}, \frac{1}{2}\bigr]$: $\forall\,k\!\ge\!1$ & $(3\!\cdot\!2^k)^2\!-\!10$ & odd $n$ & Law~5 ($\chi_{10}$, $x^2-10y^2$) \\
+\midrule
+$7x+1$ & $(1^{k+1}0^3,\; 1^k 0^3)$ & $\bigl[\frac{k}{k+3}, \frac{k+1}{k+4}\bigr]$: $k\!=\!1$ (sub.\ $0$; vac.\ $\ge\!2$) & $2^k \cdot 7^{k+1}$ & all $(n,m)$ & Catalan $2^{|V|}\!-\!7^r\!=\!1$ \\
+$7x+1$ & $(110^k,\; 0)$ & $\bigl[0, \frac{2}{k+2}\bigr]$: $k\!\le\!3$ (sub.\ $k\!\ge\!4$) & $9 = 3^2$ & even $\ones V$ & Mod-8 ($D\equiv 7\pmod 8$) \\
+$3x+d^*$ & $(1^{k+1}0^2,\; 1^k 0^2)$ & $\bigl[\frac{k}{k+2}, \frac{k+1}{k+3}\bigr]$: $k\!=\!3$ (sub.\ $0..2$; vac.\ $\ge\!4$) & $2^k \cdot 3^{k+1}$ & all, $d^*$ & Smooth ($D'\equiv 5,7\;(8)$) \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\raggedright\scriptsize In column~3, listed $k$-values straddle $\log_b 2$; sub.\ = sub-critical off-band active ($\max < \log_b 2$, non-vacuous); vac.\ = vacuous ($\min \ge \log_b 2$, no word satisfies $b^r < 2^N$).\quad $^*$Odd $d \ge 1$ free of primes $p \equiv 5,7 \pmod 8$: $d \in \{1,3,9,11,17,19,27,33,41,43,\dots\}$ (includes classic $3x+1$; excludes $d=5,7$).\quad $^\dagger$Odd $d \ge 1$ free of primes $p \equiv 3,5 \pmod 8$: $d \in \{1,7,17,23,31,41,47,\dots\}$ (includes classic $3x+1$ and $3x+7$).
+\end{table}
+
+% ============================================================================
+\section{Generalized \sfsec{CDE}, Metric Balls, and Sharpness}\label{sec:cde-balls}
+% ============================================================================
+
+Structured morphic orbits account for only a sparse collection of parity words.
+To handle arbitrary perturbations around the Christoffel class $[\dstar]$, the Complexity--Deficit Exclusion (\textsf{CDE}) method of~\cite{Yang2026BeyondChristoffel} extends to all coprime pairs $2 \le a < b$ and offsets $d \ge 1$.
+In particular, coupling generalized \textsf{CDE} with a discrete-torus deficit inequality surpasses the $o(\sqrt{r})$ local-defect barrier of Pang~\cite{Pang2026} and reaches unstructured metric balls of radius $\Theta(r^{2/3})$ and $\Theta(\sqrt{r})$.
+
+\subsection{Generalized Lemma~P, Lemma~C, Theorem~\sfsec{CDE}, and Quadratic Deficit~\sfsec{S4}}\label{sec:lemmaC-CDE}
+\begin{lemma}[Generalized Pigeonhole Lower Bound (Lemma~P) and Deficit Upper Bound (Lemma~C)]\label{lem:P-ab}\label{lem:C-ab}
+Let $a \ge 2$, $b \ge 2$, and $d \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Lemma~P} \leanref{GeneralizedCDEAndS4.lean:784}{lemma_P_pigeonhole_ab}: If $\gcd(a,b)=1$ and $(W,x)$ is a primitive $(a,b,d)$-cycle of period $N$ with $p_W^{\mathrm{cyc}}(L) < N$, then $x_{\max} := \max_{0 \le t < N} x_t \ge a^L$.
+  \item \emph{Lemma~C} \leanref{GeneralizedCDEAndS4.lean:1032}{lemma_C_deficit_bound_ab}, \leanref{MainResults.lean:24}{main_lemma_C_deficit_bound_ab}: For any word $W \in \Dnr$ ($N \ge 1$) satisfying $b^r \le a^N$ and every shift $s \in \NN$,
+  \begin{equation}\label{eq:lemma-C-ab}
+    \Cab(\rot^s W) \le r \cdot a^{N-1} \cdot b^{\defm(W)}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), the condition $p_W^{\mathrm{cyc}}(L) < N$ produces indices $0 \le s_1 < s_2 < N$ whose rotations share a length-$L$ prefix $u$.
+Unrolling~\eqref{eq:abd-step} for $L$ steps and subtracting gives $a^L |x_{s_1+L} - x_{s_2+L}| = b^{\ones(u)} |x_{s_1} - x_{s_2}|$.
+Since $\gcd(a,b)=1$ and primitivity ensures $x_{s_1} \ne x_{s_2}$, we get $a^L \mid |x_{s_1} - x_{s_2}| \ne 0$, whence $x_{\max} > |x_{s_1} - x_{s_2}| \ge a^L$.
+
+For~(ii), let $0 \le i_0 < \dots < i_{r-1} < N$ be the $1$-bit positions of $\rot^s W$ and set $\Delta := \defm(W)$.
+Applying~\eqref{eq:defm} at prefix length $i_m + 1$ gives $(i_m + 1)r \le N(m + 1 + \Delta)$, or equivalently $(r - 1 - m)N \le \Delta N + (N - 1 - i_m)r$.
+Exponentiating with base $b \ge 2$ and substituting $b^r \le a^N$ yields $(a^{i_m} b^{r-1-m})^N \le a^{i_m N} b^{\Delta N} (b^r)^{N-1-i_m} \le (a^{N-1} b^\Delta)^N$.
+Taking $N$-th roots and summing over $m=0,\dots,r-1$ proves~\eqref{eq:lemma-C-ab}.
+\end{proof}
+
+Applying~\Cref{prop:cycle-eq}(i) at a shift $j_{\max}$ realizing $x_{\max}$ immediately combines Lemma~P and Lemma~C.
+
+\begin{theorem}[Generalized Complexity--Deficit Exclusion (\textsf{CDE})]\label{thm:CDE-ab}
+\leanref{GeneralizedCDEAndS4.lean:1138}{theorem_CDE_param_ab}, \leanref{GeneralizedCDEAndS4.lean:1189}{theorem_CDE_largeN_ab}, \leanref{MainResults.lean:38}{main_theorem_CDE_param_ab}.
+Let $2 \le a < b$ with $\gcd(a,b)=1$, $d \ge 1$, and let $(W,x)$ be a primitive $(a,b,d)$-cycle with $1 \le r < N$.
+If $a^{N-1} \le F(a^N - b^r)$ and $F d r b^{\defm(W)} < a^L$, then $p_W^{\mathrm{cyc}}(L) = N$.
+Off-band ($a b^r \le a^N$), the choice $F = 1$ holds unconditionally.
+\end{theorem}
+
+\begin{theorem}[Discrete-Torus Quadratic Deficit Inequality (\textsf{S4})]\label{thm:S4}
+\leanref{GeneralizedCDEAndS4.lean:1766}{deficitMinus_sq_le_two_deltaCyc}, \leanref{MainResults.lean:48}{main_theorem_S4_quadratic_deficit}.
+For every binary word $W \in \Dnr$ with $1 \le r < N$,
+\begin{equation}\label{eq:S4}
+  (\defm(W) - 1)^2 \le 2\,\dcyc([W], [\dstar]).
+\end{equation}
+\end{theorem}
+
+A complete proof of \Cref{thm:S4} (the discrete-torus counterpart of Ross's $1$D Gagliardo--Nirenberg interpolation~\cite[Proposition~1.2]{Ross2011}, introduced for $3x+1$ in~\cite{Yang2026BeyondChristoffel}) is given in \Cref{app:S4-proof}.
+
+\subsection{Generalized metric-ball exclusions \sfsec{T5} and \sfsec{T6}, Rhin witnesses, and Obstructions~2--3}\label{sec:T5-T6}
+We parameterize polynomial irrationality measures and subexponential two-logarithm bounds explicitly as
+\begin{align}
+  \mathrm{PolyMeas}(a,b;\mu,C) &:\iff \forall\, N \ge 2,\; r \ge 1,\; b^r < a^N \implies a^N \le C N^\mu (a^N - b^r), \label{eq:poly-meas}\\
+  \mathrm{SubexpMeas}(a,b;C) &:\iff \forall\, N \ge 2,\; r \ge 1,\; b^r < a^N \implies a^N \le a^{C (\bitlen N)^2} (a^N - b^r). \label{eq:subexp-meas}
+\end{align}
+Set $M_{\mathrm{poly}}(b,d,\mu,C,r) := 2 + \bitlen(C) + \bitlen(d) + \mu(\bitlen(\bitlen(b)) + \bitlen(r)) + \bitlen(r)$.
+Inside the $L^1$ cyclic swap ball $\mathcal{B}_{L^1}(k;N,r) := \{W \in \Dnr : \dcyc([W],[\dstar]) \le k\}$, every word satisfies $p_W^{\mathrm{cyc}}(L) \le (k+1)(L+1)$ and, by~\eqref{eq:S4}, $\defm(W) \le 1 + \natsqrt(2k)$.
+Similarly, inside the $L^0$ cyclic Hamming ball $\mathcal{B}_{L^0}(h;N,r) := \{W \in \Dnr : \dham([W],[\dstar]) \le h\}$, we have $p_W^{\mathrm{cyc}}(L) \le (h+1)L + 1$ and $\defm(W) \le 1 + \lfloor h/2 \rfloor$.
+
+\begin{theorem}[Generalized $L^1$ Swap Ball (\textsf{T5}) and $L^0$ Hamming Ball (\textsf{T6}) Exclusions]\label{thm:T5-gen}\label{thm:T6-gen}
+Assume $\mathrm{PolyMeas}(a,b;\mu,C)$ with $2 \le a < b$ and $d \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Theorem~\textsf{T5} ($L^1$ swap ball $\sim 2^{-1/3}r^{2/3}$)} \leanref{MetricBallsAndSharpness.lean:620}{theorem_T5_offband_ab}, \leanref{MetricBallsAndSharpness.lean:668}{theorem_T5_irrationality_ab}, \leanref{MetricBallsAndSharpness.lean:772}{theorem_T5_nonprimitive_ab}, \leanref{MainResults.lean:53}{main_theorem_T5_irrationality_ab}, \leanref{MainResults.lean:62}{main_theorem_T5_nonprimitive_ab}:
+  No primitive $(a,b,d)$-cycle with $r \ge 8$ lies in $\mathcal{B}_{L^1}(k;N,r)$ whenever $A := \lfloor(M_{\mathrm{poly}}(b,d,\mu,C,r)+3)/3\rfloor$ satisfies $A + 1 < \natcbrt(2r)$ and
+  \begin{equation}\label{eq:T5-radius}
+    k \le \left\lfloor \frac{(\natcbrt(2r) - A)^2}{2} \right\rfloor - 1
+    \quad \Bigl(\sim 2^{-1/3}\, r^{2/3} - O_{b,d,\mu,C}(r^{1/3}\log r)\Bigr).
+  \end{equation}
+  Off-band ($a b^r \le a^N$), the same leading constant $2^{-1/3}$ holds unconditionally.
+  Moreover, when $a \nmid d$, non-primitive cycles are also excluded provided that every common divisor $q \mid \gcd(N,r)$ ($N = q p, r = q r'$) satisfies $r' \ge 8$ and~\eqref{eq:T5-radius} at $(r', \lfloor k/q \rfloor)$.
+  \item \emph{Theorem~\textsf{T6} ($L^0$ Hamming ball $\sim \sqrt{2r}$)} \leanref{MetricBallsAndSharpness.lean:955}{theorem_T6_offband_ab}, \leanref{MetricBallsAndSharpness.lean:979}{theorem_T6_irrationality_ab}, \leanref{MetricBallsAndSharpness.lean:1037}{theorem_T6_nonprimitive_ab}, \leanref{MainResults.lean:71}{main_theorem_T6_irrationality_ab}, \leanref{MainResults.lean:79}{main_theorem_T6_nonprimitive_ab}:
+  No primitive $(a,b,d)$-cycle with $r \ge 4$ lies in $\mathcal{B}_{L^0}(h;N,r)$ whenever
+  \begin{equation}\label{eq:T6-radius}
+    h + M_{\mathrm{poly}}(b,d,\mu,C,r) + 3 \le \natsqrt(2r)
+    \quad \Bigl(\sim \sqrt{2r} - O_{b,d,\mu,C}(\log r)\Bigr).
+  \end{equation}
+  Off-band, the leading constant $\sqrt{2}$ holds unconditionally.
+  When $a \nmid d$, non-primitive cycles are excluded whenever~\eqref{eq:T6-radius} holds at $(r', \lfloor h/q \rfloor)$ for every $q \mid \gcd(N,r)$.
+  \item \emph{Rhin~(1987) / Simons--de~Weger~(2005) $(\mu=14, C=458)$ derivation and tight-critical-line non-primitive witnesses} \leanref{MetricBallsAndSharpness.lean:855}{theorem_T5_nonprimitive_hsub_witness}, \leanref{MetricBallsAndSharpness.lean:1105}{theorem_T6_nonprimitive_hsub_witness}, \leanref{MainResults.lean:395}{main_theorem_T5_nonprimitive_hsub_witness}, \leanref{MainResults.lean:402}{main_theorem_T6_nonprimitive_hsub_witness}:
+  By Rhin~\cite{Rhin1987}, as made explicit by Simons and de~Weger~\cite[Lemma~12]{SimonsDeWeger2005}, every $(N,r)$ with $3^r < 2^N$ ($r \ge 1$) satisfies $\Lambda := N\ln 2 - r\ln 3 > e^{-13.3(0.46057 + \ln r)} > (457.4104)^{-1} r^{-13.3}$.
+  Passing to $2^N/(2^N - 3^r) = (1 - e^{-\Lambda})^{-1}$ gives $< (1 - e^{-1})^{-1} < 2 < 458 N^{14}$ when $\Lambda > 1$.
+  When $0 < \Lambda \le 1$, concavity of $1 - e^{-x}$ yields $(1 - e^{-\Lambda})^{-1} \le (1 - e^{-1})^{-1} \Lambda^{-1} < 1.5820 \cdot 457.4104\, r^{13.3} < 458 N^{14}$ for all $N \ge 2$ (since $r < N$ and $2^{0.7} \approx 1.6245 > 1.5820 \approx (1 - e^{-1})^{-1}$).
+  Hence $\mathrm{PolyMeas}(2,3; 14, 458)$ holds uniformly for all $N \ge 2$.
+  Setting $r_0 := 2^{31} = 2{,}147{,}483{,}648$ and $p_0 := 3{,}403{,}681{,}053$ ($\gcd(p_0, r_0)=1$), the $2$-fold non-primitive pair $N = 2 p_0$, $r = 2 r_0$ lies on the tight critical line ($1 < 2^N / 3^r \approx 1.01133 < 2$, checked to 100 digits in \texttt{tools/audit\_lmn\_and\_cycles.py}).
+  Under $(\mu, C) = (14, 458)$, Lean certifies the full common-divisor hypothesis ($q \in \{1,2\}$) at $k = 1{,}000{,}000$ for \textsf{T5} and $h = 90{,}000$ for \textsf{T6}.
+  For general coprime pairs $(a,b) \ge 2$ (such as $(2,5)$, $(2,7)$, and $(3,5)$), linear-forms bounds due to Feldman~\cite{Feldman1968}, Baker~\cite{Baker1975}, Baker--W\"ustholz~\cite{BakerWustholz1993}, and Matveev~\cite{Matveev2000} do furnish effective polynomial measures $\mathrm{PolyMeas}(a,b;\mu,C)$.
+  However, their exponents reach $\mu(a,b) \sim 10^9 \ln a \ln b$ (yielding thresholds $\gtrsim \exp(10^8)$), in contrast to Pad\'e-type measures such as Rhin's $\mu = 13.3$ on $(2,3)$.
+  In \Cref{sec:lmn-steiner}, we therefore pair these bounds with subexponential LMN/Laurent downgrades and give concrete Laurent $C=30$ non-primitive witnesses on $(2,5)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Unified proof of \Cref{thm:T5-gen}]
+Off-band ($a b^r \le a^N$), taking $F=1$ gives $a^2 F d r < b^{M_{\mathrm{poly}}}$.
+In the critical band ($b^r < a^N < a b^r$), we have $N \le \bitlen(b)\, r$, and~\eqref{eq:poly-meas} yields $F = C N^\mu$ with $a^2 F d r < b^{M_{\mathrm{poly}}}$.
+For~\textsf{T5}, put $u := \natcbrt(2r) - A \ge 2$.
+Then $2(k+1) \le u^2$ gives $\natsqrt(2k) < u$, so $2(k+1)(M_{\mathrm{poly}} + 1 + \natsqrt(2k)) \le u^2(u + 3A) \le (u+A)^3 \le 2r$.
+Choosing $L := \lfloor(N-1)/(k+1)\rfloor - 1 \ge 1$ ensures $p_W^{\mathrm{cyc}}(L) \le (k+1)(L+1) < N$ and $N \le (k+1)(L+2)$.
+Thus $(b^{M_{\mathrm{poly}} + 1 + \natsqrt(2k)})^{k+1} \le b^r < a^N \le (a^{L+2})^{k+1}$, and taking $(k+1)$-st roots yields $F d r\, b^{\defm(W)} < a^L$, contradicting \Cref{thm:CDE-ab}.
+For~\textsf{T6}, setting $L := \lfloor(N-2)/(h+1)\rfloor \ge 1$ gives $p_W^{\mathrm{cyc}}(L) < N$, $N \le (h+1)(L+2)$, and $2(h+1)(M_{\mathrm{poly}} + 1 + \lfloor h/2 \rfloor) \le (h + M_{\mathrm{poly}} + 2)^2 \le 2r$, again contradicting \Cref{thm:CDE-ab}.
+Finally, the non-primitive extensions combine \Cref{prop:cycle-eq}(iv) with the $q$-scaling of $\dcyc$ and $\dham$ under word repetition.
+\end{proof}
+
+\begin{theorem}[Obstruction 2 (Bidirectional incomparability) and Obstruction 3 (Exponent sharpness)]\label{thm:obst2-incomp}\label{thm:obst3-sharpness}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Obstruction~2 ($L^1$ vs.\ $L^0$ incomparability)} \leanref{MetricBallsAndSharpness.lean:1225}{two_ball_incomparability_ab}, \leanref{MainResults.lean:87}{main_two_ball_incomparability_ab}:
+  Let $B \ge 4$, $t \ge 4$ ($N = Bt, r = t$), and let $1 \le k \le t/2$, $h < 2k$, and $2 \le m \le \min(t,h)/2$ satisfy $2k < (m-1)^2$ (for example, $k = \Theta(t^{2/3})$ and $h, m = \Theta(\sqrt{t})$).
+  Writing $u_0 = 10^{B-1}$, $m_1 = 010^{B-2}$, $z_B = 0^B$, and $o_2 = 110^{B-2}$, the words
+  \[
+    W_1 := m_1^k \mathbin{\Vert} u_0^{t-k} \in \mathcal{B}_{L^1}(k;N,r) \setminus \mathcal{B}_{L^0}(h;N,r), \qquad
+    W_2 := z_B^m \mathbin{\Vert} o_2^m \mathbin{\Vert} u_0^{t-2m} \in \mathcal{B}_{L^0}(h;N,r) \setminus \mathcal{B}_{L^1}(k;N,r)
+  \]
+  witness bidirectional incomparability of the two metric balls.
+  \item \emph{Obstruction~3 ($2/3$ and $1/2$ unimprovable under generalized \textsf{CDE})} \leanref{MetricBallsAndSharpness.lean:3436}{obstruction3_generalized_cde_sharpness_ab}, \leanref{MainResults.lean:97}{main_obstruction3_generalized_cde_sharpness_ab}:
+  For all $2 \le a < b$, $d \ge 1$, $B \ge 8$ with $b < a^B$ (e.g.\ $B = 8$ covers $(2,3),(2,5),(2,7),(3,5)$ uniformly), and $M \ge \max(2\,\bitlen(B) + 32,\, 4B)$:
+  \begin{itemize}[leftmargin=1.4em]
+    \item there exists $W \in \mathcal{B}_{L^1}(k;N,r)$ with $N = Br$, $r \in [2M^3, 9M^3]$, $b^r < a^N$, and $k \le 4400 B^3 M^2 = O_B(r^{2/3})$ such that every $F \ge 1, L \ge 1$ satisfying $F d r b^{\defm(W)} < a^L$ already has $p_W^{\mathrm{cyc}}(L) = N$;
+    \item there exists $W \in \mathcal{B}_{L^0}(h;N,r)$ with $N = Br$, $r \in [2M^4, 9M^4]$, $b^r < a^N$, and $h \le 140 B M^2 = O_B(\sqrt{r})$ such that every $F \ge 1, L \ge 1$ satisfying $F d r b^{\defm(W)} < a^L$ already has $p_W^{\mathrm{cyc}}(L) = N$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(i), note that $d^*_{Bt,t} = u_0^t$.
+The word $W_1$ performs $k$ disjoint swaps yet differs from every rotation of $u_0^t$ in at least $2k > h$ positions.
+Conversely, $W_2$ flips $2m \le h$ bits yet begins with $z_B^m$, forcing $\defm(W_2) \ge m$; by \Cref{thm:S4}, we obtain $2\dcyc \ge (m-1)^2 > 2k$.
+
+For~(ii), fix a scale parameter $S \in \{1, M\}$ ($S=1$ for $L^1$, $S=M$ for $L^0$), frame width $w := \bitlen(BSM) + 8$, cutoff $L_{\mathrm{cut}} := 2 L_0 := 2(8SM+32)B \le 20 BSM$, and $K := 2 g_0 (w+1) \in [L_{\mathrm{cut}}, 22 BSM]$ ($2g_0 \le 2^w$).
+Using fixed-weight $B$-ary block codes $\mathrm{enc}_A : \{0,1,2\} \to \{0,1\}^B$ (weight $2$), $\mathrm{enc}_B : \{0,1,2\} \to \{0,1\}^{4B}$ (weight $2$), and $\mathrm{enc}_2 : \{0,1\} \to \{0,1\}^B$ ($0 \mapsto u_0, 1 \mapsto m_1$), form $W_{\mathrm{ext}} := \mathrm{reg}_{1A} \mathbin{\Vert} \mathrm{reg}_{1B} \mathbin{\Vert} \mathrm{reg}_2$.
+Here $\mathrm{reg}_{1A}$ (length $KB$, weight $2K$) and $\mathrm{reg}_{1B}$ (length $2KB$, weight $K$) encode binary-framed counter indices, while $\mathrm{reg}_2$ (length $r_{\mathrm{rc}} B$, weight $r_{\mathrm{rc}} \in [2SM^3, 6SM^3]$) encodes a two-pulse ruler across all $M^2$ pairs $(u,v) \in \{0,\dots,M-1\}^2$ via $2M^2+1$ copies of $m_1$.
+Then $N = Br$ and $b^r < (a^B)^r = a^N$.
+Rotating $\mathrm{reg}_{1B}$ to the front gives $\defm(W_{\mathrm{ext}}) \ge K \ge L_{\mathrm{cut}}$, so any \textsf{CDE} trigger $F d r b^{\defm} < a^L$ forces $L \ge L_{\mathrm{cut}}$.
+Because the three regions have pairwise disjoint $12B$-subwindow weight bands ($\ge 22$, $[11,14]$, $\le 10$) and lengths exceeding $L_{\mathrm{cut}}$, every length-$L_{\mathrm{cut}}$ cyclic window contains a single-region half of length $L_0$.
+That half uniquely recovers the cyclic shift via its counter frame or ruler pair, giving $p_{W_{\mathrm{ext}}}^{\mathrm{cyc}}(L) = N$.
+Finally, $\dham(W_{\mathrm{ext}}, u_0^r) \le 6K + 4M^2 + 2$ and $\dcyc([W_{\mathrm{ext}}],[u_0^r]) \le 9BK^2 + 2M^2 + 1$, yielding $k \le 4400 B^3 M^2$ ($S=1$) and $h \le 140 B M^2$ ($S=M$).
+\end{proof}
+
+% ============================================================================
+\section{Full Critical Entropy and the \sfsec{CDE} Ceiling}\label{sec:entropy-ceiling}
+% ============================================================================
+
+Every metric ball in \Cref{sec:cde-balls} has zero topological entropy.
+However, the critical-entropy construction of~\cite{Yang2026BeyondChristoffel} extends to the unified slope band $r/N \in [2/7, 5/7]$, which simultaneously contains the critical slopes of $(2,3)$ ($0.6309$), $(2,5)$ ($0.4307$), $(2,7)$ ($0.3562$), and $(3,5)$ ($0.6826$).
+On this band, an explicit witness family achieves full critical binary entropy $\Hbin(\log_b a)$ without any $O(\log N)$ loss, matched by a $2^{-\Theta(N^{1/3})}$ ceiling on all \textsf{CDE}-reachable words.
+
+\subsection{Martingale corridor and unified witness family \texorpdfstring{$\FCsharp(c; N, r)$}{FC-sharp(c; N, r)}}\label{sec:FC-sharp}
+For $M \ge 2$ and $0 \le s \le M$, call $u \in \mathcal{D}_{M,s}$ a \emph{corridor word} if every prefix $u_{[0,t)}$ ($0 \le t \le M$) obeys $|M\,\ones(u_{[0,t)}) - s t| \le M(\natsqrt(M) + 2)$.
+
+\begin{lemma}[Sampling-without-replacement martingale corridor]\label{lem:martingale-corridor}
+\leanref{FullEntropyAndCeiling.lean:1315}{corridor_words_card_ge_half}.
+For every $M \ge 2$ and every $0 \le s \le M$,
+\[
+  \binom{M}{s} \le 2 \cdot \bigl|\{u \in \mathcal{D}_{M,s} : u \text{ is a corridor word}\}\bigr|.
+\]
+\end{lemma}
+
+A complete proof of \Cref{lem:martingale-corridor} via exact hypergeometric variance, division-free Doob fiber orthogonality, and reversal symmetry (originally formulated for $3x+1$ in~\cite{Yang2026BeyondChristoffel}) appears in \Cref{app:corridor-proof}.
+
+Let $K := \natcbrt(N)$ and choose an integer $c \ge 1$ with $2 b^8 \le a^c$.
+Concretely, the four benchmark base pairs admit
+\begin{equation}\label{eq:base-c-constants}
+  (2,3): c = 14,\qquad (2,5): c = 20,\qquad (2,7): c = 24,\qquad (3,5): c = 13.
+\end{equation}
+Write $N = K M + R$ with $M = \lfloor N/K \rfloor$ and $0 \le R < K$, and define $\FCsharp(c;N,r) \subseteq \Dnr$ to consist of all primitive words $W \in \Dnr$ satisfying three conditions:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item each block $u_j := W_{[jM,(j+1)M)}$ ($0 \le j < K$) is a corridor word of its own weight $s_j = \ones(u_j)$;
+  \item the macro-drift satisfies $|K\sum_{j<t} s_j - t r_{\mathrm{main}}| \le K B$ for all $0 \le t \le K$, where $r_{\mathrm{main}} = r - \ones(W_{[KM,N)})$ and $B := 2(\natsqrt(M)+1) + 2$;
+  \item the first two blocks share their length-$cK$ prefix: $W_{[0,cK)} = W_{[M, M+cK)}$.
+\end{enumerate}
+Condition~(c) directly forces $p_W^{\mathrm{cyc}}(cK) < N$, whereas~(a) and~(b) imply $\defm(W) \le 8K + 16$ whenever $K \ge 4$.
+
+\begin{theorem}[Generalized full critical entropy $\FCsharp(c; N, r)$ with zero $O(\log N)$ loss]\label{thm:FC-sharp-gen}
+Let $2 \le a < b$ with $\gcd(a,b)=1$, $d \ge 1$, and $c \ge 1$ with $2 b^8 \le a^c$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Sharp cardinality lower bound} \leanref{FullEntropyAndCeiling.lean:3014}{familyCSharpGen_card_lower_bound}, \leanref{MainResults.lean:258}{main_familyCSharpGen_card_lower_bound}:
+  For every $N \ge 27{,}000$ with $c \le K = \natcbrt(N)$ and $4(c+15) \le K^2$ (note that $c+1 \le K$ holds automatically for $c \le 29$ once $N \ge 27{,}000$), and every $r$ in the unified band $2N \le 7r \le 5N$,
+  \begin{equation}\label{eq:FC-card-lb}
+    \binom{N}{r} \le \bigl|\FCsharp(c; N, r)\bigr| \cdot 2^{(c + 11)\, \natcbrt(N)}.
+  \end{equation}
+  Along the critical line $r = \lfloor N \log_b a \rfloor$ for any $(a,b)$ with $\log_b a \in (2/7, 5/7)$,
+  \[
+    \lim_{N\to\infty}\frac{1}{N}\log_2 \bigl|\FCsharp(c;N,r)\bigr| = \Hbin(\log_b a),
+  \]
+  yielding $0.9500$, $0.9861$, $0.9395$, and $0.9015$ for $(2,3)$, $(2,5)$, $(2,7)$, and $(3,5)$.
+  \item \emph{Exclusion under polynomial or subexponential measures} \leanref{FullEntropyAndCeiling.lean:3562}{theorem_familyCSharpGen_irrationality_ab}, \leanref{FullEntropyAndCeiling.lean:3595}{theorem_familyCSharpGen_subexp_ab}, \leanref{MainResults.lean:265}{main_familyCSharpGen_irrationality_ab}, \leanref{MainResults.lean:275}{main_familyCSharpGen_subexp_ab}:
+  No primitive $(a,b,d)$-cycle lies in $\FCsharp(c;N,r)$ whenever $K \ge \max(4, c+1)$ and either $\mathrm{PolyMeas}(a,b;\mu,C)$ holds with $C N^\mu d r b^{16} < 2^K$, or $\mathrm{SubexpMeas}(a,b;C)$ holds with $a^{C(\bitlen N)^2} d r b^{16} < 2^K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(ii), the bounds $\defm(W) \le 8K + 16$ and $2b^8 \le a^c$ yield $F d r\, b^{\defm(W)} \le (F d r b^{16})(b^8)^K < 2^K (b^8)^K \le a^{cK}$ (with $F = C N^\mu$ or $a^{C(\bitlen N)^2}$).
+By \Cref{thm:CDE-ab}, this forces $p_W^{\mathrm{cyc}}(cK) = N$, contradicting condition~(c).
+
+For~(i), Vandermonde convolution selects a tail weight $r_{\mathrm{tail}} \in \{0,\dots,R\}$ maximizing $\binom{KM}{r-r_{\mathrm{tail}}}\binom{R}{r_{\mathrm{tail}}}$.
+This costs a factor of at most $R+1$ and places $r_{\mathrm{main}} := r - r_{\mathrm{tail}}$ in the quarter-band $[1/4,3/4]$ of $D := KM$.
+On $[1/4,3/4]$, we have $D^2 \le 6 r_{\mathrm{main}} Q_0$ with $Q_0 := D - r_{\mathrm{main}}$, and the binomial weights $w(s) := \binom{M}{s} r_{\mathrm{main}}^s Q_0^{M-s}$ satisfy $V = M r_{\mathrm{main}} Q_0$ and fourth central moment $M_4 \le 3 V^2 D^M$.
+Two applications of Cauchy--Schwarz give the two-sided integer mass lower bounds $D^M \le 24 \sum_{0 \le y_s \le T} w(s)$ and $D^M \le 24 \sum_{-T \le y_s \le 0} w(s)$, where $y_s := Ds - M r_{\mathrm{main}}$ and $T := 2D(\natsqrt(M)+1)$.
+We fix the first two block weights to $a_0 := \lfloor r_{\mathrm{main}}/K \rfloor$ and choose $s_2,\dots,s_{K-2}$ by sign-steered dynamic programming (costing $24^{K-3}$, with the final weight $s_{K-1}$ matched at cost $(M+1)2^{B+1}$).
+Applying \Cref{lem:martingale-corridor} to each block (cost $2^K$) and Cauchy--Schwarz to collide the length-$cK$ prefixes of the first two blocks (cost $2^{cK}$) produces a pre-family $\mathcal{P}$ satisfying
+\[
+  \binom{N}{r} \le |\mathcal{P}| \cdot (R+1) \cdot 4(M+1)^3 \cdot 24^{K-3} \cdot 2^{B+1} \cdot 2^{(c+1)K}.
+\]
+Since $K \ge 30$ absorbs the polynomial factors into $2^{2K}$, twice the total loss is at most $2^{(c+11)K}$.
+Subtracting the at most $N 2^{\lfloor N/2 \rfloor}$ non-primitive words gives~\eqref{eq:FC-card-lb}.
+\end{proof}
+
+\subsection{Obstruction 4: Closed \texorpdfstring{$2^{-\Theta(N^{1/3})}$}{2\textasciicircum(-Theta(N\textasciicircum(1/3)))} \sfsec{CDE} capability ceiling and \texorpdfstring{$o(1)$}{o(1)} density}\label{sec:obst4-ceiling}
+Call a word $W \in \Dnr$ \emph{idealized $(a,b)$-\textsf{CDE}-reachable} ($F=1, d=1$) if there exists $L \ge 1$ with $b^{\defm(W)} < a^L$ and $p_W^{\mathrm{cyc}}(L) < N$, and let $\mathcal{R}_{a,b}(N,r) \subseteq \Dnr$ denote the set of all such words.
+
+\begin{theorem}[Obstruction 4: Closed $2^{-\Theta(N^{1/3})}$ \textsf{CDE} ceiling and $o(1)$ density]\label{thm:obst4-ceiling}
+\leanref{FullEntropyAndCeiling.lean:4386}{cde_cube_root_ceiling_ab}, \leanref{FullEntropyAndCeiling.lean:4494}{familyCSharpGen_two_sided_ceiling_ab}, \leanref{MainResults.lean:285}{main_cde_cube_root_ceiling_ab}, \leanref{MainResults.lean:293}{main_familyCSharpGen_two_sided_ceiling_ab}.
+Let $2 \le a < b$, $N \ge 27$, and $N \le 4r \le 3N$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Universal \textsf{CDE} ceiling:}
+  \begin{equation}\label{eq:cde-ceiling-ab}
+    2^{\lfloor \natcbrt(N)/99 \rfloor}\, \bigl|\mathcal{R}_{a,b}(N,r)\bigr|
+    \le \left(\frac{N(N-1)}{2} + 1\right)(N + 1) \binom{N}{r}.
+  \end{equation}
+  \item \emph{Two-sided closure of $\FCsharp$:} Whenever $2 b^8 \le a^c$, $N \ge 27{,}000$, $c+1 \le K = \natcbrt(N)$, $4(c+15) \le K^2$, $b^{16} < 2^K$, and $2N \le 7r \le 5N$,
+  \[
+    2^{-(c+11) K} \binom{N}{r}
+    \;\le\; \bigl|\FCsharp(c; N, r)\bigr|
+    \;\le\; \left(\frac{N(N-1)}{2} + 1\right)(N + 1)\, 2^{-\lfloor K/99 \rfloor} \binom{N}{r}.
+  \]
+  Hence $|\FCsharp(c;N,r)| / \binom{N}{r} = 2^{-\Theta_{a,b}(N^{1/3})} = o(1)$: $\FCsharp$ attains full critical entropy $\Hbin(\log_b a)$ while strictly having zero asymptotic density in $\Dnr$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\defm(W) \le N$ and $b < a^{\bitlen(b)}$, reachability reduces to the finite range $1 \le L \le \bitlen(b) N$.
+Set $K_0 := \natcbrt(N) \ge 3$ and $e := \lfloor K_0/99 \rfloor$, and split $\mathcal{R}_{a,b}(N,r) \subseteq S_1 \cup S_2$ according to whether $\defm(W) \le K_0$ or $p_W^{\mathrm{cyc}}(K_0) < N$ (indeed, $\defm(W) > K_0$ and $b^{\defm(W)} < a^L$ force $L > K_0$).
+On $S_1$, partition $W$ into $m = \lfloor N/(11 K_0^2) \rfloor \ge 9e$ disjoint blocks of length $M = 11 K_0^2$.
+Fourth-moment Paley--Zygmund anti-concentration on $[1/4,3/4]$ ($3N^2 \le 16 r(N-r) \implies 2T^2 \le V \implies 12 W_{\mathrm{in}} \le 11 N^M$) then gives
+\[
+  12^m |S_1| \le 11^m (N+1) \binom{N}{r} \implies 2^e |S_1| \le (N+1)\binom{N}{r},
+\]
+using $2 \cdot 11^9 < 12^9$.
+On $S_2$, any duplicated length-$K_0$ cyclic window at $(t_1, t_2)$ partitions $\{0,\dots,N-1\}$ into $N - K_0$ bit-equality classes of sizes $m_q$ ($\sum m_q = N$).
+Generating-function counting over $\binom{N}{2}$ pairs yields
+\[
+  |S_2| \cdot N^{K_0} \le \binom{N}{2}(N+1)\binom{N}{r}\bigl(\max(r,N-r)\bigr)^{K_0}.
+\]
+Because $\max(r,N-r) \le \frac{3}{4}N$ and $2 \cdot 3^3 < 4^3$, we get $2^e |S_2| \le \frac{N(N-1)}{2}(N+1)\binom{N}{r}$.
+Adding the bounds for $S_1$ and $S_2$ proves~(i), and the inclusion $\FCsharp(c;N,r) \subseteq \mathcal{R}_{a,b}(N,r)$ yields~(ii).
+\end{proof}
+
+% ============================================================================
+\section{Multi-Base Linear Forms in Logarithms and Steiner-Asymmetric Bounds}\label{sec:lmn-steiner}
+% ============================================================================
+
+Small-exponent Pad\'e measures such as Rhin~\cite{Rhin1987} are specific to $(2,3)$, whereas general Baker--W\"ustholz and Matveev polynomial bounds~\cite{Feldman1968,BakerWustholz1993,Matveev2000} carry exponents $\mu \gtrsim 10^9$.
+Moreover, sharp small-constant two-logarithm estimates~\cite{LMN1995,Laurent2008} remain unformalized in Lean~\cite{LeanMatveev2026}.
+In this section, we audit the multi-base constants of~\cite{LMN1995,Laurent2008} (reproduced in \texttt{tools/audit\_lmn\_and\_cycles.py}), establish primitive and non-primitive subexponential downgrades, and prove unconditional Steiner-asymmetric collision bounds.
+
+\subsection{The \texorpdfstring{$\log A_1 = \max(\ln a, 1)$}{log A1 = max(ln a, 1)} phase-transition audit}\label{sec:lmn-audit}
+In Laurent--Mignotte--Nesterenko~\cite[Corollaire~2]{LMN1995}, for coprime $a,b \ge 2$ and $\Lambda = N\ln a - r\ln b > 0$, one sets $\log A_1 := \max(\ln a, 1)$, $\log A_2 := \max(\ln b, 1)$, and $b' := N/\log A_2 + r/\log A_1$.
+This gives $\ln \Lambda \ge -24.34\,(\max(\ln b' + 0.14, 21))^2 \log A_1 \log A_2$, with an analogous estimate in Laurent~\cite[Corollary~2, Table~1]{Laurent2008} at $m=10$, $\mu=0.61$, $c_2=25.2$, and shift $0.38$.
+
+Note that a sharp \emph{height-floor phase transition} separates $a = 2$ from $a \ge 3$.
+For $a = 2$, $\ln 2 \approx 0.6931 < 1$ activates the floor $\log A_1 = 1$; converting to base-$a$ exponents $a^{C_a (\bitlen N)^2}$ therefore divides by $\ln 2$ and inflates the asymptotic constant $24.34 (\ln 2)^2 \frac{\log A_1 \log A_2}{\ln a}$ by $1/\ln 2 \approx 1.4427\times$.
+For $a \ge 3$ (such as $(3,5)$), however, $\ln a > 1$ cancels $\ln a$ identically with no inflation.
+\Cref{tab:lmn-audit} lists the exact 100-digit constants certified over $\bitlen(N) \ge 30$.
+Combining them with a complete continued-fraction convergent and semiconvergent prefix sweep over all $2 \le N < 2^{30}$ in \texttt{tools/audit\_lmn\_and\_cycles.py} (checking every best one-sided approximation $N\ln a - r\ln b > 0$, where the prefix maxima obey $C_a \le 0.7500$) certifies each tabulated uniform constant $C_a$ globally for all $N \ge 2$.
+Thus the audited constants match the global $N \ge 2$ domain of $\mathrm{SubexpMeas}(a,b;C_a)$ in~\eqref{eq:subexp-meas}.
+
+\begin{table}[t]
+\centering
+\caption{Multi-base LMN (1995)~\cite{LMN1995} and Laurent (2008, $m=10$)~\cite{Laurent2008} constant audit for $\mathrm{SubexpMeas}(a,b;C_a)$, reproduced by \texttt{tools/audit\_lmn\_and\_cycles.py}.}
+\label{tab:lmn-audit}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Base $(a,b)$ & $\log_b a$ & $\log A_1$ floor? & Naive $C_a$ & LMN95 asymp.\ $C_a$ & LMN95 unif.\ $C_a$ & Laurent08 $C_a$ \\
+\midrule
+$(2,3)$ & $0.6309$ & Active ($\log A_1 = 1$) & $12.847$ & $18.535$ & $20$ & $21$ \\
+$(2,5)$ & $0.4307$ & Active ($\log A_1 = 1$) & $18.821$ & $27.153$ & $28$ & $30$ \\
+$(2,7)$ & $0.3562$ & Active ($\log A_1 = 1$) & $22.756$ & $32.830$ & $34$ & $35$ \\
+$(3,5)$ & $0.6826$ & Inactive ($\log A_1 = \ln 3$) & $18.821$ & $18.821$ & $20$ ($31$ base-$2$) & $21$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\raggedright\scriptsize Uniform constants $C_a$ hold for all $N \ge 2$ via certified $\bitlen(N) \ge 30$ bounds plus a complete $2 \le N < 2^{30}$ convergent/semiconvergent prefix sweep (prefix max $C_a \le 0.7500$). The floor $\log A_1 = \max(\ln a, 1)$ inflates $a=2$ by $1/\ln 2 \approx 1.4427\times$ and is inactive for $a \ge 3$.
+\end{table}
+
+\subsection{Subexponential downgrade suite and Obstruction~5A}\label{sec:subexp-downgrade}
+Replacing $\mathrm{PolyMeas}$ by $\mathrm{SubexpMeas}(a,b;C)$ replaces $M_{\mathrm{poly}}$ by $M_{\mathrm{sub}}(b,d,C,r) := 2 + \bitlen(d) + C(\bitlen(\bitlen(b)) + \bitlen(r))^2 + \bitlen(r)$.
+Because $(\log r)^2 \ll r^{1/3} \ll \sqrt{r}$, primitive and non-primitive \textsf{CDE}, \textsf{T5}, \textsf{T6}, and $\FCsharp$ all survive LMN/Laurent downgrades with their leading constants unchanged.
+
+\begin{theorem}[Subexponential two-logarithm downgrade of \textsf{CDE}, \textsf{T5}, and \textsf{T6}, with $(2,5)$ non-primitive witnesses]\label{thm:subexp-suite}
+Assume $\mathrm{SubexpMeas}(a,b;C)$ with $2 \le a < b$ and $d \ge 1$, and let $(W,x)$ be an $(a,b,d)$-cycle with $1 \le r < N$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \emph{Subexponential \textsf{CDE}} \leanref{SubexpDowngradeAndSteinerG1.lean:96}{theorem_CDE_subexp_ab}:
+  If $(W,x)$ is primitive and $a^{C(\bitlen N)^2} d r b^{\defm(W)} < a^L$, then $p_W^{\mathrm{cyc}}(L) = N$.
+  \item \emph{Subexponential \textsf{T5} ($\Theta(r^{2/3})$ preserved; primitive and non-primitive)} \leanref{SubexpDowngradeAndSteinerG1.lean:120}{theorem_T5_subexp_ab}, \leanref{SubexpDowngradeAndSteinerG1.lean:878}{theorem_T5_subexp_nonprimitive_ab}, \leanref{MainResults.lean:305}{main_theorem_T5_subexp_ab}, \leanref{MainResults.lean:408}{main_theorem_T5_subexp_nonprimitive_ab}:
+  If $(W,x)$ is primitive, $r \ge 8$, $A_s := \lfloor(M_{\mathrm{sub}}(b,d,C,r) + 3)/3\rfloor$ satisfies $A_s + 1 < \natcbrt(2r)$, and $k \le \lfloor(\natcbrt(2r) - A_s)^2 / 2\rfloor - 1$, then $W \notin \mathcal{B}_{L^1}(k;N,r)$.
+  When $a \nmid d$, non-primitive cycles are likewise excluded if the same condition holds at $(r', \lfloor k/q \rfloor)$ for every $q \mid \gcd(N,r)$.
+  \item \emph{Subexponential \textsf{T6} ($\sqrt{2r}$ preserved; primitive and non-primitive)} \leanref{SubexpDowngradeAndSteinerG1.lean:173}{theorem_T6_subexp_ab}, \leanref{SubexpDowngradeAndSteinerG1.lean:898}{theorem_T6_subexp_nonprimitive_ab}, \leanref{MainResults.lean:314}{main_theorem_T6_subexp_ab}, \leanref{MainResults.lean:417}{main_theorem_T6_subexp_nonprimitive_ab}:
+  If $(W,x)$ is primitive, $r \ge 4$, and $h + M_{\mathrm{sub}}(b,d,C,r) + 3 \le \natsqrt(2r)$, then $W \notin \mathcal{B}_{L^0}(h;N,r)$.
+  When $a \nmid d$, non-primitive cycles are likewise excluded if the same bound holds at $(r', \lfloor h/q \rfloor)$ for every $q \mid \gcd(N,r)$.
+  \item \emph{Concrete $(2,5)$ Laurent~(2008) $(C=30)$ non-primitive tight-critical-line witnesses} \leanref{SubexpDowngradeAndSteinerG1.lean:952}{theorem_T5_subexp_nonprimitive_witness_2_5}, \leanref{SubexpDowngradeAndSteinerG1.lean:1002}{theorem_T6_subexp_nonprimitive_witness_2_5}, \leanref{MainResults.lean:425}{main_theorem_T5_subexp_nonprimitive_witness_2_5}, \leanref{MainResults.lean:432}{main_theorem_T6_subexp_nonprimitive_witness_2_5}:
+  Setting $r_0 := 2^{44}$ and $p_0 := 40{,}847{,}791{,}027{,}015$ ($\gcd(p_0, r_0) = 1$), the $2$-fold non-primitive pair $N = 2 p_0$, $r = 2 r_0$ lies on the tight critical line ($1 < 2^N / 5^r \approx 1.17164 < 2$, verified to 100 digits in \texttt{tools/audit\_lmn\_and\_cycles.py}).
+  Under $\mathrm{SubexpMeas}(2,5; 30)$ (covering both Laurent~\cite{Laurent2008} $C=30$ and LMN~\cite{LMN1995} $C=28$), Lean certifies the full common-divisor hypothesis ($q \in \{1,2\}$) at $k = 10^8$ for \textsf{T5} and $h = 8 \cdot 10^6$ for \textsf{T6}.
+\end{enumerate}
+\end{theorem}
+
+To contrast $\FCsharp$ against constant-deficit positive-entropy families under two-logarithm downgrades, we recall the block-$m$ coded family $\FA(m; N, r)$ from~\cite{Yang2026BeyondChristoffel}.
+
+\begin{definition}[Constant-deficit positive-entropy block-$m$ family $\FA(m; N, r)$]\label{def:FA}
+Let $m \ge 2$ and let $(N, r)$ satisfy the balanced-density condition $N \le B_{\mathrm{bal}} \min(r, N-r)$ (e.g.\ $B_{\mathrm{bal}} = 4$ on $[1/4,3/4]$).
+Write $w_{\min} := \min(r, N-r)$ and decompose the upper Christoffel word $\dstar$ into $w_{\min}$ canonical balanced blocks (runs between consecutive minority bits, each of length $\lfloor N/w_{\min} \rfloor$ or $\lceil N/w_{\min} \rceil$), grouped into $\lfloor w_{\min}/m \rfloor$ consecutive frames of $m$ blocks.
+The \emph{block-$m$ coded family} $\FA(m; N, r) \subseteq \Dnr$ consists of all words obtained by choosing one free payload bit per $m$-block frame (performing or omitting a single local adjacent swap inside a designated block of the frame).
+Every $W \in \FA(m; N, r)$ maintains $\defm(W) \le 2$ and yields positive entropy $\Omega(1/(m B_{\mathrm{bal}}))$.
+Moreover, any cyclic window of length $L$ intersects at most $\ell := \lceil L w_{\min}/N \rceil + 1$ blocks (spanning at most $\lfloor(\ell + m - 1)/m\rfloor$ free payload bits), giving the factor-complexity upper-bound envelope
+\begin{equation}\label{eq:FA-envelope}
+  E_{\FA}(m, N, r, L) := (L + 3)\bigl(m\, 2^{\lfloor(\ell + m - 1)/m\rfloor} + \ell + m\bigr).
+\end{equation}
+\end{definition}
+
+Under any effective polynomial measure $\mathrm{PolyMeas}(a,b;\mu,C)$ (whether a small-exponent Pad\'e measure such as Rhin's~\cite{Rhin1987} on $(2,3)$ or a general Baker--W\"ustholz / Matveev bound~\cite{Feldman1968,BakerWustholz1993,Matveev2000} for all coprime $(a,b) \ge 2$), the \textsf{CDE} window $L = O(\mu \log N)$ keeps $E_{\FA}(m,N,r,L) < N$ once $m$ is chosen large relative to $\mu$.
+For Baker--W\"ustholz or Matveev with $\mu \gtrsim 10^9$, of course, this requires astronomically large $m$ and $N$.
+However, under \emph{any} subexponential $(\log N)^2$ two-logarithm measure $\mathrm{SubexpMeas}(a,b;C)$ (LMN~\cite{LMN1995} or Laurent~\cite{Laurent2008}), the condition $L > C(\bitlen N)^2$ drives $2^{\lfloor(\ell+m-1)/m\rfloor} = N^{\Omega(\log N)} \gg N$, breaking the envelope~\eqref{eq:FA-envelope} for every fixed $m$.
+
+\begin{proposition}[Obstruction 5A: Arithmetic breakdown of the $E_{\FA}$ envelope under $(\log N)^2$ two-log bounds]\label{thm:obst5a-fA}
+\leanref{SubexpDowngradeAndSteinerG1.lean:227}{theorem_familyA_subexp_breakdown_ab}, \leanref{MainResults.lean:322}{main_theorem_familyA_subexp_breakdown_ab}.
+Let $2 \le a < b$, $d \ge 1$, $m \ge 2$, and $1 \le r < N$ with $N \le B_{\mathrm{bal}} \min(r, N-r)$.
+Whenever $L$ satisfies the subexponential $(\log N)^2$ \textsf{CDE} trigger $a^{C(\bitlen N)^2} d r b^2 < a^L$ and $m B_{\mathrm{bal}} \le C\,\bitlen(N)$, writing $\ell := \lceil L \min(r,N-r) / N \rceil + 1$, the uniform factor-complexity upper-bound envelope~\eqref{eq:FA-envelope} strictly exceeds $N$:
+\[
+  N < E_{\FA}(m, N, r, L) = (L + 3)\bigl(m\, 2^{\lfloor(\ell + m - 1)/m\rfloor} + \ell + m\bigr).
+\]
+This arithmetic envelope inequality separates the constant-deficit envelope $E_{\FA}$ from $\FCsharp$ (\Cref{thm:FC-sharp-gen}(ii)).
+Indeed, $E_{\FA}$ breaks under every $(\log N)^2$ two-logarithm measure (and requires astronomical $m, N$ under Baker--W\"ustholz or Matveev exponents $\mu \gtrsim 10^9$), whereas the window $\Theta(N^{1/3}) \gg (\log N)^2$ of $\FCsharp$ survives every two-logarithm downgrade.
+\end{proposition}
+
+\begin{proof}
+Since $d r b^2 \ge 1$ and $a \ge 2$, the trigger implies $C(\bitlen N)^2 < L$, hence $m B_{\mathrm{bal}}\,\bitlen(N) \le C(\bitlen N)^2 < L$.
+Combining this with $N \le B_{\mathrm{bal}} \min(r, N-r)$ gives $m\,\bitlen(N)\,N < L\min(r,N-r)$, so $m\,\bitlen(N) < \ell$ and $\bitlen(N) \le \lfloor(\ell+m-1)/m\rfloor$.
+Consequently, $N < 2^{\bitlen(N)} \le 2^{\lfloor(\ell+m-1)/m\rfloor} < E_{\FA}(m,N,r,L)$.
+\end{proof}
+
+\subsection{Generalized Steiner-asymmetric bilinear collision bounds and Obstruction~5B}\label{sec:steiner-g1}
+For $\mathcal{H}_{a,b,d}(N,r) := \{W \in \Dnr : (a^N - b^r) \mid d\,\Cab(W)\}$, induction yields the generalized Steiner inequality $\Cab(u) < a^{|u|-\ones(u)} b^{\ones(u)}$ for all $1 \le a < b$.
+For any rational split $1 \le p < q$ obeying the pure-integer balance inequality
+\begin{equation}\label{eq:magic-base}
+  a^{q - p} (a + b)^p \le (2 b)^p,
+\end{equation}
+splitting $W = u \mathbin{\Vert} v$ with suffix length $L_2 := p \lfloor(N-r)/q\rfloor$ and prefix length $L_1 := N - L_2 \ge r$ yields an unconditional meet-in-the-middle bound.
+
+\begin{theorem}[Generalized Steiner-Asymmetric Bilinear Collision Master Theorem]\label{thm:G1-asym-ab}
+\leanref{SubexpDowngradeAndSteinerG1.lean:659}{theorem_G1_asymmetric_master_ab}, \leanref{SubexpDowngradeAndSteinerG1.lean:696}{theorem_G1_asymmetric_offband_ab}, \leanref{SubexpDowngradeAndSteinerG1.lean:720}{theorem_G1_asymmetric_irrationality_ab}, \leanref{SubexpDowngradeAndSteinerG1.lean:743}{theorem_G1_asymmetric_subexp_ab}, \leanref{MainResults.lean:333}{main_theorem_G1_asymmetric_master_ab}.
+Unconditionally (with no cutoff on $N$ and no Diophantine assumptions), for all coprime $2 \le a < b$, $d \ge 1$, $1 \le p < q$ satisfying~\eqref{eq:magic-base}, and $N \ge 2, 1 \le r < N$ with $b^r < a^N$ ($D := a^N - b^r$):
+\begin{equation}\label{eq:G1-master}
+  D \cdot \bigl|\mathcal{H}_{a,b,d}(N,r)\bigr|
+  \le \bigl(D + d\, a^{q-1} b^r\bigr)\, 2^{p \lfloor(N - r)/q\rfloor},
+\end{equation}
+with immediate off-band, polynomial-measure, and subexponential corollaries.
+\end{theorem}
+
+\begin{proof}[Proof of \Cref{thm:G1-asym-ab} and \Cref{thm:G1-neg-ab}]
+Let $g := \gcd(D, d) \le d$ and $D' := D/g$; then $\gcd(D', b) = 1$ for both $D = a^N - b^r$ and $D^- = b^r - a^N$ (\Cref{prop:cycle-eq}(i)--(ii)).
+Partition $\mathcal{H}_{a,b,d}(N,r)$ by suffix $v \in \{0,1\}^{L_2}$ ($r_2 := \ones(v) \le r$, $r_1 := r - r_2$) into fibers $\mathcal{F}(v)$.
+By~\eqref{eq:wordCab-append} and $\gcd(D', b^{r_2})=1$, all $u \in \mathcal{F}(v)$ share the same residue $\Cab(u) \bmod D'$.
+Fixed-weight injectivity (\Cref{prop:cycle-eq}(iii)) and $\Cab(u) < a^{L_1 - r_1} b^{r_1}$ therefore give $D' |\mathcal{F}(v)| \le D' + a^{L_1-r_1} b^{r_1}$.
+Multiplying by $b^{L_2}$ and summing over $v \in \{0,1\}^{L_2}$ via $\sum_v a^{\ones(v)} b^{L_2 - \ones(v)} = (a+b)^{L_2}$ yields
+\[
+  b^{L_2} D' |\mathcal{H}_{a,b,d}(N,r)| \le 2^{L_2} b^{L_2} D' + b^r \cdot a^{L_1 - r}(a+b)^{L_2}.
+\]
+Raising~\eqref{eq:magic-base} to $\lfloor(N-r)/q\rfloor$ gives $a^{L_1 - r}(a+b)^{L_2} \le a^{q-1} 2^{L_2} b^{L_2}$.
+Cancelling $b^{L_2}$ and multiplying by $g \le d$ proves~\eqref{eq:G1-master} identically for both $D$ and $D^-$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Rational splits $p/q$ obeying~\eqref{eq:magic-base} and resulting critical-line collision exponents $\alpha = (p/q)(1-\log_b a)$ (\texttt{SubexpDowngradeAndSteinerG1.lean}, reproduced by \texttt{tools/audit\_lmn\_and\_cycles.py}).}
+\label{tab:steiner-splits}
+\footnotesize
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Base pair $(a,b)$ & Split $p/q$ & Check $a^{q-p}(a+b)^p \le (2b)^p$ & Asym.\ $\alpha$ & Cont.\ inf.\ $\alpha^*$ & Sym.\ $N/2$ & $\Hbin(\log_b a)$ \\
+\midrule
+$(2,3)$ & $4/5$ & $2^1 \cdot 5^4 = 1250 \le 1296 = 6^4$ & $0.2953$ & $0.2922$ & $0.4750$ & $0.9500$ \\
+$(2,5)$ & $2/3$ & $2^1 \cdot 7^2 = 98 \le 100 = 10^2$ & $0.3795$ & $0.3759$ & $0.4930$ & $0.9861$ \\
+$(2,7)$ & $8/13$ & $2^5 \cdot 9^8 \le 14^8$ & $0.3962$ & $0.3932$ & $0.4697$ & $0.9395$ \\
+$(3,5)$ & $5/6$ & $3^1 \cdot 8^5 = 98304 \le 10^5$ & $0.2645$ & $0.2638$ & $0.4508$ & $0.9015$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\raggedright\scriptsize Here $p/q > \theta^*(a,b) := \frac{\ln a}{\ln a + \ln(2b/(a+b))}$ approximates the continuous infimum $\alpha^* = \theta^*(a,b)(1-\log_b a)$, compared against symmetric $N/2$ splitting and full binary entropy $\Hbin(\log_b a)$.
+\end{table}
+
+\Cref{tab:steiner-splits} records small-denominator splits for our four benchmark pairs.
+Each lowers the critical-line counting exponent sharply below symmetric $N/2$ splitting (for instance, from $0.4750$ to $0.2953$ on $(2,3)$ and from $0.4508$ to $0.2645$ on $(3,5)$); for $(2,3)$ specifically, the single-shell plunge-ballot method of~\cite{Yang2026PlungeBallot} achieves a polynomial bound under Rhin's measure.
+Yet bilinear counting bounds remain strictly non-pointwise:
+
+\begin{theorem}[Obstruction 5B: Signed negative control for $3x-1$ and $5x-1$]\label{thm:G1-neg-ab}
+\leanref{SubexpDowngradeAndSteinerG1.lean:799}{theorem_G1_asymmetric_negative_control_ab}, \leanref{MainResults.lean:342}{main_theorem_G1_asymmetric_negative_control_ab}.
+Inequality~\eqref{eq:G1-master} holds verbatim with $D^- := b^r - a^N > 0$ ($a^N < b^r$), covering $3x-1$ and $5x-1$.
+Because $3x-1$ hosts genuine positive cycles ($5$- and $17$-cycles; \Cref{tab:known-cycles}), fixed-$(N,r)$ bilinear counting bounds establish exponentially sparse density without ruling out isolated cycles.
+\end{theorem}
+
+% ============================================================================
+\section{Lean~4 Formalization and Open Problems}\label{sec:lean-audit}
+% ============================================================================
+
+\subsection{Standalone pure-\texttt{Init} library and kernel replay}\label{sec:lean-arch}\label{sec:kernel-replay}
+Every theorem, obstruction, and calibration in this paper is formally verified in Lean~4.14.0~\cite{deMouraUllrich2021} as the standalone library \texttt{PxqCycles} (\nolinkurl{projects/lean_pxq_cycles/}, archived at \url{https://github.com/GreyStaw/collatz-plunge-ballot}).
+The library imports only Lean's \texttt{Init} core, relies on neither Mathlib nor Std4, and contains no \texttt{sorry}, \texttt{admit}, custom axioms, \texttt{native\_decide}, \texttt{decide +kernel}, or \texttt{unsafe}/\texttt{partial}/\texttt{opaque} definitions.
+
+To avoid relying on cached \texttt{.olean} files or tactic soundness, \nolinkurl{tools/ReplayCheck.lean} and \nolinkurl{tools/kernel_replay.py} run a two-stage verification check and write the output to \nolinkurl{tools/kernel_replay_report.json}.
+First, a static source scan strips comments across all $9$ library files ($17{,}520$~LOC) and checks that only \texttt{Init} modules are imported and that none of the excluded keywords or external FFI attributes (\texttt{@[implemented\_by]}, \texttt{@[extern]}) appear.
+Second, \texttt{Lean.Environment.replay} replays every non-VM safe constant in topological order from \texttt{Lean.mkEmptyEnvironment} under default resource limits.
+Inside this replayed environment, the checker verifies that all $45$ exported main theorems match their stated types and that every skipped declaration is a compiler-generated VM or IR auxiliary.
+It also confirms that all five quadratic character laws are invoked by exported cycle-exclusion theorems.
+In particular, \texttt{Core}, \texttt{QuadraticReciprocityMorphic}, and $23$ of the $45$ exported theorems (including all $18$ reciprocity results from \Cref{sec:qr-morphic}, \Cref{thm:obst5a-fA}, and the four Rhin~$(2,3)$ and Laurent~$(2,5)$ non-primitive witnesses) depend only on \texttt{\{propext, Quot.sound\}}, without \texttt{Classical.choice}.
+
+\Cref{tab:lean-modules} summarizes the verified module statistics from \texttt{tools/kernel\_replay\_report.json}.
+In addition, all numerical and combinatorial tables (\Cref{tab:known-cycles,tab:morphic-families,tab:lmn-audit,tab:steiner-splits}), the 100-digit Rhin / Simons--de~Weger and Laurent~$(2,5)$ critical-line checks, the exact cyclic Earth Mover's distance ($\dcyc = 13$ on $3x+5$), and the Obstruction~1 minimality sweep are independently reproduced by \nolinkurl{tools/audit_lmn_and_cycles.py}.
+
+\begin{table}[t]
+\centering
+\caption{Module statistics, kernel replay counts via \nolinkurl{Lean.Environment.replay} (\nolinkurl{tools/kernel_replay_report.json}), and axiom footprints for \texttt{PxqCycles} (Lean~4.14.0).}
+\label{tab:lean-modules}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Module (\texttt{PxqCycles/*.lean}) & LOC & Total & Safe & Replay & Axiom footprint (\texttt{\#print axioms}) \\
+ & & consts & repl. & (ms) & \\
+\midrule
+\texttt{Core} & 1{,}328 & 342 & 220 & 2{,}648 & \texttt{\{propext, Quot.sound\}}$^\star$ \\
+\texttt{QuadraticReciprocityMorphic} & 3{,}000 & 258 & 177 & 22{,}050 & \texttt{\{propext, Quot.sound\}}$^\star$ \\
+\texttt{GeneralizedCDEAndS4} & 2{,}976 & 331 & 225 & 13{,}387 & \texttt{\{propext, Classical.choice, Quot.sound\}} \\
+\texttt{MetricBallsAndSharpness} & 3{,}570 & 242 & 169 & 27{,}135 & \texttt{\{propext, Classical.choice, Quot.sound\}}$^\ddagger$ \\
+\texttt{KnownCyclesCalibration} & 646 & 166 & 45 & 4{,}683 & \texttt{\{propext, Classical.choice, Quot.sound\}} \\
+\texttt{SubexpDowngradeAndSteinerG1} & 1{,}022 & 53 & 51 & 4{,}059 & \texttt{\{propext, Classical.choice, Quot.sound\}}$^\dagger$ \\
+\texttt{FullEntropyAndCeiling} & 4{,}532 & 329 & 227 & 32{,}664 & \texttt{\{propext, Classical.choice, Quot.sound\}} \\
+\texttt{MainResults} (45 exported) & 438 & 45 & 45 & 28 & 23~\texttt{\{propext, Quot.sound\}}$^\star$; 22~std. \\
+\texttt{PxqCycles} (root aggregator) & 8 & 0 & 0 & 0 & \texttt{[]} \\
+\midrule
+Project Total & 17{,}520 & 1{,}766 & 1{,}159 & 106{,}654 & 0 custom axioms, 0 opaques \\
+Full Replay (incl.\ 221 \texttt{Init}) & --- & --- & 21{,}051 & 160{,}180 & Replayed from \texttt{mkEmptyEnvironment} \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\raggedright\scriptsize $^\star$Constructive (no \texttt{Classical.choice}).\quad $^\dagger$\texttt{theorem\_familyA\_subexp\_breakdown\_ab} and the $(2,5)$ Laurent non-primitive witnesses use only \texttt{\{propext, Quot.sound\}}.\quad $^\ddagger$The Rhin $(2,3)$ non-primitive witnesses use only \texttt{\{propext, Quot.sound\}}.
+\end{table}
+
+\subsection{Scope and open problems}\label{sec:open-problems}
+Both the classical Collatz conjecture and the complete classification of positive cycles of generalized $px+q$ maps remain open.
+Every exclusion theorem in \Cref{sec:cde-balls,sec:entropy-ceiling,sec:lmn-steiner} is either unconditional off-band ($ab^r \le a^N$) or explicitly parameterized by $\mathrm{PolyMeas}$ or $\mathrm{SubexpMeas}$.
+Furthermore, $\FCsharp$ has density $2^{-\Theta(N^{1/3})} = o(1)$ in $\Dnr$ (Obstruction~4), and our bilinear collision bounds hold verbatim for $3x-1$ and $5x-1$ (Obstruction~5B).
+Five concrete open problems arise directly from Obstructions~1--5:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{Formalizing sharp two-logarithm bounds in Lean~4:} Formalizing LMN~\cite{LMN1995}, Laurent~\cite{Laurent2008}, or Rhin~\cite{Rhin1987} beyond~\cite{LeanMatveev2026} would discharge $\mathrm{SubexpMeas}$ and $\mathrm{PolyMeas}$ completely inside Lean.
+  \item \emph{Breaking the $2^{-\Theta(N^{1/3})}$ \textsf{CDE} ceiling (Obstruction~4):} Reaching positive density on $\Dnr$ requires non-window algebraic or $p$-adic invariants (e.g.\ coupling multi-rotation congruences or loop invariants~\cite{Carelli2026} with wave-sum divisibility).
+  \item \emph{Higher-reciprocity commutators for $a \ge 3$:} For $(3,5)$, $D = 3^N - 5^r$ is always even, and for odd $N$ the factor $2 \equiv 2 \pmod 5$ absorbs the modulo~$5$ nonresidue class, motivating cubic or biquadratic commutator laws surviving factor-$2$ cancellation.
+  \item \emph{Classification of $5x+1$ cycles beyond $1, 13, 17$:} Investigating whether every nontrivial $5x+1$ cycle has $D = 2^N - 5^r$ divisible by a small prime $p \equiv 3 \pmod 4$.
+  \item \emph{Sharpening collision splits beyond $\alpha^*(a,b)$:} Determining whether multi-way collision trees or fiber-specific wave-sum bounds can beat the single-split infimum $\alpha^*(a,b)$ while respecting Obstruction~5B.
+\end{enumerate}
+
+% ============================================================================
+\appendix
+\section{Self-Contained Proofs of Base-Independent Combinatorial Lemmas}\label{app:self-contained}
+% ============================================================================
+
+To ensure that every result in this manuscript can be checked without consulting an external preprint, we give complete proofs of the two base-independent combinatorial lemmas used in \Cref{sec:cde-balls,sec:entropy-ceiling} (both also formalized from scratch in \texttt{PxqCycles}).
+
+\subsection{Self-contained proof of Theorem~\ref{thm:S4} (Discrete-Torus Quadratic Deficit Inequality)}\label{app:S4-proof}
+\begin{proof}[Proof of \Cref{thm:S4}]
+Write $\Delta := \defm(W)$ and $r := \ones(W)$ ($1 \le r < N$).
+If $\Delta \le 1$, then $(\Delta - 1)^2 = 0 \le 2\,\dcyc([W],[\dstar])$ trivially; assume $\Delta \ge 2$.
+Choose rotations $u = \rot^{s_1} W$ and $v = \rot^{s_2} \dstar$ attaining $\dcyc([W],[\dstar]) = \sum_{m=0}^{r-1} |i_m(u) - i_m(v)|$, and define the prefix discrepancy $f(t) := \ones(v_{[0,t)}) - \ones(u_{[0,t)})$ for $0 \le t \le N$.
+
+\emph{Step 1 (Layer-cake Abel summation identity).}
+For each $t \in \{0,\dots,N-1\}$ and $m \in \{0,\dots,r-1\}$, we have $i_m(u) \le t < i_m(v) \iff \ones(v_{[0,t+1)}) \le m < \ones(u_{[0,t+1)})$ and symmetrically $i_m(v) \le t < i_m(u) \iff \ones(u_{[0,t+1)}) \le m < \ones(v_{[0,t+1)})$.
+Summing the indicator $\mathbf{1}[\min(i_m(u),i_m(v)) \le t < \max(i_m(u),i_m(v))]$ over all $(m,t)$ swaps the order of summation to yield
+\begin{equation}\label{eq:layer-cake}
+  \dcyc([W],[\dstar]) = \sum_{m=0}^{r-1} |i_m(u) - i_m(v)| = \sum_{t=0}^{N} |f(t)|.
+\end{equation}
+
+\emph{Step 2 (Raney shift difference and discrepancy peak).}
+Since $\defm(u) = \Delta \ge 2$, definition~\eqref{eq:defm} produces $0 \le s < N$ and $0 \le i \le N$ such that $N(\ones((\rot^s u)_{[0,i)}) + \Delta - 1) < i r$.
+Setting $a := (s + i) \bmod N$, the Raney cyclic identity expresses every rotated prefix excess as a difference of unrotated prefix excesses:
+\[
+  i r - N\,\ones((\rot^s w)_{[0,i)}) = \bigl(a r - N\,\ones(w_{[0,a)})\bigr) - \bigl(s r - N\,\ones(w_{[0,s)})\bigr)
+  \qquad \forall\, w \in \Dnr.
+\]
+Applying this to $w = u$ yields $\ge N(\Delta - 1) + 1$, whereas applying it to $w = v$ (a rotation of $\dstar$, which has $\defm(v) \le 1$) yields $\le N$.
+Subtracting the two inequalities gives $N(f(a) - f(s)) \ge N(\Delta - 2) + 1$, and because $f(a) - f(s) \in \ZZ$, we obtain $f(a) - f(s) \ge \Delta - 1$.
+Writing $f^+(t) := \max(f(t), 0)$ and $f^-(t) := \max(-f(t), 0)$, we have $|f(t)| = f^+(t) + f^-(t)$ and $A + B \ge \Delta - 1$, where $A := f^+(a)$ and $B := f^-(s)$.
+
+\emph{Step 3 ($1$-Lipschitz ramp lower bound).}
+Observe that $f(0) = 0$, $f(N) = r - r = 0$, and $|f(t+1) - f(t)| \le 1$ for all $0 \le t < N$; hence both $g = f^+$ and $g = f^-$ are nonnegative integer sequences satisfying $g(0) = g(N) = 0$ and $|g(t+1) - g(t)| \le 1$.
+For any such sequence $g$ attaining $M = g(t_0) \ge 1$ at some $t_0 \in \{0,\dots,N\}$, the $1$-Lipschitz condition forces $t_0 \ge M$, $N - t_0 \ge M$, $g(t_0 - j) \ge M - j$, and $g(t_0 + j) \ge M - j$ for every $1 \le j < M$.
+Summing over the window $t_0 - (M-1) \le t \le t_0 + (M-1)$ yields
+\[
+  \sum_{t=0}^{N} g(t) \;\ge\; M + 2\sum_{j=1}^{M-1} (M - j) \;=\; M + M(M-1) \;=\; M^2.
+\]
+Applying this ramp bound separately to $f^+$ (with peak $\ge A$) and $f^-$ (with peak $\ge B$) and substituting into~\eqref{eq:layer-cake} yields
+\[
+  2\,\dcyc([W],[\dstar]) = 2\sum_{t=0}^N f^+(t) + 2\sum_{t=0}^N f^-(t)
+  \ge 2(A^2 + B^2) \ge (A + B)^2 \ge (\Delta - 1)^2. \qedhere
+\]
+\end{proof}
+
+\subsection{Self-contained proof of Lemma~\ref{lem:martingale-corridor} (Sampling-Without-Replacement Martingale Corridor)}\label{app:corridor-proof}
+\begin{proof}[Proof of \Cref{lem:martingale-corridor}]
+Fix $M \ge 2$, $0 \le s \le M$, midpoint $h := \lfloor M/2 \rfloor$, and threshold constant $c := \natsqrt(M) + 2$.
+For $u \in \mathcal{D}_{M,s}$ and $0 \le t \le M$, set $Y_t(u) := M\,\ones(u_{[0,t)}) - s t \in \ZZ$.
+
+\emph{Step 1 (Shrinking-threshold first-exit decomposition).}
+Define the half-path first-exit stopping time $\tau(u) := \min\{t \in \{0,\dots,h\} : |Y_t(u)| > c(M - t)\}$ (with $\tau(u) = \infty$ if no such $t$ exists).
+Since $Y_0(u) = 0$, the exit set $E := \{u \in \mathcal{D}_{M,s} : \tau(u) \le h\}$ partitions disjointly into $E = \bigsqcup_{t=1}^{h} E_t$, where $E_t := \{u \in \mathcal{D}_{M,s} : \tau(u) = t\}$.
+
+\emph{Step 2 (Exact hypergeometric second moment at midpoint $h$).}
+For a uniformly random $u \in \mathcal{D}_{M,s}$, $X_h := \ones(u_{[0,h)})$ is hypergeometric with parameters $(M, s, h)$: its mean is $\frac{hs}{M}$ and its variance is $\operatorname{Var}(X_h) = \frac{h(M-h)}{M-1}\cdot\frac{s(M-s)}{M^2}$, so $\operatorname{Var}(Y_h) = M^2 \operatorname{Var}(X_h) = \frac{h(M-h)\,s(M-s)}{M-1}$.
+Summing over all $\binom{M}{s}$ words yields the exact integer identity
+\begin{equation}\label{eq:hypergeom-var}
+  (M - 1) \sum_{u \in \mathcal{D}_{M,s}} Y_h(u)^2 = s(M - s)\, h(M - h) \binom{M}{s}.
+\end{equation}
+
+\emph{Step 3 (Division-free Doob fiber orthogonality).}
+Fix $1 \le t \le h$. Because the event $\{u \in E_t\}$ depends solely on the prefix $p = u_{[0,t)}$ (of length $t$ and weight $k = \ones(p)$), $E_t$ decomposes into complete prefix fibers $\mathcal{F}_p := \{u \in \mathcal{D}_{M,s} : u_{[0,t)} = p\}$.
+On each fiber $\mathcal{F}_p$, the remaining $s - k$ ones are distributed uniformly across the $M - t$ remaining positions, so the average of $\ones(u_{[t,h)})$ over $\mathcal{F}_p$ is $\frac{h-t}{M-t}(s - k)$.
+A direct calculation shows that the average of $(M - t) Y_h(u) - (M - h) Y_t(p)$ over $\mathcal{F}_p$ is identically zero:
+\[
+  \sum_{u \in \mathcal{F}_p} \bigl((M - t) Y_h(u) - (M - h) Y_t(p)\bigr) = 0.
+\]
+Writing $(M-t) Y_h(u) = (M-h) Y_t(p) + Z(u)$ with $\sum_{u \in \mathcal{F}_p} Z(u) = 0$, the cross-term vanishes identically:
+\[
+  (M - t)^2 \sum_{u \in \mathcal{F}_p} Y_h(u)^2
+  = (M - h)^2 Y_t(p)^2 |\mathcal{F}_p| + \sum_{u \in \mathcal{F}_p} Z(u)^2
+  \ge (M - h)^2 Y_t(p)^2 |\mathcal{F}_p|.
+\]
+Since every $u \in E_t$ satisfies $|Y_t(p)| > c(M - t)$, cancelling $(M - t)^2 > 0$ and summing over all prefix fibers in $E_t$ and then over $t = 1,\dots,h$ gives
+\[
+  \sum_{u \in \mathcal{D}_{M,s}} Y_h(u)^2
+  \ge \sum_{t=1}^h \sum_{u \in E_t} Y_h(u)^2
+  \ge (M - h)^2 c^2 |E|.
+\]
+Substituting into~\eqref{eq:hypergeom-var} and cancelling $M - h > 0$ yields
+\[
+  (M - 1)(M - h) c^2 |E| \le s(M - s)\, h \binom{M}{s}.
+\]
+Now $4 s(M-s) \le M^2$, $h \le M - h$, and $c^2 = (\natsqrt(M) + 2)^2 \ge M + 4$ give $M^2 \le (M - 1) c^2$ for every $M \ge 2$ (checked directly for $M = 2, 3$ and via $(M-1)(M+4) = M^2 + 3M - 4 \ge M^2$ for $M \ge 4$).
+Hence $4 M^2(M - h)|E| \le 4(M-1)(M-h)c^2|E| \le 4s(M-s)h\binom{M}{s} \le M^2(M-h)\binom{M}{s}$; cancelling $M^2 (M - h) > 0$ proves $4 |E| \le \binom{M}{s}$.
+
+\emph{Step 4 (Reversal symmetry closure).}
+Reversal $u \mapsto u^{\mathrm{rev}}$ is a bijection on $\mathcal{D}_{M,s}$ satisfying $\ones(u_{[0,t)}) + \ones((u^{\mathrm{rev}})_{[0,M-t)}) = s$, hence $Y_t(u) = -Y_{M-t}(u^{\mathrm{rev}})$ for all $0 \le t \le M$.
+If $u \notin E$ and $u^{\mathrm{rev}} \notin E$, then $|Y_t(u)| \le c(M-t) \le c M$ for all $t \le h$, and for $t > h$ (so $M - t \le h$), $|Y_t(u)| = |Y_{M-t}(u^{\mathrm{rev}})| \le c t \le c M$.
+Thus every $u \in \mathcal{D}_{M,s} \setminus (E \cup E^{\mathrm{rev}})$ is a corridor word, giving at least $\binom{M}{s} - 2|E| \ge \frac{1}{2}\binom{M}{s}$ corridor words.
+\end{proof}
+
+\section*{Acknowledgments}
+The author thanks the Lean~4 community for the compact, self-contained \texttt{Init} kernel that makes from-scratch kernel replay practical for research-scale number-theory libraries, and acknowledges comparative perspectives from recent 2026 formalization efforts in generalized Collatz dynamics~\cite{Pang2026,LeanMatveev2026}.
+Large language model assistants were used to assist with Lean~4 proof engineering, verification scripting, and manuscript drafting.
+The author takes full responsibility for all mathematical statements and exposition, and every formal theorem reported in this paper has been independently checked by the Lean~4.14.0 kernel from \texttt{Lean.mkEmptyEnvironment}.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

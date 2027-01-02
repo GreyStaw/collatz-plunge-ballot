@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-verify_paper.py — Automated Paper-to-Lean & Citation Consistency Verifier (Mode 1B)
+verify_paper.py — Automated Paper-to-Lean & Citation Consistency Verifier
 
-Verifies E:\\CollatzResearch\\paper\\paper1_half2_arxiv\\{main.tex, refs.bib, THEOREM_MAP.md}
+Verifies paper/paper1_half2_arxiv/{main.tex, refs.bib, THEOREM_MAP.md}
 against the live Pure-Init Lean 4.14.0 repository without modifying any Lean/repo files.
 
 Checks:
   1. Every \\leanref{file:line}{decl} in main.tex resolves to an actual Lean declaration
-     inside E:\\CollatzResearch\\lean\\ within +/-2 lines (strict).
+     inside lean/ within +/-2 lines (strict).
   2. Every MainResults headline entry in THEOREM_MAP.md resolves in lean/MainResults.lean
      within +/-2 lines (strict).
   3. BibTeX integrity: 0 undefined cites, 0 orphan .bib entries, 0 UNVERIFIED_SOURCE,
@@ -18,13 +18,16 @@ Checks:
 
 from __future__ import annotations
 
+import argparse
+import os
 import pathlib
 import re
 import sys
 
 PAPER_DIR = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = PAPER_DIR.parent.parent
-LEAN_DIR = REPO_ROOT / "lean"
+DEFAULT_LEAN_DIR = pathlib.Path(os.environ.get("COLLATZ_LEAN_DIR", str(REPO_ROOT / "lean")))
+LEAN_DIR = DEFAULT_LEAN_DIR
 CR_DIR = LEAN_DIR / "CollatzResearch"
 
 MAIN_TEX = PAPER_DIR / "main.tex"
@@ -159,6 +162,37 @@ def check_theorem_map_mainresults() -> list[str]:
     return errors
 
 
+def check_theorem_map_mod119() -> list[str]:
+    errors: list[str] = []
+    m119_path = CR_DIR / "Stage27SharpEntropyAndLMN.lean"
+    if not m119_path.is_file():
+        errors.append(f"Missing Module #119 file: {m119_path}")
+        return errors
+    m119_lines = m119_path.read_text(encoding="utf-8").splitlines()
+    tm_text = THEOREM_MAP.read_text(encoding="utf-8")
+    sec4_idx = tm_text.find("## 4.")
+    sec4 = tm_text[sec4_idx:] if sec4_idx >= 0 else ""
+    entries = re.findall(r"-\s+`([A-Za-z0-9_]+)`\s+\(`:(\d+)`\)", sec4)
+    if len(entries) != 25:
+        errors.append(f"THEOREM_MAP.md Section 4 expected 25 Module #119 entries, found {len(entries)}")
+    for decl, line_str in entries:
+        claimed_line = int(line_str)
+        decl_re = re.compile(DECL_PREFIX + re.escape(decl) + r"(?:\b|\s|\{|\(|:)")
+        lo = max(1, claimed_line - LINE_TOLERANCE)
+        hi = min(len(m119_lines), claimed_line + LINE_TOLERANCE)
+        if not any(decl_re.search(m119_lines[ln - 1]) for ln in range(lo, hi + 1)):
+            actual = [i + 1 for i, txt in enumerate(m119_lines) if decl_re.search(txt)]
+            errors.append(
+                f"THEOREM_MAP.md Mod#119 `{decl}` at :{claimed_line} not within "
+                f"+/-{LINE_TOLERANCE} lines in Stage27SharpEntropyAndLMN.lean (actual: {actual})"
+            )
+    print(
+        f"[Check 2b] THEOREM_MAP.md Module #119 check: "
+        f"{len(entries)} theorems verified within +/-{LINE_TOLERANCE} lines, {len(errors)} errors"
+    )
+    return errors
+
+
 def check_bibtex(tex_clean: str, bib_raw: str) -> list[str]:
     errors: list[str] = []
 
@@ -268,8 +302,6 @@ def check_epistemic_and_constants(tex_clean: str) -> list[str]:
         "34{,}990",
         "48{,}438",
         "1{,}548",
-        "223{,}129",
-        "223{,}248",
         "0.949956",
     ]
     for c in required_constants:
@@ -332,14 +364,25 @@ def check_no_internal_jargon(tex_raw: str) -> list[str]:
 
 
 def main() -> int:
+    global LEAN_DIR, CR_DIR
+    parser = argparse.ArgumentParser(description="Verify Paper 2 LaTeX, BibTeX, Lean refs, and THEOREM_MAP.")
+    parser.add_argument("--lean-dir", type=pathlib.Path, default=DEFAULT_LEAN_DIR, help="Path to lean/ directory")
+    args = parser.parse_args()
+    LEAN_DIR = args.lean_dir
+    CR_DIR = LEAN_DIR / "CollatzResearch"
+
     tex_raw = MAIN_TEX.read_text(encoding="utf-8")
     tex_clean = strip_latex_comments(tex_raw)
     bib_raw = REFS_BIB.read_text(encoding="utf-8")
 
     all_errors: list[str] = []
-    _, e1 = check_leanrefs(tex_raw)
-    all_errors.extend(e1)
-    all_errors.extend(check_theorem_map_mainresults())
+    if LEAN_DIR.is_dir():
+        _, e1 = check_leanrefs(tex_raw)
+        all_errors.extend(e1)
+        all_errors.extend(check_theorem_map_mainresults())
+        all_errors.extend(check_theorem_map_mod119())
+    else:
+        print(f"[WARN] Lean directory not found at {LEAN_DIR}; skipping Lean line checks (pass --lean-dir to enable)")
     all_errors.extend(check_bibtex(tex_clean, bib_raw))
     all_errors.extend(check_latex_structure(tex_clean))
     all_errors.extend(check_epistemic_and_constants(tex_clean))
